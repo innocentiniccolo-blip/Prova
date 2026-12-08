@@ -1,0 +1,42 @@
+<%- include('../partials/testa') %>
+<section class="sezione">
+  <div class="contenitore stretto">
+    <div class="carta">
+      <h1>Informativa sul trattamento dei dati personali</h1>
+      <p>Prima di accedere ai documenti dei tuoi lavori, ti chiediamo di leggere questa informativa (art. 13 del Regolamento UE 2016/679, “GDPR”).</p>
+
+      <h2>1. Titolare del trattamento</h2>
+      <p><%= studio.nome %>, <%= studio.indirizzo %>. PEC: <%= studio.pec %>. Telefono: <%= studio.telefono %>.</p>
+
+      <h2>2. Dati trattati</h2>
+      <p>Nome, cognome, indirizzo email e numero di telefono associati al tuo account; i dati di accesso (data e ora dell'ultimo accesso e dei file consultati); i documenti relativi ai lavori che lo studio svolge per te.</p>
+
+      <h2>3. Finalità e base giuridica</h2>
+      <p>I dati sono trattati per creare e gestire il tuo account nell'area clienti, metterti a disposizione i documenti dei tuoi lavori e l'aggiornamento sul loro stato, e per adempiere agli obblighi legati all'incarico professionale. La base giuridica è l'esecuzione del contratto e delle prestazioni richieste (art. 6, par. 1, lett. b, GDPR) e l'adempimento degli obblighi di legge (lett. c).</p>
+
+      <h2>4. Modalità del trattamento</h2>
+      <p>Il trattamento avviene con strumenti informatici, con misure di sicurezza adeguate: accesso protetto da password, comunicazioni cifrate tramite HTTPS, conservazione dei documenti su archivio privato dello studio. I dati non sono diffusi né ceduti a terzi, salvo i fornitori tecnici strettamente necessari al servizio e gli enti competenti quando la legge lo richiede.</p>
+
+      <h2>5. Conservazione</h2>
+      <p>I dati dell'account sono conservati per la durata del rapporto professionale e poi per il tempo previsto dagli obblighi di legge. Puoi chiedere in qualsiasi momento la disattivazione del tuo account.</p>
+
+      <h2>6. I tuoi diritti</h2>
+      <p>Puoi chiedere allo studio l'accesso ai tuoi dati, la rettifica, la cancellazione nei limiti di legge, la limitazione o la portabilità del trattamento, e puoi proporre reclamo al Garante per la protezione dei dati personali (www.garanteprivacy.it).</p>
+
+      <form method="post" action="/area/privacy" class="modulo">
+        <input type="hidden" name="_csrf" value="<%= csrf %>">
+        <% if (errore) { %><div class="avviso errore"><%= errore %></div><% } %>
+        <label class="in-linea">
+          <input type="checkbox" name="accetto" value="1" required>
+          Ho letto l'informativa e accetto il trattamento dei miei dati per le finalità indicate.
+        </label>
+        <button class="pulsante pieno">Accetta e continua</button>
+      </form>
+      <form method="post" action="/esci" class="nota">
+        <input type="hidden" name="_csrf" value="<%= csrf %>">
+        <button class="link">Non accetto: esci</button>
+      </form>
+    </div>
+  </div>
+</section>
+<%- include('../partials/piede') %>

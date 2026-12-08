@@ -62,4 +62,10 @@ CREATE TABLE IF NOT EXISTS sessioni (
 );
 `);
 
+// Migrazione: data di accettazione dell'informativa privacy (NULL = da accettare).
+const colonneUtenti = db.prepare('PRAGMA table_info(utenti)').all().map((c) => c.name);
+if (!colonneUtenti.includes('privacy_il')) {
+  db.exec('ALTER TABLE utenti ADD COLUMN privacy_il TEXT');
+}
+
 module.exports = db;

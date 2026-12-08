@@ -9,6 +9,32 @@ const { inviaFile, anteprimaPossibile } = require('../invio-file');
 const router = express.Router();
 router.use(auth.richiediLogin);
 
+/** Al primo accesso il cliente deve accettare l'informativa privacy prima di usare l'area. */
+function richiediPrivacy(req, res, next) {
+  if (req.utente.ruolo === 'admin' || req.utente.privacy_il) return next();
+  if (req.path === '/privacy') return next();
+  res.redirect('/area/privacy');
+}
+router.use(richiediPrivacy);
+
+router.get('/privacy', (req, res) => {
+  if (req.utente.privacy_il) return res.redirect('/area');
+  res.render('area/privacy', { titolo: 'Informativa privacy', errore: null });
+});
+
+router.post('/privacy', auth.verificaCsrf, (req, res, next) => {
+  try {
+    if (req.body.accetto !== '1') {
+      return res.status(400).render('area/privacy', { titolo: 'Informativa privacy', errore: 'Per continuare devi spuntare la casella di presa visione e accettazione.' });
+    }
+    Utenti.accettaPrivacy.run(req.utente.id);
+    const dopo = req.session.dopoLogin;
+    delete req.session.dopoLogin;
+    const sicuro = typeof dopo === 'string' && dopo.startsWith('/') && !dopo.startsWith('//') && !dopo.startsWith('/area/privacy');
+    res.redirect(sicuro ? dopo : '/area');
+  } catch (e) { next(e); }
+});
+
 /** Lo staff può vedere l'area come la vedrebbe un cliente (anteprima). */
 function lavoroAccessibile(req) {
   const id = Number(req.params.id);

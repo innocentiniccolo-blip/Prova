@@ -70,11 +70,14 @@ Vedi il messaggio precedente per le fonti. Ogni voce in `config/categorie.json` 
 2. Foglio di calcolo con script: più semplice, ma meno robusto per gli XML e per i PDF.
 3. Google Drive API: escluso, non necessario con la sincronizzazione locale.
 
+## Decisioni confermate
+
+- **Fondi pensione:** il titolare li versa. Il programma prevede la categoria "Fondi pensione" con l'importo annuo versato, deducibile entro il limite di legge.
+- **Contributo integrativo Inarcassa:** partita di giro. Viene registrato sia tra i compensi sia tra i costi con lo stesso importo, quindi non incide sul reddito. Va comunque incluso nei totali per la fatturazione.
+
 ## Da decidere
 
 - Anno: cambio manuale nel file di configurazione (proposta) oppure il programma propone l'ultima cartella `Spese AAAA` trovata.
-- Fondi pensione: presenti oppure no. Serve per impostare il calcolo.
-- Contributo integrativo Inarcassa (addebitato ai clienti): trattamento da confermare.
 - Buoni regalo e buoni spesa: categoria "da verificare", esclusa dal calcolo finché non c'è una fonte certa.
 
 ## Vincoli

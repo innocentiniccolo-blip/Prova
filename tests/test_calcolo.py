@@ -10,7 +10,7 @@ from contabilita.fattura_xml import Fattura
 def cfg():
     cats = [Categoria("auto_carburante", "Carburante", Decimal("20"), Decimal("40"),
                       "verificata", "Spese/Auto/Carburante")]
-    return Configurazione(2026, Path("."), Path("."), Decimal("5164.57"), cats)
+    return Configurazione(2026, Path("."), Path("."), Decimal("5300"), cats)
 
 
 def test_ordine_di_calcolo():
@@ -20,5 +20,5 @@ def test_ordine_di_calcolo():
     r = calcola_anno(cfg(), [f], spese, Decimal("3000.00"), Decimal("6000.00"))
     assert r.spese_inerenti == Decimal("200.00")          # 20% di 1000
     assert r.reddito_professionale == Decimal("9800.00")  # 10000 - 200
-    assert r.fondi_pensione_deducibili == Decimal("5164.57")
-    assert r.reddito_netto == Decimal("9800.00") - Decimal("3000.00") - Decimal("5164.57")
+    assert r.fondi_pensione_deducibili == Decimal("5300")
+    assert r.reddito_netto == Decimal("9800.00") - Decimal("3000.00") - Decimal("5300")

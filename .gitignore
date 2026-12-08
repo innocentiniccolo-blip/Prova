@@ -3,3 +3,6 @@ node_modules/
 dati/
 *.sqlite
 *.sqlite-*
+__pycache__/
+.superpowers/
+.venv/

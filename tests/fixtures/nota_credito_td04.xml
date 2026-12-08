@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<p:FatturaElettronica xmlns:p="http://ivaservizi.agenziaentrate.gov.it/docs/xsd/fatture/v1.2" versione="FPR12">
+  <FatturaElettronicaHeader>
+    <DatiTrasmissione><FormatoTrasmissione>FPR12</FormatoTrasmissione></DatiTrasmissione>
+    <CedentePrestatore><DatiAnagrafici><Anagrafica><Denominazione>Innocenti Niccolò</Denominazione></Anagrafica></DatiAnagrafici></CedentePrestatore>
+    <CessionarioCommittente><DatiAnagrafici><Anagrafica><Denominazione>Bianchi Immobiliare</Denominazione></Anagrafica></DatiAnagrafici></CessionarioCommittente>
+  </FatturaElettronicaHeader>
+  <FatturaElettronicaBody>
+    <DatiGenerali><DatiGeneraliDocumento>
+      <TipoDocumento>TD04</TipoDocumento>
+      <Data>2026-03-21</Data>
+      <Numero>3</Numero>
+    </DatiGeneraliDocumento></DatiGenerali>
+    <DatiBeniServizi><DatiRiepilogo><AliquotaIVA>22.00</AliquotaIVA><ImponibileImporto>-200.00</ImponibileImporto><Imposta>-44.00</Imposta></DatiRiepilogo></DatiBeniServizi>
+  </FatturaElettronicaBody>
+</p:FatturaElettronica>

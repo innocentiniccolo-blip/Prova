@@ -14,9 +14,10 @@ Questo file riassume a che punto è il progetto. Il repository è **pubblico**: 
 
 ## Sviluppo
 
+- Istruzioni del server nel `README.md`, sezione "In produzione: VPS Aruba".
 - Copia locale su PC (C:) aperta con Claude Code, sul branch `pratiche-per-sottocartella`.
 - Prima di pubblicare: `npm test`. Poi `git push`; l'aggiornamento sul server è automatico.
-- Gli altri branch del repository (`claude/...`, `ccr-...`) sono vecchi o riguardano altri progetti e **non** sono in produzione. Attenzione: `ccr-64653ff0-5ae7k8` contiene un'informativa privacy al primo accesso, scritta però sul codice vecchio del 14/11: va riportata qui a mano se serve.
+- Gli altri branch del repository (`claude/...`, `ccr-...`) sono vecchi o riguardano altri progetti e **non** sono in produzione. Il branch `ccr-64653ff0-5ae7k8` (informativa privacy da accettare al primo accesso) non va riportato: qui la presa visione dell'informativa è già registrata al login.
 
 ## Già funzionante
 
@@ -30,7 +31,7 @@ Questo file riassume a che punto è il progetto. Il repository è **pubblico**: 
 - Ruoli sul lavoro: proprietario, agenzia (con consenso del proprietario), impresa.
 - Modelli 3D (.html) aperti in una sandbox sicura.
 - Visure e planimetrie catastali più recenti pubblicate in automatico.
-- Informativa privacy con riferimenti normativi, copia dei propri dati, cancellazione delle consultazioni dopo 12 mesi, niente indicizzazione.
+- Informativa privacy con riferimenti normativi e presa visione registrata al login, copia dei propri dati, cancellazione delle consultazioni dopo 12 mesi, niente indicizzazione.
 
 **Pannello dello studio**
 - Cruscotto con riepilogo del giorno e riquadro "Da fare" per lavoro.
@@ -45,6 +46,5 @@ Questo file riassume a che punto è il progetto. Il repository è **pubblico**: 
 ## Da fare
 
 - Integrazione con il programma SAL: avanzamento delle spese rispetto al computo e prospetto delle detrazioni fiscali per il committente.
-- Riportare su questo branch l'informativa privacy al primo accesso (vedi sopra) e completare la verifica GDPR del sito pubblico.
-- Aggiornare il `README.md`, che descrive ancora soprattutto l'installazione sul QNAP.
+- Completare la verifica GDPR del sito pubblico.
 - Sul server: applicare gli aggiornamenti di sicurezza di Ubuntu e passare all'accesso SSH con chiave invece che con password.

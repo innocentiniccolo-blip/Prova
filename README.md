@@ -8,6 +8,22 @@ L'app ha tre parti:
 
 I file **restano sul NAS QNAP**, nelle normali cartelle condivise. L'app non li copia altrove: legge direttamente la cartella del lavoro. Puoi quindi continuare a salvare i file dal PC dello studio (rete/SMB) e il cliente li vede subito.
 
+## In produzione: VPS Aruba
+
+Oggi l'area clienti gira su un **VPS Aruba Cloud (Ubuntu 24.04)**, non sul QNAP. Le istruzioni per il QNAP più sotto restano valide come alternativa.
+
+- **Installazione:** `scripts/installa-server.sh`, lanciato una volta come root. Configura firewall (porte 22, 80, 443), fail2ban, aggiornamenti di sicurezza automatici, Docker, HTTPS con Caddy, backup notturno del database e aggiornamento notturno dell'app. L'antivirus ClamAV per i file caricati si attiva a parte con `scripts/attiva-antivirus.sh`.
+- **Cartella sul server:** `/opt/area-clienti`, con `docker-compose.yml`, `.env`, `dati/` (database) e `backup/`. Il codice non sta in questa cartella: è dentro l'immagine Docker.
+- **Container:** `area-clienti` (app), `area-clienti-https` (Caddy), `area-clienti-antivirus` (ClamAV). Per vederli: `docker ps`.
+- **Come arriva un aggiornamento:** un push sul branch `pratiche-per-sottocartella` fa partire GitHub Actions, che pubblica l'immagine `ghcr.io/innocentiniccolo-blip/prova:latest`. Alle 03:30 il server la scarica e riavvia l'app (`/usr/local/bin/area-clienti-manutenzione`, log in `/var/log/area-clienti-manutenzione.log`). Per aggiornare subito: `cd /opt/area-clienti && docker compose pull && docker compose up -d`.
+- **Prima di ogni push:** `npm test`. Quello che arriva su questo branch va dai clienti la notte stessa.
+- **Controllare che il server usi il codice del branch:**
+  ```sh
+  docker exec area-clienti sh -c 'cd /app && find src views public -type f | sort | xargs sha256sum | sha256sum'
+  ```
+  e confrontare il risultato con lo stesso comando lanciato nella copia locale del branch.
+- **Mai su GitHub:** `.env`, database, backup, documenti dei clienti. Il repository è pubblico.
+
 ## Come sono organizzati i file sul NAS
 
 ```

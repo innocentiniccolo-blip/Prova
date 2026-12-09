@@ -62,4 +62,9 @@ CREATE TABLE IF NOT EXISTS sessioni (
 );
 `);
 
+// Migrazione: versione dell'informativa privacy accettata dal cliente e data di accettazione
+const colonneUtenti = db.prepare('PRAGMA table_info(utenti)').all().map((c) => c.name);
+if (!colonneUtenti.includes('privacy_versione')) db.exec('ALTER TABLE utenti ADD COLUMN privacy_versione TEXT');
+if (!colonneUtenti.includes('privacy_accettata_il')) db.exec('ALTER TABLE utenti ADD COLUMN privacy_accettata_il TEXT');
+
 module.exports = db;

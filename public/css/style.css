@@ -134,6 +134,15 @@ legend { font-weight: 600; padding: 0 .3rem; }
 .muto { color: var(--muto); }
 .vuoto { color: var(--muto); font-style: italic; }
 .nota { color: var(--muto); font-size: .92rem; }
+.informativa { max-height: 55vh; overflow-y: auto; border: 1px solid var(--bordo); border-radius: 8px; padding: 1.1rem 1.3rem; margin: 1rem 0 1.25rem; background: var(--sfondo); line-height: 1.6; }
+.informativa h3 { font-size: 1.02rem; margin: 1.2rem 0 .4rem; }
+.informativa h3:first-of-type { margin-top: .4rem; }
+.informativa p, .informativa li { font-size: .95rem; }
+.informativa ul { padding-left: 1.2rem; margin: .3rem 0 .6rem; }
+.fine-informativa { text-align: center; margin-top: 1.5rem; }
+.accettazione .scelta input { width: auto; margin: .2rem 0 0; }
+.accettazione .scelta { align-items: flex-start; }
+.accettazione button:disabled { opacity: .45; cursor: not-allowed; }
 .indietro { display: inline-block; margin-bottom: 1rem; text-decoration: none; }
 .intestazione-lavoro { display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; flex-wrap: wrap; margin-bottom: 1.5rem; }
 .intestazione-lavoro h1 { margin-bottom: .1em; }

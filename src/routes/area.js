@@ -5,6 +5,7 @@ const auth = require('../auth');
 const archivio = require('../archivio');
 const { Lavori, Aggiornamenti, Accessi, Utenti } = require('../modelli');
 const { inviaFile, anteprimaPossibile } = require('../invio-file');
+const config = require('../config');
 
 const router = express.Router();
 router.use(auth.richiediLogin);
@@ -15,6 +16,31 @@ function lavoroAccessibile(req) {
   if (req.utente.ruolo === 'admin') return Lavori.perId.get(id);
   return Lavori.delCliente.get(id, req.utente.id);
 }
+
+const privacyAggiornata = (u) => u.privacy_versione === config.studio.privacyVersione;
+
+// Pagina dell'informativa: raggiungibile anche prima dell'accettazione
+router.get('/privacy', (req, res) => {
+  if (req.utente.ruolo === 'admin' || privacyAggiornata(req.utente)) return res.redirect('/area');
+  res.render('area/privacy', { titolo: 'Informativa privacy', errore: null });
+});
+
+router.post('/privacy', auth.verificaCsrf, (req, res, next) => {
+  try {
+    if (req.utente.ruolo === 'admin' || privacyAggiornata(req.utente)) return res.redirect('/area');
+    if (req.body.accetto !== 'on') {
+      return res.status(400).render('area/privacy', { titolo: 'Informativa privacy', errore: 'Per continuare devi leggere l\'informativa fino in fondo e spuntare la casella di accettazione.' });
+    }
+    Utenti.accettaPrivacy.run(config.studio.privacyVersione, req.utente.id);
+    res.redirect('/area');
+  } catch (e) { next(e); }
+});
+
+// Finché l'informativa non è accettata, l'area dei lavori e i file sono bloccati
+router.use((req, res, next) => {
+  if (req.utente.ruolo === 'admin' || privacyAggiornata(req.utente)) return next();
+  res.redirect('/area/privacy');
+});
 
 router.get('/', (req, res) => {
   if (req.utente.ruolo === 'admin') return res.redirect('/studio');

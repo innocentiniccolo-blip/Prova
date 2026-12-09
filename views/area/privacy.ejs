@@ -1,0 +1,69 @@
+<%- include('../partials/testa') %>
+<section class="sezione">
+  <div class="contenitore medio">
+    <div class="carta">
+      <h1>Informativa sul trattamento dei dati personali</h1>
+      <p class="sottotitolo">Prima di accedere ai documenti dei tuoi lavori ti chiediamo di leggere l'informativa fino in fondo.</p>
+      <% if (errore) { %><div class="avviso errore"><%= errore %></div><% } %>
+
+      <div class="informativa" id="informativa" tabindex="0" aria-label="Testo dell'informativa privacy">
+        <p class="muto">Versione del <%= studio.privacyVersione %></p>
+
+        <h3>1. Titolare del trattamento</h3>
+        <p>Il titolare del trattamento è <%= studio.nome %>, con sede in <%= studio.indirizzo %><% if (studio.piva) { %>, P.IVA <%= studio.piva %><% } %>. Per qualsiasi richiesta relativa ai tuoi dati puoi scrivere alla PEC <%= studio.pec %><% if (studio.email) { %> o all'indirizzo <%= studio.email %><% } %>, oppure telefonare al numero <%= studio.telefono %>.</p>
+
+        <h3>2. Dati trattati</h3>
+        <ul>
+          <li><strong>Dati di contatto e anagrafici</strong>: nome, indirizzo email e, se indicato, numero di telefono.</li>
+          <li><strong>Credenziali di accesso</strong>: l'indirizzo email e la password. La password è conservata solo in forma cifrata e non è leggibile neppure dallo studio.</li>
+          <li><strong>Dati dei lavori</strong>: titolo, indirizzo dell'intervento, stato di avanzamento, date e aggiornamenti pubblicati dallo studio.</li>
+          <li><strong>Documenti</strong>: progetti, computi, contratti, pratiche e fotografie di cantiere relativi ai lavori a cui sei associato.</li>
+          <li><strong>Registro degli accessi</strong>: quale documento è stato aperto o scaricato, quando e da quale account.</li>
+          <li><strong>Dati tecnici di sessione</strong>: un cookie necessario a mantenere attiva la tua sessione mentre sei connesso.</li>
+        </ul>
+
+        <h3>3. Finalità e base giuridica</h3>
+        <ul>
+          <li>Consentirti di consultare i documenti e lo stato dei lavori che lo studio segue per te. Base giuridica: esecuzione dell'incarico professionale e misure precontrattuali (art. 6, par. 1, lett. b, GDPR).</li>
+          <li>Garantire la sicurezza dell'area riservata, prevenire accessi non autorizzati e tenere traccia degli accessi ai file. Base giuridica: legittimo interesse dello studio a proteggere i dati dei clienti (art. 6, par. 1, lett. f, GDPR).</li>
+          <li>Adempiere agli obblighi di legge relativi alla documentazione professionale. Base giuridica: obbligo legale (art. 6, par. 1, lett. c, GDPR).</li>
+        </ul>
+        <p>I dati non sono utilizzati per attività di marketing né per profilazione.</p>
+
+        <h3>4. Modalità del trattamento e sicurezza</h3>
+        <p>I dati sono trattati con strumenti informatici. I documenti sono conservati sul server di archiviazione dello studio e non vengono copiati su servizi esterni per finalità diverse dalla consultazione. Adottiamo misure di sicurezza tecniche e organizzative, tra cui: password cifrate, limite ai tentativi di accesso, sessioni con scadenza automatica, cookie protetti e accesso ai dati limitato al titolare e alle persone autorizzate. Ogni cliente vede esclusivamente i propri lavori.</p>
+
+        <h3>5. Natura del conferimento</h3>
+        <p>Il conferimento dei dati di accesso è necessario per usufruire dell'area clienti. Senza di essi non è possibile consultare i documenti dei lavori.</p>
+
+        <h3>6. Comunicazione dei dati</h3>
+        <p>I dati non sono diffusi. Possono essere comunicati soltanto a soggetti che li trattano per conto dello studio per l'erogazione del servizio, o a enti pubblici quando ciò è richiesto dalla legge. Non vengono trasferiti al di fuori dell'Unione Europea.</p>
+
+        <h3>7. Conservazione</h3>
+        <p>I dati dell'account e dei lavori sono conservati per il tempo necessario alle finalità indicate e, per la documentazione professionale, nei termini previsti dalla legge. Puoi chiedere in qualsiasi momento la disattivazione del tuo account.</p>
+
+        <h3>8. Cookie</h3>
+        <p>L'area clienti utilizza esclusivamente cookie tecnici, indispensabili al funzionamento e alla sicurezza del servizio (sessione e protezione dei moduli). Non utilizza cookie di profilazione né cookie di terze parti.</p>
+
+        <h3>9. I tuoi diritti</h3>
+        <p>Puoi chiedere allo studio l'accesso ai tuoi dati, la loro rettifica o cancellazione, la limitazione del trattamento, la portabilità dei dati e di opporsi al trattamento, nei casi previsti dagli articoli da 15 a 22 del GDPR. Hai inoltre il diritto di proporre reclamo al Garante per la protezione dei dati personali (www.garanteprivacy.it).</p>
+
+        <h3>10. Modifiche all'informativa</h3>
+        <p>Se questa informativa viene modificata in modo sostanziale, ti sarà chiesto di leggerla e accettarla di nuovo al successivo accesso.</p>
+
+        <p class="nota fine-informativa">Hai raggiunto la fine dell'informativa.</p>
+      </div>
+
+      <form method="post" action="/area/privacy" class="modulo accettazione" id="form-privacy">
+        <input type="hidden" name="_csrf" value="<%= csrf %>">
+        <label class="scelta" id="etichetta-accetto">
+          <input type="checkbox" name="accetto" id="accetto" disabled>
+          <span>Ho letto integralmente l'informativa sul trattamento dei dati personali e la accetto.</span>
+        </label>
+        <p class="nota" id="suggerimento-privacy">Scorri il testo fino in fondo per abilitare la casella.</p>
+        <button class="pulsante" id="pulsante-privacy" disabled>Accetta e continua</button>
+      </form>
+    </div>
+  </div>
+</section>
+<%- include('../partials/piede') %>

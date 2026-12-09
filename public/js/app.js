@@ -13,6 +13,22 @@ document.querySelectorAll('[data-schede]').forEach((box) => {
   if (h && box.querySelector(`[data-scheda="${CSS.escape(h)}"]`)) mostra(h);
 });
 
+// Informativa privacy: la casella di accettazione si attiva solo a fondo testo
+const informativa = document.getElementById('informativa');
+if (informativa) {
+  const casella = document.getElementById('accetto');
+  const pulsante = document.getElementById('pulsante-privacy');
+  const suggerimento = document.getElementById('suggerimento-privacy');
+  const fineRaggiunta = () => informativa.scrollTop + informativa.clientHeight >= informativa.scrollHeight - 8;
+  const sblocca = () => {
+    casella.disabled = false;
+    suggerimento.hidden = true;
+  };
+  informativa.addEventListener('scroll', () => { if (fineRaggiunta()) sblocca(); });
+  if (informativa.scrollHeight <= informativa.clientHeight + 8) sblocca();
+  casella.addEventListener('change', () => { pulsante.disabled = !casella.checked; });
+}
+
 // Conferma prima di azioni distruttive
 document.addEventListener('submit', (e) => {
   const msg = e.target.dataset.conferma;

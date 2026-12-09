@@ -6,14 +6,18 @@
     <% } else { %>
       <a class="indietro" href="/area">← I miei lavori</a>
     <% } %>
-    <div class="intestazione-lavoro">
-      <div>
+    <header class="cartiglio">
+      <div class="cartiglio-oggetto">
         <small class="codice"><%= lavoro.codice %></small>
         <h1><%= lavoro.titolo %></h1>
-        <% if (lavoro.indirizzo) { %><p class="muto"><%= lavoro.indirizzo %></p><% } %>
+        <% if (lavoro.indirizzo) { %><p><%= lavoro.indirizzo %></p><% } %>
       </div>
-      <span class="badge grande <%= classeStato(lavoro.stato) %>"><%= lavoro.stato %></span>
-    </div>
+      <dl class="cartiglio-celle">
+        <div><dt>Stato</dt><dd><span class="badge <%= classeStato(lavoro.stato) %>"><%= lavoro.stato %></span></dd></div>
+        <% if (lavoro.data_inizio) { %><div><dt>Inizio</dt><dd><%= data(lavoro.data_inizio) %></dd></div><% } %>
+        <% if (lavoro.data_fine) { %><div><dt>Fine prevista</dt><dd><%= data(lavoro.data_fine) %></dd></div><% } %>
+      </dl>
+    </header>
 
     <div class="layout-lavoro">
       <div>
@@ -132,14 +136,6 @@
           <%- include('../partials/contatti-tel', { numero: studio.telefono, testoWa: `Buongiorno, sono ${utente.nome}. Vi scrivo per il lavoro ${lavoro.codice} – ${lavoro.titolo}: ` }) %>
         </div>
         <% } %>
-        <div class="carta">
-          <h2>Dati del lavoro</h2>
-          <dl class="dati">
-            <dt>Stato</dt><dd><%= lavoro.stato %></dd>
-            <% if (lavoro.data_inizio) { %><dt>Inizio</dt><dd><%= data(lavoro.data_inizio) %></dd><% } %>
-            <% if (lavoro.data_fine) { %><dt>Fine prevista</dt><dd><%= data(lavoro.data_fine) %></dd><% } %>
-          </dl>
-        </div>
         <% if (ruoloVista === 'proprietario') { %>
         <div class="carta">
           <h2>Aggiornamenti</h2>

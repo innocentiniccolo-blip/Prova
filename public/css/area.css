@@ -1,0 +1,163 @@
+/*
+ * Area clienti: «tavola» del geometra.
+ * Ogni lavoro è come il cartiglio di una tavola tecnica: filetti sottili, celle ordinate,
+ * niente ombre né card arrotondate. Carattere leggibile per tutti (Atkinson Hyperlegible)
+ * e Archivo per i titoli. Tutte le regole stanno sotto body.area-cliente: il resto del sito non cambia.
+ */
+@font-face { font-family: "Archivo"; src: url("/fonts/archivo-latin.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
+@font-face { font-family: "Atkinson"; src: url("/fonts/atkinson-400.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Atkinson"; src: url("/fonts/atkinson-700.woff2") format("woff2"); font-weight: 700; font-display: swap; }
+
+body.area-cliente {
+  --carta: #f3f5f7;
+  --inchiostro: #0e2238;
+  --filo: #c3ced9;
+  --filo-tenue: #dfe6ed;
+  --muto: #566377;
+  --blu-studio: #004587;
+  --ambra-cantiere: #8f4a0c;
+  --raggio: 3px;
+  --ombra: none;
+  background: var(--carta);
+  color: var(--inchiostro);
+  font-family: "Atkinson", system-ui, sans-serif;
+  font-size: 1.0625rem;
+  line-height: 1.6;
+}
+body.area-cliente h1, body.area-cliente h2, body.area-cliente h3 {
+  font-family: "Archivo", system-ui, sans-serif;
+  color: var(--inchiostro);
+  letter-spacing: -.01em;
+  font-weight: 650;
+}
+body.area-cliente h1 { font-size: clamp(1.75rem, 3.4vw, 2.4rem); font-weight: 700; line-height: 1.12; }
+body.area-cliente h2 { font-size: 1.2rem; }
+body.area-cliente h3 { font-size: 1.05rem; }
+body.area-cliente a { color: var(--blu-studio); text-underline-offset: .18em; }
+body.area-cliente a:hover { color: var(--inchiostro); }
+body.area-cliente :focus-visible { outline: 3px solid #2f7fc1; outline-offset: 2px; }
+
+/* Testata: filetto sotto, voce attiva sottolineata (non solo colore) */
+body.area-cliente .testata { background: #fff; border-bottom: 2px solid var(--inchiostro); }
+body.area-cliente .marchio span strong { font-family: "Archivo", sans-serif; font-weight: 700; font-size: 1.05rem; }
+body.area-cliente .menu a { font-weight: 600; padding: .2rem 0; border-bottom: 2px solid transparent; }
+body.area-cliente .menu a.attivo { color: var(--inchiostro); border-bottom-color: var(--blu-studio); }
+body.area-cliente .menu a:hover { color: var(--inchiostro); }
+body.area-cliente .menu a.pulsante { color: #fff; padding: .45rem .9rem; border-bottom: 0; }
+body.area-cliente .menu a.pulsante:hover { color: #fff; }
+
+/* Pulsanti: spigoli vivi, come i timbri sulle tavole */
+body.area-cliente .pulsante { border-radius: var(--raggio); font-weight: 700; padding: .6rem 1.1rem; }
+body.area-cliente .pulsante:hover { background: var(--inchiostro); }
+body.area-cliente .pulsante.secondario { background: #fff; color: var(--blu-studio); box-shadow: inset 0 0 0 1.5px var(--blu-studio); }
+body.area-cliente .pulsante.secondario:hover { background: var(--filo-tenue); color: var(--inchiostro); }
+body.area-cliente .pulsante.whatsapp { background: #17784a; border-color: #17784a; }
+body.area-cliente .pulsante.whatsapp:hover { background: #105c38; }
+
+/* Carte: fogli bianchi con bordo sottile, senza ombre */
+body.area-cliente .carta {
+  background: #fff; border: 1px solid var(--filo); border-radius: var(--raggio);
+  box-shadow: none; padding: 1.4rem 1.5rem; margin-bottom: 1.1rem;
+}
+body.area-cliente .avviso { border-radius: var(--raggio); font-size: .98rem; }
+body.area-cliente .muto, body.area-cliente .nota { color: var(--muto); }
+body.area-cliente .vuoto { font-style: normal; }
+body.area-cliente .sottotitolo { color: var(--muto); font-size: 1.1rem; margin-bottom: 1.4rem; }
+body.area-cliente input, body.area-cliente select, body.area-cliente textarea { border-radius: var(--raggio); border-color: #aab8c7; font-size: 1rem; }
+
+/* Accesso: il foglio con il filetto blu in alto, come il bordo di una tavola */
+body.area-cliente .contenitore.stretto .carta { border-top: 5px solid var(--blu-studio); padding: 1.8rem; margin-top: 1.5rem; }
+
+/* Stato: testo con un quadratino di colore, niente pillole */
+body.area-cliente .badge {
+  background: transparent; border-radius: 0; padding: 0; font-weight: 700; font-size: .92rem;
+  white-space: nowrap; display: inline-flex; align-items: center; gap: .4rem;
+}
+body.area-cliente .badge::before { content: ""; width: .6em; height: .6em; background: currentColor; display: inline-block; }
+body.area-cliente .badge.grande { font-size: 1rem; }
+
+/* Elenco lavori: un registro con righe, come l'elenco delle tavole */
+body.area-cliente .griglia-lavori { display: block; margin-top: 0; border-top: 2px solid var(--inchiostro); }
+body.area-cliente a.lavoro-carta {
+  display: grid; grid-template-columns: 8.5rem minmax(0, 1fr) auto; gap: .3rem 1.6rem; align-items: baseline;
+  background: transparent; border: 0; border-bottom: 1px solid var(--filo); border-radius: 0;
+  padding: 1.15rem .4rem; margin: 0; color: inherit; text-decoration: none;
+}
+body.area-cliente a.lavoro-carta:hover { background: #fff; color: inherit; }
+body.area-cliente a.lavoro-carta .codice { font-family: "Archivo", sans-serif; font-size: .95rem; color: var(--blu-studio); grid-row: span 2; align-self: start; padding-top: .2rem; }
+body.area-cliente a.lavoro-carta h3 { margin: 0; padding: 0; font-size: 1.15rem; }
+body.area-cliente a.lavoro-carta .muto { grid-column: 2; margin: 0; font-size: .98rem; }
+body.area-cliente a.lavoro-carta .badge { position: static; grid-column: 3; grid-row: 1; justify-self: end; }
+body.area-cliente a.lavoro-carta > small:last-child { grid-column: 3; grid-row: 2; justify-self: end; }
+body.area-cliente .barra-titolo { margin-bottom: .6rem; }
+
+/* Cartiglio: intestazione del lavoro come il riquadro di una tavola */
+body.area-cliente .cartiglio {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; border: 2px solid var(--inchiostro);
+  background: #fff; border-radius: var(--raggio); margin-bottom: 1.6rem;
+}
+body.area-cliente .cartiglio-oggetto { padding: 1.2rem 1.5rem; }
+body.area-cliente .cartiglio-oggetto h1 { margin: .15rem 0 .3rem; }
+body.area-cliente .cartiglio-oggetto p { margin: 0; color: var(--muto); }
+body.area-cliente .cartiglio-celle { display: grid; grid-template-columns: repeat(3, minmax(9rem, auto)); border-left: 1px solid var(--inchiostro); margin: 0; }
+body.area-cliente .cartiglio-celle > div { padding: .9rem 1.1rem; border-left: 1px solid var(--filo); display: flex; flex-direction: column; gap: .15rem; }
+body.area-cliente .cartiglio-celle > div:first-child { border-left: 0; }
+body.area-cliente .cartiglio-celle dt { font-size: .85rem; color: var(--muto); }
+body.area-cliente .cartiglio-celle dd { margin: 0; font-weight: 700; font-family: "Archivo", sans-serif; }
+body.area-cliente .indietro { font-weight: 600; margin-bottom: .6rem; }
+
+/* Sezioni: titoli con filetto sopra, come le voci di una relazione tecnica */
+body.area-cliente .titolo-sezione { border-top: 2px solid var(--inchiostro); padding-top: .9rem; margin: 2rem 0 1rem; }
+body.area-cliente .titolo-sezione:first-child { margin-top: 0; }
+body.area-cliente .richiesta { border-left: 4px solid var(--ambra-cantiere); }
+body.area-cliente .richiesta.completa { border-left-color: #17784a; }
+body.area-cliente .invio-cliente { background: var(--carta); border-radius: var(--raggio); padding: .9rem; }
+body.area-cliente .conta { background: var(--filo-tenue); color: var(--inchiostro); border-radius: 2px; }
+body.area-cliente .conta.attenzione { background: #fbeed9; color: var(--ambra-cantiere); }
+body.area-cliente .pratica { padding: 1.2rem 1.4rem; }
+body.area-cliente .pratica-nota { background: #fbf6e8; border-radius: var(--raggio); color: #5a3a06; }
+body.area-cliente .tappe-pratica { border-left-color: var(--filo); }
+body.area-cliente .pratica-documenti > summary { color: var(--blu-studio); font-weight: 700; }
+body.area-cliente .file-tipo { background: var(--inchiostro); border-radius: 2px; font-family: "Archivo", sans-serif; }
+body.area-cliente .file-lista li { border-bottom-color: var(--filo-tenue); }
+body.area-cliente .file-info a { font-family: "Archivo", sans-serif; font-weight: 600; }
+body.area-cliente .scheda-immobile h2 .badge { vertical-align: middle; }
+
+/* Diario: linea verticale sottile e punti quadrati */
+body.area-cliente .diario { border-left: 1px solid var(--filo); }
+body.area-cliente .diario li::before { border-radius: 0; background: var(--blu-studio); border: 0; left: -5px; width: 9px; height: 9px; }
+body.area-cliente .diario time { font-family: "Archivo", sans-serif; font-size: .85rem; }
+
+body.area-cliente .tabella th { font-size: .9rem; text-transform: none; letter-spacing: 0; font-weight: 700; color: var(--muto); }
+body.area-cliente .tabella td { border-bottom-color: var(--filo-tenue); }
+
+/* Piè di pagina: filetto e testo più sobrio */
+body.area-cliente .piede { background: var(--inchiostro); margin-top: 3rem; }
+body.area-cliente .piede a { color: #fff; text-underline-offset: .18em; }
+body.area-cliente .piede a:hover { color: #cfe3f5; }
+
+/* Telefono: cartiglio su due colonne, pulsanti a tutta larghezza */
+@media (max-width: 860px) {
+  body.area-cliente .cartiglio { grid-template-columns: 1fr; }
+  body.area-cliente .cartiglio-celle { grid-template-columns: repeat(3, minmax(0, 1fr)); border-left: 0; border-top: 1px solid var(--inchiostro); }
+  body.area-cliente .cartiglio-celle > div { padding: .7rem .8rem; }
+  body.area-cliente .cartiglio-celle > div:first-child { border-left: 0; }
+  body.area-cliente .cartiglio-celle > div { border-left-color: var(--filo); }
+  body.area-cliente .cartiglio-celle > div:nth-child(n+2) { border-left: 1px solid var(--filo); }
+  body.area-cliente .cartiglio-celle dd { font-size: .95rem; }
+  body.area-cliente a.lavoro-carta { grid-template-columns: minmax(0, 1fr) auto; }
+  body.area-cliente a.lavoro-carta .codice { grid-column: 1 / -1; grid-row: auto; padding-top: 0; }
+  body.area-cliente a.lavoro-carta h3 { grid-column: 1; }
+  body.area-cliente a.lavoro-carta .muto { grid-column: 1; }
+  body.area-cliente a.lavoro-carta .badge, body.area-cliente a.lavoro-carta > small:last-child { grid-column: 2; grid-row: auto; }
+}
+@media (max-width: 560px) {
+  body.area-cliente .cartiglio-celle { grid-template-columns: 1fr 1fr; }
+  body.area-cliente .cartiglio-celle > div:nth-child(3) { border-left: 0; border-top: 1px solid var(--filo); grid-column: 1 / -1; }
+  body.area-cliente .pulsante { width: auto; }
+  body.area-cliente .carta { padding: 1.1rem 1.1rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body.area-cliente * { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
+}

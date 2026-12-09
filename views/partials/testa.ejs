@@ -7,9 +7,10 @@
   <meta name="description" content="<%= studio.slogan %>">
   <link rel="icon" href="/img/logo.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/css/style.css?v=<%= versione %>">
-  <script src="/js/logo.js?v=<%= versione %>"></script>
+<% const areaCliente = percorso.startsWith('/area') || percorso === '/accedi'; %><% if (areaCliente) { %>  <link rel="stylesheet" href="/css/area.css?v=<%= versione %>">
+<% } %>  <script src="/js/logo.js?v=<%= versione %>"></script>
 </head>
-<body class="<%= percorso.startsWith('/studio') ? 'pannello' : '' %>">
+<body class="<%= percorso.startsWith('/studio') ? 'pannello' : '' %><%= areaCliente ? ' area-cliente' : '' %>">
 <header class="testata">
   <div class="contenitore testata-riga">
     <a class="marchio" href="/">

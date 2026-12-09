@@ -9,7 +9,7 @@ Questo file riassume a che punto è il progetto. Il repository è **pubblico**: 
 - **Branch in produzione: `pratiche-per-sottocartella`.** A ogni push su questo branch GitHub Actions costruisce l'immagine `ghcr.io/innocentiniccolo-blip/prova:latest` (`.github/workflows/immagine-docker.yml`).
 - **Server:** VPS Aruba "Area-clienti" (Ubuntu 24.04), installata con `scripts/installa-server.sh`. Ogni notte scarica da sola l'immagine `latest` e riavvia l'app: un push su questo branch arriva in produzione entro la notte successiva.
 - **Container sul server:** `area-clienti` (app, porta 3000), `area-clienti-https` (Caddy, certificato HTTPS automatico), `area-clienti-antivirus` (ClamAV per i file caricati).
-- **Verifica del 09/12/2026:** il codice dentro il container (`src`, `views`, `public`) è identico all'ultimo commit di questo branch (`d801bce`, 27/11/2026).
+- **Ultimo aggiornamento del 09/12/2026:** commit `a5ce642`, grafica «a tavola tecnica» dell'area clienti (cartiglio del lavoro, elenco a registro, font self-hosted). Il server la riceve con l'aggiornamento notturno: va verificato che il codice nel container coincida con questo commit.
 - **Dati riservati** (database SQLite, `.env`, password email) restano solo sul server e non vanno mai su GitHub.
 
 ## Sviluppo

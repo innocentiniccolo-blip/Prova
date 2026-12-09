@@ -56,6 +56,9 @@ test.before(async () => {
   Utenti.inserisci.run('studio@esempio.it', h, 'Studio', null, 'admin');
   const a = Number(Utenti.inserisci.run('anna@esempio.it', h, 'Anna <b>Cliente</b>', null, 'cliente').lastInsertRowid);
   const b = Number(Utenti.inserisci.run('bruno@esempio.it', h, 'Bruno', null, 'cliente').lastInsertRowid);
+  // Clienti già informati: il primo accesso con l'informativa è testato a parte, con «carla»
+  Utenti.segnaInformativa.run(a);
+  Utenti.segnaInformativa.run(b);
   const mk = (codice, titolo, cartella) => Number(Lavori.inserisci.run({ codice, titolo, descrizione: null, indirizzo: null, stato: 'In corso', cartella, data_inizio: null, data_fine: null, visibile: 1 }).lastInsertRowid);
   lavoroA = mk('A-1', 'Lavoro di Anna <script>alert(1)</script>', 'A-1 Anna');
   lavoroB = mk('B-1', 'Lavoro di Bruno', 'B-1 Bruno');
@@ -355,6 +358,40 @@ test('privacy: informativa pubblica, link nelle pagine, niente indicizzazione, c
   assert.deepStrictEqual(dati.lavori.map((l) => l.codice), ['A-1']);
   const testo = JSON.stringify(dati);
   assert.ok(!testo.includes('bruno') && !testo.includes('password') && !testo.includes('nota interna'));
+});
+
+test('primo accesso: il cliente legge e accetta l\'informativa prima di vedere l\'area', async () => {
+  const h = await auth.hashPassword(PW);
+  const c = Number(Utenti.inserisci.run('carla@esempio.it', h, 'Carla', null, 'cliente').lastInsertRowid);
+  const b = browser();
+  await b.accedi('carla@esempio.it', PW);
+  // Il login non registra più la presa visione: la registra solo la conferma in fondo all'informativa
+  assert.strictEqual(Utenti.perId.get(c).informativa_il, null);
+  let r = await b.go('/area');
+  assert.strictEqual(r.status, 302);
+  assert.strictEqual(r.loc, '/area/informativa');
+  assert.strictEqual((await b.go('/area/lavori/1')).loc, '/area/informativa');
+  assert.strictEqual((await b.go('/area/profilo/dati')).loc, '/area/informativa');
+  r = await b.go('/area/informativa');
+  assert.strictEqual(r.status, 200);
+  assert.match(r.text, /name="accetto"/);
+  assert.ok(r.text.includes('2016/679'), 'il testo completo dell\'informativa è nella pagina');
+  // Senza la casella spuntata non si passa
+  r = await b.post('/area/informativa', {}, { da: '/area/informativa' });
+  assert.strictEqual(r.status, 400);
+  assert.match(r.text, /spuntare la casella/);
+  assert.strictEqual(Utenti.perId.get(c).informativa_il, null);
+  // Con la casella spuntata si entra, e la data viene registrata
+  r = await b.post('/area/informativa', { accetto: 'on' }, { da: '/area/informativa' });
+  assert.strictEqual(r.status, 302);
+  assert.strictEqual(r.loc, '/area');
+  assert.ok(Utenti.perId.get(c).informativa_il, 'presa visione registrata');
+  assert.strictEqual((await b.go('/area')).status, 200);
+  assert.strictEqual((await b.go('/area/informativa')).loc, '/area', 'già accettata: non torna sulla schermata');
+  // Lo studio non è mai bloccato
+  const s = browser();
+  await s.accedi('studio@esempio.it', PW);
+  assert.strictEqual((await s.go('/area')).loc, '/studio');
 });
 
 test('privacy: le consultazioni più vecchie di 12 mesi vengono cancellate', () => {

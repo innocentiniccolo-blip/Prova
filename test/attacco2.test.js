@@ -62,6 +62,7 @@ test.before(async () => {
   const h = await auth.hashPassword(PW);
   adminId = Number(Utenti.inserisci.run('studio@esempio.it', h, 'Studio', null, 'admin').lastInsertRowid);
   clienteId = Number(Utenti.inserisci.run('anna@esempio.it', h, 'Anna "><script>alert(1)</script>', '333 1112222', 'cliente').lastInsertRowid);
+  Utenti.segnaInformativa.run(clienteId); // cliente già informato
   await new Promise((r) => { server = app.listen(0, '127.0.0.1', r); });
   base = `http://127.0.0.1:${server.address().port}`;
   st = browser(); await st.post('/accedi', { email: 'studio@esempio.it', password: PW }, '/accedi');

@@ -75,6 +75,7 @@ test.before(async () => {
   const bruno = Number(Utenti.inserisci.run('bruno@esempio.it', h, 'Bruno', null, 'cliente').lastInsertRowid);
   const agente = Number(Utenti.inserisci.run('agente@esempio.it', h, 'Agente', null, 'cliente').lastInsertRowid);
   const operaio = Number(Utenti.inserisci.run('impresa@esempio.it', h, 'Impresa', null, 'cliente').lastInsertRowid);
+  for (const id of [anna, bruno, agente, operaio]) Utenti.segnaInformativa.run(id); // clienti già informati
   const mk = (codice, cartella) => Number(Lavori.inserisci.run({ codice, titolo: `Lavoro ${codice}`, descrizione: null, indirizzo: null, stato: 'In corso', cartella, data_inizio: null, data_fine: null, visibile: 1 }).lastInsertRowid);
   LA = mk('A-1', 'A-1 Anna'); LB = mk('B-1', 'B-1 Bruno');
   Lavori.aggiungiCliente.run(LA, anna); Lavori.aggiungiCliente.run(LB, bruno);

@@ -1,0 +1,27 @@
+<%- include('../partials/testa') %>
+<section class="sezione">
+  <div class="contenitore stretto testo-legale">
+    <h1>Prima di continuare</h1>
+    <p class="muto">Leggi tutta l'informativa sulla privacy. In fondo troverai la casella per accettarla e poter usare l'area clienti.</p>
+    <% if (errore) { %><div class="avviso errore" role="alert"><%= errore %></div><% } %>
+
+    <article class="informativa-lettura" aria-label="Informativa sulla privacy">
+      <%- include('../partials/informativa-testo') %>
+    </article>
+
+    <div id="fine-informativa" class="fine-informativa" aria-hidden="true"></div>
+
+    <form method="post" action="/area/informativa" class="carta conferma-informativa" id="conferma-informativa">
+      <input type="hidden" name="_csrf" value="<%= csrf %>">
+      <p id="avviso-scorri" class="nota" role="status">Scorri fino in fondo all'informativa per abilitare la casella.</p>
+      <label class="scelta">
+        <input type="checkbox" name="accetto" id="accetto" disabled aria-describedby="avviso-scorri">
+        Ho letto l'informativa sulla privacy e la accetto.
+      </label>
+      <button class="pulsante" id="continua" disabled>Continua</button>
+    </form>
+    <noscript><p class="avviso info">Per accettare l'informativa serve JavaScript attivo nel browser. Puoi anche contattare lo studio.</p></noscript>
+  </div>
+</section>
+<%- include('../partials/piede') %>
+<script src="/js/informativa.js?v=<%= versione %>" defer></script>

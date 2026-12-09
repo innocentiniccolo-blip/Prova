@@ -96,7 +96,6 @@ router.post('/accedi', auth.verificaCsrf, (req, res, next) => auth.inFila(`acced
       if (err) return next(err);
       req.session.utenteId = u.id;
       Utenti.segnaAccesso.run(u.id);
-      Utenti.segnaInformativa.run(u.id); // presa visione dell'informativa mostrata nella pagina di accesso
       const home = u.ruolo === 'admin' ? '/studio' : '/area';
       const sicuro = typeof dopo === 'string' && /^\/(?![/\\])[^\\\s]*$/.test(dopo) && dopo.length < 500;
       res.redirect(sicuro ? dopo : home);
@@ -149,7 +148,6 @@ router.post('/imposta-password/:token', auth.verificaCsrf, async (req, res, next
     const hash = await auth.hashPassword(nuova);
     if (!linkPassword.consuma(link.id)) return render(null);
     Utenti.impostaPassword.run(hash, link.utente_id);
-    Utenti.segnaInformativa.run(link.utente_id);
     Utenti.terminaSessioni.run(link.utente_id);
     auth.azzeraEmail(link.email);
     req.session.flash = { tipo: 'ok', msg: 'Password impostata. Ora puoi accedere.' };

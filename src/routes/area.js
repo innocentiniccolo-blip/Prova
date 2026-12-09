@@ -20,6 +20,29 @@ const scheda = require('../scheda');
 const router = express.Router();
 router.use(auth.richiediLogin);
 
+// Primo accesso: il cliente deve leggere e accettare l'informativa prima di vedere il resto dell'area
+function richiediInformativa(req, res, next) {
+  if (req.utente.ruolo === 'admin' || req.utente.informativa_il) return next();
+  if (req.path === '/informativa') return next();
+  res.redirect('/area/informativa');
+}
+router.use(richiediInformativa);
+
+router.get('/informativa', (req, res) => {
+  if (req.utente.ruolo === 'admin' || req.utente.informativa_il) return res.redirect('/area');
+  res.render('area/informativa', { titolo: 'Informativa sulla privacy', errore: null });
+});
+
+router.post('/informativa', auth.verificaCsrf, (req, res) => {
+  if (req.utente.ruolo === 'admin') return res.redirect('/studio');
+  if (req.body.accetto !== 'on') {
+    return res.status(400).render('area/informativa', { titolo: 'Informativa sulla privacy', errore: 'Per continuare devi leggere l\'informativa fino in fondo e spuntare la casella di accettazione.' });
+  }
+  Utenti.segnaInformativa.run(req.utente.id); // registra data e ora della presa visione
+  req.session.flash = { tipo: 'ok', msg: 'Informativa accettata. Grazie.' };
+  res.redirect('/area');
+});
+
 // Caricamenti dei clienti: limiti più stretti di quelli dello studio
 const tmpDir = path.join(config.datiDir, 'tmp');
 fs.mkdirSync(tmpDir, { recursive: true });

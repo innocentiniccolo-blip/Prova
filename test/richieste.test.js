@@ -56,6 +56,8 @@ test.before(async () => {
   Utenti.inserisci.run('studio@esempio.it', h, 'Studio', null, 'admin');
   annaId = Number(Utenti.inserisci.run('anna@esempio.it', h, 'Anna', null, 'cliente').lastInsertRowid);
   const b = Number(Utenti.inserisci.run('bruno@esempio.it', h, 'Bruno', null, 'cliente').lastInsertRowid);
+  Utenti.segnaInformativa.run(annaId);
+  Utenti.segnaInformativa.run(b);
   const mk = (codice, titolo, cartella) => Number(Lavori.inserisci.run({ codice, titolo, descrizione: null, indirizzo: null, stato: 'In corso', cartella, data_inizio: null, data_fine: null, visibile: 1 }).lastInsertRowid);
   lavoroA = mk('A-1', 'Lavoro di Anna', 'A-1 Anna');
   lavoroB = mk('B-1', 'Lavoro di Bruno', 'B-1 Bruno');
@@ -222,6 +224,7 @@ test('troppi invii in un\'ora vengono fermati', async () => {
 test('riservatezza: un cointestatario non vede i nomi dei file inviati dall\'altro', async () => {
   const h = await auth.hashPassword(PW);
   const id = Number(Utenti.inserisci.run('carlo@esempio.it', h, 'Carlo', null, 'cliente').lastInsertRowid);
+  Utenti.segnaInformativa.run(id);
   Lavori.aggiungiCliente.run(lavoroA, id);
   const rid = richieste.crea(Lavori.perId.get(lavoroA), 'Documenti personali', null);
   const a = browser();

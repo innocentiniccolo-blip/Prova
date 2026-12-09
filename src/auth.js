@@ -3,7 +3,7 @@ const crypto = require('node:crypto');
 const bcrypt = require('bcryptjs');
 const db = require('./db');
 
-const qUtente = db.prepare('SELECT id, email, nome, ruolo, attivo FROM utenti WHERE id = ?');
+const qUtente = db.prepare('SELECT id, email, nome, ruolo, attivo, informativa_il FROM utenti WHERE id = ?');
 
 /** Carica l'utente della sessione in req.utente / res.locals.utente. */
 function caricaUtente(req, res, next) {

@@ -20,6 +20,7 @@ async function firmaDi(utenteId, lavoroId, praticaId) {
   const r = await firme.creaRichiesta(Lavori.perId.get(lavoroId), 'Elaborati', [{ praticaId, percorso: T }]);
   assert.ok(r.ok, r.motivo);
   const u = Utenti.perId.get(utenteId);
+  for (const f of firme.richiesta(r.id).file) await firme.registraApertura(u, r.id, f.pratica_id, f.percorso, '1.1.1.1');
   const c = firme.creaCodice(u, `s${utenteId}-${r.id}`, [r.id]);
   db.prepare('UPDATE otp_firma SET creato = creato - 120000').run(); // per i codici successivi dello stesso utente
   const e = await firme.firma({ utente: u, sessionId: `s${utenteId}-${r.id}`, richiesteIds: [r.id], codice: c.codice, ip: '1.1.1.1', userAgent: 'x' }, { creaPdf: async () => Buffer.from('%PDF-prova') });

@@ -87,6 +87,14 @@ Il geometra ha scelto l'approccio 1.
 - Testo della dichiarazione (bozza, da far rivedere al geometra): *"Dichiaro di aver preso visione degli elaborati sotto elencati e di approvarli, autorizzando lo studio a presentarli agli enti competenti in mio nome, in forza della procura conferita."*
 - Prima di registrare la firma l'app controlla che ogni file sia **ancora visibile al cliente** (`pubblicati.visibile()`) e ne **ricalcola l'impronta**. Se un file non è più visibile (nascosto, spostato, rinominato) o è cambiato dopo l'invio, la richiesta non si può firmare. Passa a "da rifare" e lo studio riceve un avviso, poi la annulla e ne invia una nuova. Le altre richieste firmate nello stesso invio si registrano normalmente. *(scelta di chi scrive)*
 
+### Apertura obbligatoria dei file (aggiunta del geometra)
+
+- Il proprietario deve **aprire tutti i file** di una richiesta, dalla pagina "Da approvare", prima di poterla spuntare. Il server lo verifica anche quando si chiede il codice e quando si firma.
+- Ogni apertura registra data e ora, IP e impronta del file aperto. Vale solo se l'impronta coincide con quella della richiesta, cioè se è stata aperta proprio la versione che si approva.
+- Le aperture dalla normale pagina del lavoro non contano: sono legate alla richiesta.
+- L'attestato riporta, per ogni file, "Aperto dal firmatario il … alle … (IP …)", più una frase che conferma che il contenuto aperto coincide con quello approvato.
+- Limite: la registrazione prova che il file è stato aperto o scaricato, non che è stato letto.
+
 ### Codice OTP
 
 - 6 cifre casuali (`crypto.randomInt`). Valido 10 minuti, monouso, legato a utente, sessione e insieme di richieste scelte. Un codice per ogni invio di firma, anche se comprende più lavori. *(scelta di chi scrive)*

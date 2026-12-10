@@ -434,3 +434,7 @@ details.visibili > summary { cursor: pointer; } details.visibili > summary h3 { 
 .firme-stato { list-style: none; padding: 0; margin: .4rem 0; }
 .firme-stato li { margin: .15rem 0; }
 .firme-cambiato { color: #c62828; font-weight: 600; }
+.firme-file li.da-aprire .firme-aperto { color: #ef8f00; font-weight: 600; }
+.firme-file li.aperto .firme-aperto { color: #2e7d32; }
+.firme-aperto { margin-left: .4rem; font-size: .8rem; }
+.firme-scelta input:disabled + strong { opacity: .6; }

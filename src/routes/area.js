@@ -297,21 +297,27 @@ const chiaveFirma = (req) => `firma|${req.utente.id}`;
 const listaIds = (v) => [].concat(v || []).map(Number).filter((n) => Number.isInteger(n) && n > 0);
 const fuso = (ms) => new Date(ms).toLocaleTimeString('it-IT', { timeZone: 'Europe/Rome', hour: '2-digit', minute: '2-digit' });
 
-/** Richieste raggruppate per lavoro e poi per pratica, per le pagine del cliente. */
-function perLavoro(richieste) {
+/** Richieste raggruppate per lavoro e poi per pratica, per le pagine del cliente, con lo stato delle aperture. */
+function perLavoro(richieste, utenteId) {
   const gruppi = new Map();
   for (const r of richieste) {
     if (!gruppi.has(r.lavoro_id)) gruppi.set(r.lavoro_id, { id: r.lavoro_id, codice: r.lavoro_codice, titolo: r.lavoro_titolo, richieste: [] });
+    const mancanti = new Set(firme.daAprire(utenteId, r.id).map((f) => `${f.pratica_id}|${f.percorso}`));
+    const aperture = new Map(firme.Q.aperture.all(r.id, utenteId).map((a) => [`${a.pratica_id}|${a.percorso}`, a.aperto_il]));
     const pratiche = new Map();
-    for (const f of r.file) pratiche.set(f.pratica_cartella, [...(pratiche.get(f.pratica_cartella) || []), f]);
-    gruppi.get(r.lavoro_id).richieste.push({ ...r, pratiche: [...pratiche].map(([cartella, file]) => ({ nome: require('../pratiche').nomeVisibile(cartella), file })) });
+    for (const f0 of r.file) {
+      const k = `${f0.pratica_id}|${f0.percorso}`;
+      const f = { ...f0, aperto: !mancanti.has(k), aperto_il: mancanti.has(k) ? null : aperture.get(k) };
+      pratiche.set(f.pratica_cartella, [...(pratiche.get(f.pratica_cartella) || []), f]);
+    }
+    gruppi.get(r.lavoro_id).richieste.push({ ...r, tuttiAperti: !mancanti.size, pratiche: [...pratiche].map(([cartella, file]) => ({ nome: require('../pratiche').nomeVisibile(cartella), file })) });
   }
   return [...gruppi.values()];
 }
 
 router.get('/firme', (req, res) => {
   if (req.utente.ruolo === 'admin') return res.redirect('/studio');
-  res.render('area/firme', { titolo: 'Elaborati da approvare', gruppi: perLavoro(firme.daApprovare(req.utente.id)), dichiarazione: firme.DICHIARAZIONE, attestati: firme.firmeUtente(req.utente.id) });
+  res.render('area/firme', { titolo: 'Elaborati da approvare', gruppi: perLavoro(firme.daApprovare(req.utente.id), req.utente.id), dichiarazione: firme.DICHIARAZIONE, attestati: firme.firmeUtente(req.utente.id) });
 });
 
 router.post('/firme/codice', auth.verificaCsrf, async (req, res, next) => {
@@ -335,7 +341,7 @@ router.get('/firme/conferma', (req, res) => {
   const ids = req.session.firmaInCorso || [];
   const scelte = firme.daApprovare(req.utente.id).filter((r) => ids.includes(r.id));
   if (!scelte.length) return res.redirect('/area/firme');
-  res.render('area/firme-conferma', { titolo: 'Conferma con il codice', gruppi: perLavoro(scelte), email: req.utente.email, errore: null });
+  res.render('area/firme-conferma', { titolo: 'Conferma con il codice', gruppi: perLavoro(scelte, req.utente.id), email: req.utente.email, errore: null });
 });
 
 router.post('/firme/conferma', auth.verificaCsrf, (req, res, next) => auth.inFila(chiaveFirma(req), async () => {
@@ -345,7 +351,7 @@ router.post('/firme/conferma', auth.verificaCsrf, (req, res, next) => auth.inFil
     const errore = (msg) => {
       const scelte = firme.daApprovare(u.id).filter((r) => ids.includes(r.id));
       if (!scelte.length) { flash(req, 'errore', msg); return res.redirect('/area/firme'); }
-      return res.status(400).render('area/firme-conferma', { titolo: 'Conferma con il codice', gruppi: perLavoro(scelte), email: u.email, errore: msg });
+      return res.status(400).render('area/firme-conferma', { titolo: 'Conferma con il codice', gruppi: perLavoro(scelte, req.utente.id), email: u.email, errore: msg });
     };
     if (auth.loginBloccato(req, chiaveFirma(req))) return errore('Troppi codici errati: riprova tra un\'ora o contatta lo studio.');
     // Il modulo dice quali richieste mostrava: se nel frattempo ne è stato chiesto un altro insieme (altra scheda), non si firma
@@ -379,6 +385,18 @@ router.post('/firme/conferma', auth.verificaCsrf, (req, res, next) => auth.inFil
     res.redirect('/area/firme');
   } catch (e) { next(e); }
 }));
+
+// Apertura di un file dalla pagina di approvazione: obbligatoria prima di firmare, registrata con data, IP e impronta
+router.get('/firme/:rid/file', async (req, res, next) => {
+  try {
+    const u = Utenti.perId.get(req.utente.id);
+    const a = await firme.registraApertura(u, req.params.rid, req.query.p, String(req.query.f || ''), req.ip);
+    if (!a.ok) return res.status(404).render('errore', { titolo: 'File non trovato', messaggio: 'Il documento richiesto non è disponibile.' });
+    const r = firme.richiesta(req.params.rid);
+    Accessi.registra.run(r.lavoro_id, u.id, `${r.file.find((f) => f.pratica_id === Number(req.query.p) && f.percorso === String(req.query.f)).pratica_cartella}/${req.query.f}`);
+    inviaFile(res, a.abs);
+  } catch (e) { next(e); }
+});
 
 router.post('/firme/:rid/problema', auth.verificaCsrf, (req, res) => {
   const u = Utenti.perId.get(req.utente.id);

@@ -129,9 +129,17 @@ test('annulla una richiesta aperta', async () => {
 
 // ---------- Task 3: codice OTP ----------
 const utente = (id) => Utenti.perId.get(id);
-async function nuovaRichiesta(lavoroId = ids.A, titolo = 'Richiesta', file = [{ praticaId: ids.cila, percorso: T01 }]) {
+/** Il firmatario apre tutti i file della richiesta (obbligatorio prima di approvare). */
+async function apri(utenteId, rid) {
+  for (const f of firme.richiesta(rid).file) {
+    const a = await firme.registraApertura(utente(utenteId), rid, f.pratica_id, f.percorso, '198.51.100.4');
+    assert.ok(a.ok, a.motivo);
+  }
+}
+async function nuovaRichiesta(lavoroId = ids.A, titolo = 'Richiesta', file = [{ praticaId: ids.cila, percorso: T01 }], { aperta = true } = {}) {
   const r = await firme.creaRichiesta(L(lavoroId), titolo, file);
   assert.ok(r.ok, r.motivo);
+  if (aperta) for (const u of firme.richiesta(r.id).firmatari) await apri(u.utente_id, r.id);
   return r.id;
 }
 let orologio = Date.now();
@@ -352,4 +360,49 @@ test('le impronte per il confronto si ricalcolano solo se il file cambia', async
   fs.writeFileSync(f, PDF('cache modificata, più lunga'));
   assert.strictEqual(await firme.improntaAttuale(f), sha(PDF('cache modificata, più lunga')));
   assert.strictEqual(firme.statistiche.letture - prima, 2);
+});
+
+// ---------- Apertura obbligatoria dei file ----------
+test('senza aprire tutti i file niente codice', async () => {
+  avanza(2 * MIN);
+  const r1 = await nuovaRichiesta(ids.A, 'Da aprire', [{ praticaId: ids.cila, percorso: T01 }, { praticaId: ids.docfa, percorso: ELAB }], { aperta: false });
+  let c = firme.creaCodice(utente(ids.anna), 's-ap', [r1]);
+  assert.strictEqual(c.ok, false);
+  assert.match(c.motivo, /Apri tutti gli elaborati/);
+  assert.ok((await firme.registraApertura(utente(ids.anna), r1, ids.cila, T01, '1.2.3.4')).ok);
+  assert.deepStrictEqual(firme.daAprire(ids.anna, r1).map((f) => f.percorso), [ELAB]);
+  assert.strictEqual(firme.creaCodice(utente(ids.anna), 's-ap', [r1]).ok, false);
+  assert.ok((await firme.registraApertura(utente(ids.anna), r1, ids.docfa, ELAB, '1.2.3.4')).ok);
+  assert.deepStrictEqual(firme.daAprire(ids.anna, r1), []);
+  c = firme.creaCodice(utente(ids.anna), 's-ap', [r1]);
+  assert.ok(c.ok, c.motivo);
+});
+
+test("l'apertura vale solo per i firmatari e per i file della richiesta", async () => {
+  const r1 = await nuovaRichiesta(ids.A, 'Solo firmatari', undefined, { aperta: false });
+  assert.strictEqual((await firme.registraApertura(utente(ids.dario), r1, ids.cila, T01, 'x')).ok, false);
+  assert.strictEqual((await firme.registraApertura(utente(ids.anna), r1, ids.docfa, ELAB, 'x')).ok, false);
+  assert.strictEqual((await firme.registraApertura(utente(ids.anna), r1, ids.cila, '../../etc/passwd', 'x')).ok, false);
+  const a = await firme.registraApertura(utente(ids.anna), r1, ids.cila, T01, 'x');
+  assert.ok(a.ok);
+  assert.ok(fs.existsSync(a.abs));
+});
+
+test("se il file cambia dopo l'apertura, la versione aperta non vale per la firma", async () => {
+  const f = scrivi('A-1 Rossi/DOCFA/Presentazione/Cambia dopo apertura.pdf', PDF('v1'));
+  const rel = 'Presentazione/Cambia dopo apertura.pdf';
+  const r1 = await nuovaRichiesta(ids.A, 'Cambia dopo apertura', [{ praticaId: ids.docfa, percorso: rel }]);
+  fs.writeFileSync(f, PDF('v2'));
+  await firme.registraApertura(utente(ids.anna), r1, ids.docfa, rel, 'x'); // riapre la versione nuova
+  avanza(2 * MIN);
+  assert.strictEqual(firme.creaCodice(utente(ids.anna), 's-v', [r1]).ok, false);
+});
+
+test("la firma riporta quando è stato aperto ogni file", async () => {
+  const r1 = await nuovaRichiesta(ids.A, 'Con aperture');
+  const e = await firmaCon(ids.carlo, [r1]);
+  assert.ok(e.ok, e.motivo);
+  const f = firme.firmaPerId(e.firme[0].id);
+  assert.match(f.file[0].aperto_il, /^\d{4}-\d{2}-\d{2}T/);
+  assert.strictEqual(f.file[0].aperto_ip, '198.51.100.4');
 });

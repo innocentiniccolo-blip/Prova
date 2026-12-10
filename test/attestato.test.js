@@ -19,8 +19,8 @@ const firma = (extra = {}) => ({
   otp_id: 9, otp_inviato_il: '2026-12-10T09:27:40.000Z', firmato_il: '2026-12-10T09:30:05.000Z',
   richieste: [{ id: 3, titolo: 'Elaborati CILA' }],
   file: [
-    { richiesta_id: 3, pratica_cartella: '003 - CILA', percorso: "Presentazione/Tavola 01 - Pianta d'insieme.pdf", nome: "Tavola 01 - Pianta d'insieme.pdf", sha256: H1 },
-    { richiesta_id: 3, pratica_cartella: '003 - CILA', percorso: 'Presentazione/Relazione tecnica.pdf', nome: 'Relazione tecnica.pdf', sha256: H2 },
+    { richiesta_id: 3, pratica_cartella: '003 - CILA', percorso: "Presentazione/Tavola 01 - Pianta d'insieme.pdf", nome: "Tavola 01 - Pianta d'insieme.pdf", sha256: H1, aperto_il: '2026-12-10T09:28:00.000Z', aperto_ip: '203.0.113.7' },
+    { richiesta_id: 3, pratica_cartella: '003 - CILA', percorso: 'Presentazione/Relazione tecnica.pdf', nome: 'Relazione tecnica.pdf', sha256: H2, aperto_il: '2026-12-10T09:29:10.000Z', aperto_ip: '203.0.113.7' },
   ],
   ...extra,
 });
@@ -54,4 +54,11 @@ test('un attestato con pochi file sta in una pagina (il piè di pagina non aggiu
   const pdfjs = await import('pdfjs-dist/legacy/build/pdf.mjs');
   const doc = await pdfjs.getDocument({ data: new Uint8Array(buf), verbosity: 0, isEvalSupported: false }).promise;
   assert.strictEqual(doc.numPages, 1);
+});
+
+test("l'attestato riporta quando il firmatario ha aperto ogni file", async () => {
+  const t = await testoPdf(null, { dati: await creaAttestato(firma()), pagine: 5 });
+  assert.match(t, /Aperto dal firmatario il 10\/12\/2026 alle 10:28:00/);
+  assert.match(t, /Aperto dal firmatario il 10\/12\/2026 alle 10:29:10/);
+  assert.match(t, /ha aperto ciascun elaborato prima di approvarlo/);
 });

@@ -58,10 +58,11 @@ function elencoFile(doc, f) {
     doc.fillColor(BLU).font('Helvetica-Bold').fontSize(9.5).text(`Richiesta: ${r.titolo}`, M, doc.y, { width: w });
     doc.y += 4;
     for (const x of f.file.filter((y) => y.richiesta_id === r.id)) {
-      spazio(doc, 34);
+      spazio(doc, 46);
       const y = doc.y;
       doc.fillColor(NERO).font('Helvetica').fontSize(9.5).text(`${x.pratica_cartella} › ${x.percorso}`, M + 8, y, { width: w - 8 });
       doc.fillColor(GRIGIO).font('Courier').fontSize(8).text(`SHA-256 ${x.sha256}`, M + 8, doc.y + 1, { width: w - 8 });
+      doc.fillColor(GRIGIO).font('Helvetica').fontSize(8).text(x.aperto_il ? `Aperto dal firmatario il ${dataIt(x.aperto_il)} alle ${oraIt(x.aperto_il)}${x.aperto_ip ? ` (IP ${x.aperto_ip})` : ''}` : 'Apertura non registrata', M + 8, doc.y + 1, { width: w - 8 });
       doc.moveTo(M + 8, doc.y + 4).lineTo(M + w, doc.y + 4).lineWidth(0.3).strokeColor(LINEA).stroke();
       doc.x = M; doc.y += 8;
     }
@@ -113,6 +114,10 @@ async function creaAttestato(f) {
   riga(doc, 'Indirizzo IP', f.ip);
   riga(doc, 'Codice di conferma', `inviato a ${f.otp_email || f.email} il ${dataIt(f.otp_inviato_il)} alle ${oraIt(f.otp_inviato_il, false)}, valido 10 minuti, inserito correttamente`);
   riga(doc, 'Browser', f.user_agent);
+  if (f.file.length && f.file.every((x) => x.aperto_il)) {
+    doc.y += 6;
+    doc.fillColor(NERO).font('Helvetica').fontSize(9).text('Il firmatario ha aperto ciascun elaborato prima di approvarlo, dalla pagina di approvazione dell\'area clienti. Il contenuto aperto coincide con quello approvato: l\'approvazione è consentita solo se l\'impronta del file aperto è uguale a quella sopra indicata.', M, doc.y, { width: doc.page.width - 2 * M, lineGap: 1 });
+  }
 
   const pagine = doc.bufferedPageRange();
   for (let i = 0; i < pagine.count; i++) {

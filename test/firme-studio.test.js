@@ -85,6 +85,7 @@ test('il modulo non propone file privati o sensibili', async () => {
 
 test("file cambiato dopo la firma: avviso e nuova richiesta solo per quel file", async () => {
   const r = await firme.creaRichiesta(Lavori.perId.get(lavoroA), 'Da firmare', [{ praticaId: ids.CILA, percorso: T01 }, { praticaId: ids.DOCFA, percorso: ELAB }]);
+  for (const f of firme.richiesta(r.id).file) await firme.registraApertura(Utenti.perId.get(ids.anna), r.id, f.pratica_id, f.percorso, '1.1.1.1');
   const c = firme.creaCodice(Utenti.perId.get(ids.anna), 's', [r.id]);
   const e = await firme.firma({ utente: Utenti.perId.get(ids.anna), sessionId: 's', richiesteIds: [r.id], codice: c.codice, ip: '1.1.1.1', userAgent: 'x' }, { creaPdf: async () => Buffer.from('%PDF') });
   assert.ok(e.ok, e.motivo);

@@ -53,7 +53,18 @@ async function richiesta(titolo, lavoro = ids.A) {
 }
 let orologio = Date.now();
 firme._ora = () => orologio;
-async function chiediCodice(b, email, rids) {
+/** Apre dalla pagina di approvazione tutti i file delle richieste (obbligatorio prima di chiedere il codice). */
+async function apriTutto(b, rids) {
+  const t = (await b.go('/area/firme')).text;
+  for (const rid of rids) {
+    for (const m of t.matchAll(new RegExp(`href="(/area/firme/${rid}/file\\?[^"]+)"`, 'g'))) {
+      const r = await b.go(m[1].replace(/&amp;/g, '&').replace(/&#39;/g, "'"));
+      assert.strictEqual(r.status, 200);
+    }
+  }
+}
+async function chiediCodice(b, email, rids, { apri = true } = {}) {
+  if (apri) await apriTutto(b, rids);
   orologio += 2 * 60 * 1000; // un nuovo codice è ammesso dopo un minuto
   const prima = inviate.length;
   const r = await b.post('/area/firme/codice', { richieste: rids.map(String), accetto: '1' }, '/area/firme');
@@ -199,4 +210,33 @@ test('il modulo di conferma firma solo le richieste che mostra (scheda vecchia)'
   const t = r.loc ? (await b.go(r.loc)).text : r.text;
   assert.doesNotMatch(t, /Approvazione registrata/);
   assert.strictEqual(firme.richiesta(r2).firmatari.find((f) => f.utente_id === ids.carlo).firma_id, null);
+});
+
+test('prima di approvare bisogna aprire tutti i file dalla pagina di approvazione', async () => {
+  const r1 = await richiesta('Apertura obbligatoria');
+  const b = browser(base);
+  await b.accedi('carlo@esempio.it');
+  let t = (await b.go('/area/firme')).text;
+  assert.match(t, new RegExp(`name="richieste" value="${r1}"[^>]*disabled`));
+  assert.match(t, /da aprire/);
+  const { codice } = await chiediCodice(b, 'carlo@esempio.it', [r1], { apri: false });
+  assert.strictEqual(codice, undefined, 'niente codice senza aprire i file');
+  const link = t.match(new RegExp(`href="(/area/firme/${r1}/file\\?[^"]+)"`))[1].replace(/&amp;/g, '&').replace(/&#39;/g, "'");
+  const f = await b.go(link);
+  assert.strictEqual(f.status, 200);
+  assert.strictEqual(f.buf.subarray(0, 4).toString(), '%PDF');
+  t = (await b.go('/area/firme')).text;
+  assert.doesNotMatch(t, new RegExp(`name="richieste" value="${r1}"[^>]*disabled`));
+  assert.match(t, /aperto il/);
+  const ok = await chiediCodice(b, 'carlo@esempio.it', [r1], { apri: false });
+  assert.match(ok.codice, /^\d{6}$/);
+});
+
+test("l'agenzia non può aprire i file dalla pagina di approvazione", async () => {
+  const r1 = await richiesta('Apertura agenzia');
+  const f = firme.richiesta(r1).file[0];
+  const b = browser(base);
+  await b.accedi('dario@agenzia.it');
+  const r = await b.go(`/area/firme/${r1}/file?p=${f.pratica_id}&f=${encodeURIComponent(f.percorso)}`);
+  assert.strictEqual(r.status, 404);
 });

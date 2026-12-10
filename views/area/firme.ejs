@@ -6,15 +6,16 @@
     <% if (!gruppi.length) { %>
       <div class="carta"><p>Non ci sono elaborati da approvare.</p></div>
     <% } else { %>
-      <p class="sottotitolo">Apri e controlla gli elaborati. Spunta le richieste che approvi: riceverai un codice via email per confermare, al posto della firma su carta. Se qualcosa non va, segnalalo allo studio.</p>
+      <p class="sottotitolo">Apri e controlla tutti gli elaborati: è obbligatorio prima di approvarli. Poi spunta le richieste che approvi: riceverai un codice via email per confermare, al posto della firma su carta. Se qualcosa non va, segnalalo allo studio.</p>
       <form method="post" action="/area/firme/codice" id="modulo-firme">
         <input type="hidden" name="_csrf" value="<%= csrf %>">
       </form>
       <% gruppi.forEach(g => { %>
         <h2 class="titolo-sezione"><small class="codice"><%= g.codice %></small> <%= g.titolo %></h2>
         <% g.richieste.forEach(r => { %>
-          <article class="carta richiesta-firma">
-            <label class="scelta firme-scelta"><input type="checkbox" name="richieste" value="<%= r.id %>" form="modulo-firme"> <strong><%= r.titolo %></strong></label>
+          <article class="carta richiesta-firma" data-richiesta>
+            <label class="scelta firme-scelta"><input type="checkbox" name="richieste" value="<%= r.id %>" form="modulo-firme"<%= r.tuttiAperti ? '' : ' disabled' %>> <strong><%= r.titolo %></strong></label>
+            <p class="nota" data-nota-apri<%= r.tuttiAperti ? ' hidden' : '' %>>Apri tutti gli elaborati qui sotto: dopo potrai spuntare la richiesta per approvarla.</p>
             <small class="muto">Inviata il <%= data(r.creato_il) %> · da approvare: <%= r.firmatari.map(f => f.nome).join(', ') %></small>
             <%- include('../partials/firme-elenco', { r }) %>
             <details class="firme-problema">
@@ -31,7 +32,7 @@
       <div class="carta firme-dichiarazione">
         <label class="scelta"><input type="checkbox" name="accetto" value="1" form="modulo-firme" required> <span><%= dichiarazione %></span></label>
         <button class="pulsante" form="modulo-firme">Ricevi il codice via email</button>
-        <small class="muto">Il codice arriva a <strong><%= utente.email %></strong> ed è valido 10 minuti. Insieme alla firma registriamo data e ora, indirizzo IP e browser.</small>
+        <small class="muto">Il codice arriva a <strong><%= utente.email %></strong> ed è valido 10 minuti. Insieme alla firma registriamo data e ora, indirizzo IP, browser e quando hai aperto ogni elaborato.</small>
       </div>
     <% } %>
 
@@ -47,4 +48,5 @@
     <% } %>
   </div>
 </section>
+<script src="/js/firme.js?v=<%= versione %>" defer></script>
 <%- include('../partials/piede') %>

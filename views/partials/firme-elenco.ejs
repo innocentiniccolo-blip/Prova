@@ -1,10 +1,14 @@
-<%# Elenco dei file di una richiesta, raggruppati per pratica, con il link per aprirli %>
+<%# Elenco dei file di una richiesta, raggruppati per pratica. I link passano dalla pagina di approvazione,
+    che registra l'apertura: aprire tutti i file è obbligatorio prima di approvare. %>
 <% r.pratiche.forEach(p => { %>
   <div class="firme-pratica">
     <small class="codice"><%= p.nome %></small>
     <ul class="firme-file">
       <% p.file.forEach(f => { %>
-        <li><a href="/area/lavori/<%= r.lavoro_id %>/file?p=<%= f.pratica_id %>&f=<%= encodeURIComponent(f.percorso) %>" target="_blank" rel="noopener"><%= f.nome %></a></li>
+        <li class="<%= f.aperto ? 'aperto' : 'da-aprire' %>" data-file>
+          <a href="/area/firme/<%= r.id %>/file?p=<%= f.pratica_id %>&f=<%= encodeURIComponent(f.percorso) %>" target="_blank" rel="noopener" data-apri><%= f.nome %></a>
+          <small class="firme-aperto" data-stato><%= f.aperto ? `✓ aperto il ${data(f.aperto_il)}` : 'da aprire' %></small>
+        </li>
       <% }) %>
     </ul>
   </div>

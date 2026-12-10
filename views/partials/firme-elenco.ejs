@@ -1,0 +1,11 @@
+<%# Elenco dei file di una richiesta, raggruppati per pratica, con il link per aprirli %>
+<% r.pratiche.forEach(p => { %>
+  <div class="firme-pratica">
+    <small class="codice"><%= p.nome %></small>
+    <ul class="firme-file">
+      <% p.file.forEach(f => { %>
+        <li><a href="/area/lavori/<%= r.lavoro_id %>/file?p=<%= f.pratica_id %>&f=<%= encodeURIComponent(f.percorso) %>" target="_blank" rel="noopener"><%= f.nome %></a></li>
+      <% }) %>
+    </ul>
+  </div>
+<% }) %>

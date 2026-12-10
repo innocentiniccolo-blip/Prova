@@ -1,0 +1,50 @@
+<%- include('../partials/testa') %>
+<section class="sezione">
+  <div class="contenitore medio">
+    <a class="indietro" href="/area">← I miei lavori</a>
+    <h1>Elaborati da approvare</h1>
+    <% if (!gruppi.length) { %>
+      <div class="carta"><p>Non ci sono elaborati da approvare.</p></div>
+    <% } else { %>
+      <p class="sottotitolo">Apri e controlla gli elaborati. Spunta le richieste che approvi: riceverai un codice via email per confermare, al posto della firma su carta. Se qualcosa non va, segnalalo allo studio.</p>
+      <form method="post" action="/area/firme/codice" id="modulo-firme">
+        <input type="hidden" name="_csrf" value="<%= csrf %>">
+      </form>
+      <% gruppi.forEach(g => { %>
+        <h2 class="titolo-sezione"><small class="codice"><%= g.codice %></small> <%= g.titolo %></h2>
+        <% g.richieste.forEach(r => { %>
+          <article class="carta richiesta-firma">
+            <label class="scelta firme-scelta"><input type="checkbox" name="richieste" value="<%= r.id %>" form="modulo-firme"> <strong><%= r.titolo %></strong></label>
+            <small class="muto">Inviata il <%= data(r.creato_il) %> · da approvare: <%= r.firmatari.map(f => f.nome).join(', ') %></small>
+            <%- include('../partials/firme-elenco', { r }) %>
+            <details class="firme-problema">
+              <summary>Qualcosa non va? Segnala un problema</summary>
+              <form method="post" action="/area/firme/<%= r.id %>/problema">
+                <input type="hidden" name="_csrf" value="<%= csrf %>">
+                <label>Cosa va corretto <textarea name="nota" rows="3" maxlength="2000" required placeholder="es. nella Tavola 01 manca la finestra del bagno"></textarea></label>
+                <button class="pulsante secondario piccolo">Invia la segnalazione allo studio</button>
+              </form>
+            </details>
+          </article>
+        <% }) %>
+      <% }) %>
+      <div class="carta firme-dichiarazione">
+        <label class="scelta"><input type="checkbox" name="accetto" value="1" form="modulo-firme" required> <span><%= dichiarazione %></span></label>
+        <button class="pulsante" form="modulo-firme">Ricevi il codice via email</button>
+        <small class="muto">Il codice arriva a <strong><%= utente.email %></strong> ed è valido 10 minuti. Insieme alla firma registriamo data e ora, indirizzo IP e browser.</small>
+      </div>
+    <% } %>
+
+    <% if (attestati.length) { %>
+      <h2 class="titolo-sezione" id="attestati">Attestati delle tue approvazioni</h2>
+      <div class="carta">
+        <ul class="semplice">
+          <% attestati.forEach(f => { %>
+            <li><a href="/area/firme/attestati/<%= f.id %>"><%= f.codice_rif %></a> · <%= f.lavoro_titolo %> · <%= f.richieste.map(r => r.titolo).join(', ') %> <small class="muto">firmato il <%= data(f.firmato_il) %></small></li>
+          <% }) %>
+        </ul>
+      </div>
+    <% } %>
+  </div>
+</section>
+<%- include('../partials/piede') %>

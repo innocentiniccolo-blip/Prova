@@ -416,3 +416,21 @@ details.visibili > summary { cursor: pointer; } details.visibili > summary h3 { 
 @media (prefers-reduced-motion: reduce) { .logo-compone .logo-ni * { animation: none !important; clip-path: none !important; transform: none !important; opacity: 1 !important; } }
 .scarta-cartella { margin-top: .8rem; padding-top: .5rem; border-top: 1px dashed var(--bordo); text-align: right; }
 .scarta-cartella .link.muto { color: var(--muto); font-size: .88rem; }
+
+/* Firme online degli elaborati */
+.da-approvare { display: flex; align-items: center; gap: 1rem; text-decoration: none; color: inherit; border-left: 4px solid #ef8f00; }
+.da-approvare > span:nth-child(2) { flex: 1; }
+.da-approvare .conta { font-size: 1rem; min-width: 1.8em; }
+.richiesta-firma .firme-scelta { font-size: 1.05rem; margin-bottom: .2rem; }
+.firme-pratica { margin-top: .6rem; }
+.firme-file { margin: .2rem 0 0; padding-left: 1.2rem; }
+.firme-file li { margin: .15rem 0; }
+.firme-problema { margin-top: .8rem; }
+.firme-problema summary { cursor: pointer; color: var(--blu-medio); font-size: .9rem; }
+.firme-problema form { margin-top: .5rem; display: grid; gap: .5rem; }
+.firme-dichiarazione { display: grid; gap: .8rem; border-top: 3px solid var(--blu-medio); }
+.firme-dichiarazione .scelta span { font-style: italic; }
+.firme-codice input[name="codice"] { font-size: 1.6rem; letter-spacing: .4em; max-width: 10ch; font-variant-numeric: tabular-nums; }
+.firme-stato { list-style: none; padding: 0; margin: .4rem 0; }
+.firme-stato li { margin: .15rem 0; }
+.firme-cambiato { color: #c62828; font-weight: 600; }

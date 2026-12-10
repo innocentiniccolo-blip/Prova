@@ -140,6 +140,13 @@ const q = {
   firmeLavoro: db.prepare('SELECT * FROM firme WHERE lavoro_id = ? ORDER BY id DESC'),
   firmeUtente: db.prepare('SELECT * FROM firme WHERE utente_id = ? ORDER BY id DESC'),
   richiesteDellaFirma: db.prepare('SELECT r.id, r.titolo FROM firme_richieste fr JOIN richieste_firma r ON r.id = fr.richiesta_id WHERE fr.firma_id = ? ORDER BY r.id'),
+  apertePerUtente: db.prepare(`SELECT r.* FROM richieste_firma r
+    JOIN richieste_firma_firmatari f ON f.richiesta_id = r.id AND f.utente_id = :u AND f.firma_id IS NULL
+    JOIN lavori l ON l.id = r.lavoro_id AND l.firme = 1
+    JOIN lavori_clienti lc ON lc.lavoro_id = r.lavoro_id AND lc.utente_id = :u AND lc.ruolo = 'proprietario'
+    JOIN utenti u ON u.id = :u AND u.attivo = 1
+    WHERE r.stato = 'aperta' ORDER BY r.lavoro_id, r.id`),
+  segnala: db.prepare("UPDATE richieste_firma SET stato = 'problema', nota_problema = ? WHERE id = ? AND stato = 'aperta'"),
   fileDellaFirma: db.prepare('SELECT * FROM firme_file WHERE firma_id = ? ORDER BY richiesta_id, pratica_cartella, percorso'),
 };
 
@@ -353,7 +360,20 @@ async function firma({ utente, sessionId, richiesteIds, codice, ip, userAgent },
   return { ok: true, firme: fatte, daRifare, completate };
 }
 
+/** Richieste che l'utente deve ancora approvare (aperte, firme attive, è ancora proprietario attivo). */
+const daApprovare = (utenteId) => q.apertePerUtente.all({ u: utenteId }).map(completa);
+
+/** Il proprietario segnala un problema: la richiesta si ferma finché lo studio non ne invia una nuova. */
+function segnalaProblema(utente, richiestaId, nota) {
+  nota = String(nota || '').trim().slice(0, 2000);
+  if (!nota) return null;
+  const r = daApprovare(utente.id).find((x) => x.id === Number(richiestaId));
+  if (!r || q.segnala.run(`${utente.nome}: ${nota}`, r.id).changes !== 1) return null;
+  return richiesta(r.id);
+}
+
 const modulo = module.exports = { STATI, DICHIARAZIONE, impronta, controllaFile, creaRichiesta, richiesteLavoro, richiesta, annulla, proprietariAttivi, firmabili, creaCodice, verificaCodice, OTP_VALIDO_MS, Q: q,
+  daApprovare, segnalaProblema,
   firma, firmaPerId, firmeLavoro, firmeUtente, percorsoAttestato,
   _ora: () => Date.now(), // sostituibile nelle prove
 };

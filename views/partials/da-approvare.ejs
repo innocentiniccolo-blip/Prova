@@ -1,0 +1,10 @@
+<% if (typeof daApprovare !== 'undefined' && daApprovare.length) { %>
+  <a class="carta da-approvare" href="/area/firme">
+    <span class="conta attenzione"><%= daApprovare.length %></span>
+    <span>
+      <strong>Da approvare</strong><br>
+      <small class="muto"><%= daApprovare.length === 1 ? 'Una richiesta' : `${daApprovare.length} richieste` %> di approvazione degli elaborati: <%= [...new Set(daApprovare.map(r => r.lavoro_titolo))].join(', ') %></small>
+    </span>
+    <span class="pulsante piccolo">Apri</span>
+  </a>
+<% } %>

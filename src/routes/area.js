@@ -16,6 +16,8 @@ const { Lavori, Pratiche, Aggiornamenti, Accessi, Utenti } = require('../modelli
 const { inviaFile, anteprimaPossibile } = require('../invio-file');
 const ruoli = require('../ruoli');
 const scheda = require('../scheda');
+const firme = require('../firme');
+const posta = require('../posta');
 
 const router = express.Router();
 router.use(auth.richiediLogin);
@@ -73,7 +75,7 @@ function lavoroAccessibile(req) {
 router.get('/', (req, res) => {
   if (req.utente.ruolo === 'admin') return res.redirect('/studio');
   const lavori = Lavori.perCliente.all({ u: req.utente.id });
-  res.render('area/lavori', { titolo: 'I miei lavori', lavori });
+  res.render('area/lavori', { titolo: 'I miei lavori', lavori, daApprovare: firme.daApprovare(req.utente.id) });
 });
 
 router.get('/lavori/:id', async (req, res, next) => {
@@ -99,7 +101,9 @@ router.get('/lavori/:id', async (req, res, next) => {
       // Ogni cliente vede solo i nomi dei file che ha inviato lui; degli altri solo il numero
       const miei = req.utente.ruolo === 'admin' ? r.file : r.file.filter((f) => f.utente_id === req.utente.id);
       return { ...r, file: miei, altriFile: r.file.length - miei.length };
-    }), limitiRichieste: richieste.LIMITI, estensioni: richieste.ESTENSIONI, pratiche: elenco, tappe: require('../tappe').perPratica(Pratiche.tappeLavoro.all(lavoro.id)), aggiornamenti, anteprimaPossibile, descriviStato: pratiche.descriviStato, impreseCantiere, verbali, tipiDoc: imprese.TIPI });
+    }), limitiRichieste: richieste.LIMITI, estensioni: richieste.ESTENSIONI, pratiche: elenco, tappe: require('../tappe').perPratica(Pratiche.tappeLavoro.all(lavoro.id)), aggiornamenti, anteprimaPossibile, descriviStato: pratiche.descriviStato, impreseCantiere, verbali, tipiDoc: imprese.TIPI,
+      attestati: req.utente.ruolo === 'admin' ? [] : firme.firmeUtente(req.utente.id).filter((f) => f.lavoro_id === lavoro.id),
+      daApprovareLavoro: req.utente.ruolo === 'admin' ? 0 : firme.daApprovare(req.utente.id).filter((r) => r.lavoro_id === lavoro.id).length });
   } catch (e) { next(e); }
 });
 
@@ -286,5 +290,104 @@ router.post('/profilo/password', auth.verificaCsrf, (req, res, next) => auth.inF
     render(null, 'Password aggiornata correttamente.');
   } catch (e) { next(e); }
 }));
+
+// ---------- Firme online degli elaborati ----------
+const flash = (req, tipo, msg) => { req.session.flash = { tipo, msg }; };
+const chiaveFirma = (req) => `firma|${req.utente.id}`;
+const listaIds = (v) => [].concat(v || []).map(Number).filter((n) => Number.isInteger(n) && n > 0);
+const fuso = (ms) => new Date(ms).toLocaleTimeString('it-IT', { timeZone: 'Europe/Rome', hour: '2-digit', minute: '2-digit' });
+
+/** Richieste raggruppate per lavoro e poi per pratica, per le pagine del cliente. */
+function perLavoro(richieste) {
+  const gruppi = new Map();
+  for (const r of richieste) {
+    if (!gruppi.has(r.lavoro_id)) gruppi.set(r.lavoro_id, { id: r.lavoro_id, codice: r.lavoro_codice, titolo: r.lavoro_titolo, richieste: [] });
+    const pratiche = new Map();
+    for (const f of r.file) pratiche.set(f.pratica_cartella, [...(pratiche.get(f.pratica_cartella) || []), f]);
+    gruppi.get(r.lavoro_id).richieste.push({ ...r, pratiche: [...pratiche].map(([cartella, file]) => ({ nome: require('../pratiche').nomeVisibile(cartella), file })) });
+  }
+  return [...gruppi.values()];
+}
+
+router.get('/firme', (req, res) => {
+  if (req.utente.ruolo === 'admin') return res.redirect('/studio');
+  res.render('area/firme', { titolo: 'Elaborati da approvare', gruppi: perLavoro(firme.daApprovare(req.utente.id)), dichiarazione: firme.DICHIARAZIONE, attestati: firme.firmeUtente(req.utente.id) });
+});
+
+router.post('/firme/codice', auth.verificaCsrf, async (req, res, next) => {
+  try {
+    const u = Utenti.perId.get(req.utente.id);
+    if (auth.loginBloccato(req, chiaveFirma(req))) { flash(req, 'errore', 'Troppi codici errati: riprova tra un\'ora o contatta lo studio.'); return res.redirect('/area/firme'); }
+    if (!req.body.accetto) { flash(req, 'errore', 'Per approvare devi confermare la dichiarazione.'); return res.redirect('/area/firme'); }
+    const ids = listaIds(req.body.richieste);
+    const c = firme.creaCodice(u, req.sessionID, ids);
+    if (!c.ok) { flash(req, 'errore', c.motivo); return res.redirect('/area/firme'); }
+    const titoli = firme.daApprovare(u.id).filter((r) => ids.includes(r.id)).map((r) => `- ${r.titolo} (${r.lavoro_titolo})`).join('\n');
+    const inviata = await posta.invia({ a: u.email, oggetto: 'Codice per approvare gli elaborati',
+      testo: `Gentile ${u.nome},\n\nil codice per approvare gli elaborati è:\n\n${c.codice}\n\nÈ valido 10 minuti (fino alle ${fuso(c.scade)}) e si può usare una sola volta. Riguarda:\n${titoli}\n\nSe non hai chiesto tu questo codice, ignora questa email e avvisa lo studio.` }).catch((e) => { console.error('Codice firma non inviato:', e.message); return false; });
+    if (!inviata) { flash(req, 'errore', 'Non è stato possibile inviare l\'email con il codice. Riprova tra qualche minuto o contatta lo studio.'); return res.redirect('/area/firme'); }
+    req.session.firmaInCorso = ids;
+    res.redirect('/area/firme/conferma');
+  } catch (e) { next(e); }
+});
+
+router.get('/firme/conferma', (req, res) => {
+  const ids = req.session.firmaInCorso || [];
+  const scelte = firme.daApprovare(req.utente.id).filter((r) => ids.includes(r.id));
+  if (!scelte.length) return res.redirect('/area/firme');
+  res.render('area/firme-conferma', { titolo: 'Conferma con il codice', gruppi: perLavoro(scelte), email: req.utente.email, errore: null });
+});
+
+router.post('/firme/conferma', auth.verificaCsrf, (req, res, next) => auth.inFila(chiaveFirma(req), async () => {
+  try {
+    const u = Utenti.perId.get(req.utente.id);
+    const ids = req.session.firmaInCorso || [];
+    const errore = (msg) => {
+      const scelte = firme.daApprovare(u.id).filter((r) => ids.includes(r.id));
+      if (!scelte.length) { flash(req, 'errore', msg); return res.redirect('/area/firme'); }
+      return res.status(400).render('area/firme-conferma', { titolo: 'Conferma con il codice', gruppi: perLavoro(scelte), email: u.email, errore: msg });
+    };
+    if (auth.loginBloccato(req, chiaveFirma(req))) return errore('Troppi codici errati: riprova tra un\'ora o contatta lo studio.');
+    const esito = await firme.firma({ utente: u, sessionId: req.sessionID, richiesteIds: ids, codice: String(req.body.codice || '').slice(0, 20), ip: req.ip, userAgent: req.get('user-agent') });
+    if (!esito.ok) {
+      if (/errat/i.test(esito.motivo) && auth.registraErrore(req, chiaveFirma(req))) notifiche.avvisaBlocco(req, { email: u.email, dove: 'firma online' });
+      return errore(esito.motivo);
+    }
+    auth.azzeraTentativi(req, chiaveFirma(req));
+    delete req.session.firmaInCorso;
+    for (const f of esito.firme) {
+      const firma = firme.firmaPerId(f.id);
+      notifiche.avvisaStudio(`Elaborati approvati: ${firma.lavoro_codice} – ${u.nome}`,
+        `${u.nome} (${u.email}) ha approvato online:\n${firma.richieste.map((r) => `- ${r.titolo}`).join('\n')}\n\nLavoro: ${firma.lavoro_codice} – ${firma.lavoro_titolo}\nRiferimento attestato: ${firma.codice_rif}\nL'attestato si scarica dalla pagina del lavoro, sezione "Firme online".`);
+    }
+    for (const id of esito.completate) {
+      const r = firme.richiesta(id);
+      notifiche.avvisaStudio(`Approvazione completa: ${r.titolo}`, `Tutti i proprietari hanno approvato «${r.titolo}» (${r.lavoro_codice} – ${r.lavoro_titolo}). Puoi procedere con la presentazione.`);
+    }
+    for (const r of esito.daRifare) {
+      notifiche.avvisaStudio(`Richiesta da rifare: ${r.titolo}`, `${u.nome} non ha potuto approvare «${r.titolo}»: ${r.motivo}.\nAnnulla la richiesta e inviane una nuova dalla pagina del lavoro, sezione "Firme online".`);
+    }
+    let msg = esito.firme.length ? 'Approvazione registrata. Trovi l\'attestato qui sotto.' : '';
+    if (esito.daRifare.length) msg += `${msg ? ' ' : ''}Alcuni elaborati sono cambiati nel frattempo: lo studio ti invierà una nuova richiesta.`;
+    flash(req, esito.firme.length ? 'ok' : 'errore', msg);
+    res.redirect('/area/firme');
+  } catch (e) { next(e); }
+}));
+
+router.post('/firme/:rid/problema', auth.verificaCsrf, (req, res) => {
+  const u = Utenti.perId.get(req.utente.id);
+  const r = firme.segnalaProblema(u, req.params.rid, req.body.nota);
+  if (!r) { flash(req, 'errore', 'Scrivi cosa non va negli elaborati.'); return res.redirect('/area/firme'); }
+  notifiche.avvisaStudio(`Problema segnalato: ${r.titolo}`, `${u.nome} (${u.email}) ha segnalato un problema sugli elaborati «${r.titolo}» (${r.lavoro_codice} – ${r.lavoro_titolo}):\n\n${String(req.body.nota).trim().slice(0, 2000)}\n\nLa richiesta è sospesa: correggi gli elaborati e inviane una nuova dalla pagina del lavoro.`);
+  flash(req, 'ok', 'Grazie, la segnalazione è arrivata allo studio: riceverai una nuova richiesta con gli elaborati corretti.');
+  res.redirect('/area/firme');
+});
+
+router.get('/firme/attestati/:fid', (req, res) => {
+  const f = firme.firmaPerId(req.params.fid);
+  const abs = f && f.utente_id === req.utente.id && f.attestato_file && firme.percorsoAttestato(f);
+  if (!abs || !fs.existsSync(abs)) return res.status(404).render('errore', { titolo: 'Attestato non trovato', messaggio: '' });
+  inviaFile(res, abs, { scarica: true });
+});
 
 module.exports = router;

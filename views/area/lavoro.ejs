@@ -24,6 +24,15 @@
         <% if (lavoro.descrizione) { %>
           <div class="carta"><h2>Descrizione</h2><p class="a-capo"><%= lavoro.descrizione %></p></div>
         <% } %>
+        <% if (typeof daApprovareLavoro !== 'undefined' && daApprovareLavoro) { %>
+          <a class="carta da-approvare" href="/area/firme"><span class="conta attenzione"><%= daApprovareLavoro %></span><span><strong>Elaborati da approvare</strong><br><small class="muto">Controllali e approvali online con un codice via email.</small></span><span class="pulsante piccolo">Apri</span></a>
+        <% } %>
+        <% if (typeof attestati !== 'undefined' && attestati.length) { %>
+          <h2 class="titolo-sezione" id="attestati">Attestati di approvazione</h2>
+          <div class="carta"><ul class="semplice">
+            <% attestati.forEach(f => { %><li><a href="/area/firme/attestati/<%= f.id %>"><%= f.codice_rif %></a> · <%= f.richieste.map(r => r.titolo).join(', ') %> <small class="muto">firmato il <%= data(f.firmato_il) %></small></li><% }) %>
+          </ul></div>
+        <% } %>
         <% if (richieste.length) { const daFare = richieste.filter(r => r.stato === 'aperta').length; %>
           <h2 class="titolo-sezione" id="richieste">Documenti richiesti<% if (daFare) { %> <span class="conta attenzione"><%= daFare %> da inviare</span><% } %></h2>
           <% richieste.forEach(r => { %>

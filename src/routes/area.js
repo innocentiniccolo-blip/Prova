@@ -18,6 +18,8 @@ const ruoli = require('../ruoli');
 const scheda = require('../scheda');
 const firme = require('../firme');
 const posta = require('../posta');
+const tentativi = require('../tentativi');
+const invii = require('../invii');
 
 const router = express.Router();
 router.use(auth.richiediLogin);
@@ -293,7 +295,6 @@ router.post('/profilo/password', auth.verificaCsrf, (req, res, next) => auth.inF
 
 // ---------- Firme online degli elaborati ----------
 const flash = (req, tipo, msg) => { req.session.flash = { tipo, msg }; };
-const chiaveFirma = (req) => `firma|${req.utente.id}`;
 const listaIds = (v) => [].concat(v || []).map(Number).filter((n) => Number.isInteger(n) && n > 0);
 const fuso = (ms) => new Date(ms).toLocaleTimeString('it-IT', { timeZone: 'Europe/Rome', hour: '2-digit', minute: '2-digit' });
 
@@ -323,7 +324,7 @@ router.get('/firme', (req, res) => {
 router.post('/firme/codice', auth.verificaCsrf, async (req, res, next) => {
   try {
     const u = Utenti.perId.get(req.utente.id);
-    if (auth.loginBloccato(req, chiaveFirma(req))) { flash(req, 'errore', 'Troppi codici errati: riprova tra un\'ora o contatta lo studio.'); return res.redirect('/area/firme'); }
+    if (tentativi.firmaBloccata(u.id)) { flash(req, 'errore', 'Troppi codici errati: riprova tra un\'ora o contatta lo studio.'); return res.redirect('/area/firme'); }
     if (!req.body.accetto) { flash(req, 'errore', 'Per approvare devi confermare la dichiarazione.'); return res.redirect('/area/firme'); }
     const ids = listaIds(req.body.richieste);
     const c = firme.creaCodice(u, req.sessionID, ids);
@@ -331,7 +332,7 @@ router.post('/firme/codice', auth.verificaCsrf, async (req, res, next) => {
     const titoli = firme.daApprovare(u.id).filter((r) => ids.includes(r.id)).map((r) => `- ${r.titolo} (${r.lavoro_titolo})`).join('\n');
     const inviata = await posta.invia({ a: u.email, oggetto: 'Codice per approvare gli elaborati',
       testo: `Gentile ${u.nome},\n\nil codice per approvare gli elaborati è:\n\n${c.codice}\n\nÈ valido 10 minuti (fino alle ${fuso(c.scade)}) e si può usare una sola volta. Riguarda:\n${titoli}\n\nSe non hai chiesto tu questo codice, ignora questa email e avvisa lo studio.` }).catch((e) => { console.error('Codice firma non inviato:', e.message); return false; });
-    if (!inviata) { flash(req, 'errore', 'Non è stato possibile inviare l\'email con il codice. Riprova tra qualche minuto o contatta lo studio.'); return res.redirect('/area/firme'); }
+    if (!inviata) { firme.annullaCodice(u.id); flash(req, 'errore', 'Non è stato possibile inviare l\'email con il codice. Riprova tra qualche minuto o contatta lo studio.'); return res.redirect('/area/firme'); }
     req.session.firmaInCorso = ids;
     res.redirect('/area/firme/conferma');
   } catch (e) { next(e); }
@@ -344,7 +345,7 @@ router.get('/firme/conferma', (req, res) => {
   res.render('area/firme-conferma', { titolo: 'Conferma con il codice', gruppi: perLavoro(scelte, req.utente.id), email: req.utente.email, errore: null });
 });
 
-router.post('/firme/conferma', auth.verificaCsrf, (req, res, next) => auth.inFila(chiaveFirma(req), async () => {
+router.post('/firme/conferma', auth.verificaCsrf, (req, res, next) => auth.inFila(`firma|${req.utente.id}`, async () => {
   try {
     const u = Utenti.perId.get(req.utente.id);
     const ids = req.session.firmaInCorso || [];
@@ -353,7 +354,7 @@ router.post('/firme/conferma', auth.verificaCsrf, (req, res, next) => auth.inFil
       if (!scelte.length) { flash(req, 'errore', msg); return res.redirect('/area/firme'); }
       return res.status(400).render('area/firme-conferma', { titolo: 'Conferma con il codice', gruppi: perLavoro(scelte, req.utente.id), email: u.email, errore: msg });
     };
-    if (auth.loginBloccato(req, chiaveFirma(req))) return errore('Troppi codici errati: riprova tra un\'ora o contatta lo studio.');
+    if (tentativi.firmaBloccata(u.id)) return errore('Troppi codici errati: riprova tra un\'ora o contatta lo studio.');
     // Il modulo dice quali richieste mostrava: se nel frattempo ne è stato chiesto un altro insieme (altra scheda), non si firma
     const mostrate = listaIds(req.body.mostrate).sort((a, b) => a - b).join(',');
     if (mostrate !== [...ids].sort((a, b) => a - b).join(',')) {
@@ -362,10 +363,10 @@ router.post('/firme/conferma', auth.verificaCsrf, (req, res, next) => auth.inFil
     }
     const esito = await firme.firma({ utente: u, sessionId: req.sessionID, richiesteIds: ids, codice: String(req.body.codice || '').slice(0, 20), ip: req.ip, userAgent: req.get('user-agent') });
     if (!esito.ok) {
-      if (/errat/i.test(esito.motivo) && auth.registraErrore(req, chiaveFirma(req))) notifiche.avvisaBlocco(req, { email: u.email, dove: 'firma online' });
+      if (/errat/i.test(esito.motivo) && tentativi.registraErroreFirma(u.id)) notifiche.avvisaBlocco(req, { email: u.email, dove: 'firma online' });
       return errore(esito.motivo);
     }
-    auth.azzeraTentativi(req, chiaveFirma(req));
+    tentativi.azzeraFirma(u.id);
     delete req.session.firmaInCorso;
     for (const f of esito.firme) {
       const firma = firme.firmaPerId(f.id);
@@ -379,7 +380,14 @@ router.post('/firme/conferma', auth.verificaCsrf, (req, res, next) => auth.inFil
     for (const r of esito.daRifare) {
       notifiche.avvisaStudio(`Richiesta da rifare: ${r.titolo}`, `${u.nome} non ha potuto approvare «${r.titolo}»: ${r.motivo}.\nAnnulla la richiesta e inviane una nuova dalla pagina del lavoro, sezione "Firme online".`);
     }
+    // Copia per email al firmatario: attestato e tavole approvate, archiviate con il messaggio
+    let copie = 0;
+    for (const f of esito.firme) {
+      const e = await invii.inviaConferma(f.id).catch((err) => { console.error('Email di conferma non inviata:', err.message); return null; });
+      if (e && e.inviata) copie++;
+    }
     let msg = esito.firme.length ? 'Approvazione registrata. Trovi l\'attestato qui sotto.' : '';
+    if (esito.firme.length) msg += copie ? ' Ti abbiamo inviato una copia per email.' : ' Non è stato possibile inviare la copia per email: lo studio te la invierà.';
     if (esito.daRifare.length) msg += `${msg ? ' ' : ''}Alcuni elaborati sono cambiati nel frattempo: lo studio ti invierà una nuova richiesta.`;
     flash(req, esito.firme.length ? 'ok' : 'errore', msg);
     res.redirect('/area/firme');
@@ -407,11 +415,12 @@ router.post('/firme/:rid/problema', auth.verificaCsrf, (req, res) => {
   res.redirect('/area/firme');
 });
 
-router.get('/firme/attestati/:fid', (req, res) => {
-  const f = firme.firmaPerId(req.params.fid);
-  const abs = f && f.utente_id === req.utente.id && f.attestato_file && firme.percorsoAttestato(f);
-  if (!abs || !fs.existsSync(abs)) return res.status(404).render('errore', { titolo: 'Attestato non trovato', messaggio: '' });
-  inviaFile(res, abs, { scarica: true });
+router.get('/firme/attestati/:fid', async (req, res, next) => {
+  try {
+    const f = firme.firmaPerId(req.params.fid);
+    if (!f || f.utente_id !== req.utente.id) return res.status(404).render('errore', { titolo: 'Attestato non trovato', messaggio: '' });
+    inviaFile(res, await firme.garantisciAttestato(f.id), { scarica: true });
+  } catch (e) { next(e); }
 });
 
 module.exports = router;

@@ -36,7 +36,7 @@ function collega(lavoroId, utenteId, ruolo = 'proprietario') {
 test.before(async () => {
   const h = await auth.hashPassword(PW);
   const u = (email, nome, attivo = 1) => {
-    const id = Number(Utenti.inserisci.run(email, h, nome, null, 'cliente').lastInsertRowid);
+    const id = Number(Utenti.inserisci.run(email, h, nome, null, 'cliente').lastInsertRowid); Utenti.identificazione.run('2026-11-05', 'C.I. n. CA12345XX', id);
     if (!attivo) db.prepare('UPDATE utenti SET attivo = 0 WHERE id = ?').run(id);
     return id;
   };
@@ -304,6 +304,7 @@ test('doppio invio dello stesso codice: una sola firma', async () => {
 
 test('identificazione copiata nella firma', async () => {
   Utenti.identificazione.run('2026-11-05', 'C.I. n. CA12345XX', ids.anna);
+  Utenti.identificazione.run('2026-11-06', 'C.I. n. CB99999YY', ids.carlo);
   const r1 = await nuovaRichiesta(ids.A, 'Identità');
   const ea = await firmaCon(ids.anna, [r1]);
   const ec = await firmaCon(ids.carlo, [r1]);
@@ -311,8 +312,8 @@ test('identificazione copiata nella firma', async () => {
   const fc = firme.firmaPerId(ec.firme[0].id);
   assert.strictEqual(fa.identificato_il, '2026-11-05');
   assert.strictEqual(fa.documento_identita, 'C.I. n. CA12345XX');
-  assert.strictEqual(fc.identificato_il, null);
-  assert.strictEqual(fc.documento_identita, null);
+  assert.strictEqual(fc.identificato_il, '2026-11-06');
+  assert.strictEqual(fc.documento_identita, 'C.I. n. CB99999YY');
   assert.deepStrictEqual(firme.firmeUtente(ids.carlo).map((x) => x.id).includes(fc.id), true);
   assert.ok(firme.firmeLavoro(ids.A).some((x) => x.id === fa.id));
 });

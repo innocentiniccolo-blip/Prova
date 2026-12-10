@@ -29,7 +29,7 @@ test.before(async () => {
   posta.invia = async (m) => { inviate.push(m); return true; };
   const h = await auth.hashPassword(PW);
   Utenti.inserisci.run('studio@esempio.it', h, 'Studio', null, 'admin');
-  const u = (email, nome) => { const id = Number(Utenti.inserisci.run(email, h, nome, null, 'cliente').lastInsertRowid); Utenti.segnaInformativa.run(id); return id; };
+  const u = (email, nome) => { const id = Number(Utenti.inserisci.run(email, h, nome, null, 'cliente').lastInsertRowid); Utenti.segnaInformativa.run(id); Utenti.identificazione.run('2026-11-05', 'C.I. n. CA12345XX', id); return id; };
   ids.anna = u('anna@esempio.it', 'Anna Rossi'); ids.carlo = u('carlo@esempio.it', 'Carlo Rossi'); ids.dario = u('dario@agenzia.it', 'Dario Agenzia');
   const lav = (codice, cartella) => { const id = Number(Lavori.inserisci.run({ codice, titolo: `Lavoro ${codice}`, descrizione: null, indirizzo: 'Via Roma 1', stato: 'In corso', cartella, data_inizio: null, data_fine: null, visibile: 1 }).lastInsertRowid); Lavori.impostaFirme.run(1, id); return id; };
   ids.A = lav('A-1', 'A-1 Rossi'); ids.B = lav('B-1', 'B-1 Rossi');

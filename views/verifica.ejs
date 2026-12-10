@@ -1,0 +1,22 @@
+<%- include('partials/testa') %>
+<section class="sezione">
+  <div class="contenitore stretto">
+    <div class="carta">
+      <h1>Verifica di un attestato</h1>
+      <p>Scrivi il riferimento dell'attestato (F-AAAA-XXXXXXXX) e carica il suo file PDF. Il controllo confronta il file con la copia conservata dallo studio.</p>
+      <% if (esito) { %>
+        <div class="avviso <%= esito.ok ? 'ok' : 'errore' %>"><%= esito.messaggio %></div>
+        <% if (esito.firmato_il) { %>
+          <p>Riferimento <strong><%= esito.riferimento %></strong>, firmato il <%= new Date(esito.firmato_il).toLocaleString('it-IT', { timeZone: 'Europe/Rome' }) %>.</p>
+        <% } %>
+      <% } %>
+      <form method="post" action="/verifica" enctype="multipart/form-data" class="modulo">
+        <input type="hidden" name="_csrf" value="<%= csrf %>">
+        <label>Riferimento <input name="riferimento" value="<%= riferimento %>" required></label>
+        <label>File PDF dell'attestato <input type="file" name="attestato" accept="application/pdf" required></label>
+        <button class="pulsante pieno">Verifica</button>
+      </form>
+    </div>
+  </div>
+</section>
+<%- include('partials/piede') %>

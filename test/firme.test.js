@@ -126,3 +126,89 @@ test('annulla una richiesta aperta', async () => {
   assert.strictEqual(firme.annulla(ids.B, r.id), false, 'non si annulla dal lavoro sbagliato');
 });
 
+
+// ---------- Task 3: codice OTP ----------
+const utente = (id) => Utenti.perId.get(id);
+async function nuovaRichiesta(lavoroId = ids.A, titolo = 'Richiesta', file = [{ praticaId: ids.cila, percorso: T01 }]) {
+  const r = await firme.creaRichiesta(L(lavoroId), titolo, file);
+  assert.ok(r.ok, r.motivo);
+  return r.id;
+}
+let orologio = Date.now();
+firme._ora = () => orologio;
+const avanza = (ms) => { orologio += ms; };
+const MIN = 60 * 1000;
+
+test('codice di 6 cifre, valido', async () => {
+  avanza(2 * MIN);
+  const r1 = await nuovaRichiesta();
+  const c = firme.creaCodice(utente(ids.anna), 'sess-1', [r1]);
+  assert.ok(c.ok, c.motivo);
+  assert.match(c.codice, /^\d{6}$/);
+  assert.ok(firme.verificaCodice(utente(ids.anna), 'sess-1', [r1], c.codice).ok);
+});
+
+test('codice scaduto dopo 10 minuti', async () => {
+  avanza(2 * MIN);
+  const r1 = await nuovaRichiesta();
+  const c = firme.creaCodice(utente(ids.anna), 'sess-1', [r1]);
+  avanza(10 * MIN + 1000);
+  const v = firme.verificaCodice(utente(ids.anna), 'sess-1', [r1], c.codice);
+  assert.strictEqual(v.ok, false);
+  assert.match(v.motivo, /scadut/);
+});
+
+test('cinque errori annullano il codice', async () => {
+  avanza(2 * MIN);
+  const r1 = await nuovaRichiesta();
+  const c = firme.creaCodice(utente(ids.anna), 'sess-1', [r1]);
+  const sbagliato = c.codice === '000000' ? '111111' : '000000';
+  for (let i = 0; i < 5; i++) assert.strictEqual(firme.verificaCodice(utente(ids.anna), 'sess-1', [r1], sbagliato).ok, false);
+  const v = firme.verificaCodice(utente(ids.anna), 'sess-1', [r1], c.codice);
+  assert.strictEqual(v.ok, false);
+  assert.match(v.motivo, /richiedine uno nuovo/);
+});
+
+test('un nuovo codice al massimo ogni minuto', async () => {
+  avanza(2 * MIN);
+  const r1 = await nuovaRichiesta();
+  const c1 = firme.creaCodice(utente(ids.anna), 'sess-1', [r1]);
+  avanza(30 * 1000);
+  const c2 = firme.creaCodice(utente(ids.anna), 'sess-1', [r1]);
+  assert.strictEqual(c2.ok, false);
+  assert.match(c2.motivo, /attendi un minuto/);
+  avanza(31 * 1000);
+  const c3 = firme.creaCodice(utente(ids.anna), 'sess-1', [r1]);
+  assert.ok(c3.ok);
+  if (c1.codice !== c3.codice) assert.strictEqual(firme.verificaCodice(utente(ids.anna), 'sess-1', [r1], c1.codice).ok, false);
+  assert.ok(firme.verificaCodice(utente(ids.anna), 'sess-1', [r1], c3.codice).ok);
+});
+
+test('codice legato a sessione e richieste', async () => {
+  avanza(2 * MIN);
+  const r1 = await nuovaRichiesta();
+  const r2 = await nuovaRichiesta(ids.B, 'SCIA', [{ praticaId: ids.scia, percorso: 'Presentazione/Relazione.pdf' }]);
+  const c = firme.creaCodice(utente(ids.anna), 'sess-1', [r1, r2]);
+  assert.ok(c.ok, c.motivo);
+  assert.strictEqual(firme.verificaCodice(utente(ids.anna), 'sess-2', [r1, r2], c.codice).ok, false);
+  assert.strictEqual(firme.verificaCodice(utente(ids.anna), 'sess-1', [r1], c.codice).ok, false);
+  assert.ok(firme.verificaCodice(utente(ids.anna), 'sess-1', [r2, r1], c.codice).ok);
+});
+
+test('solo i firmatari ricevono un codice', async () => {
+  avanza(2 * MIN);
+  const r1 = await nuovaRichiesta();
+  assert.strictEqual(firme.creaCodice(utente(ids.dario), 'sess-d', [r1]).ok, false);
+  assert.strictEqual(firme.creaCodice(utente(ids.anna), 'sess-1', []).ok, false);
+  firme.annulla(ids.A, r1);
+  assert.strictEqual(firme.creaCodice(utente(ids.anna), 'sess-1', [r1]).ok, false, 'richiesta annullata');
+});
+
+test('nessun codice in chiaro nel database', async () => {
+  avanza(2 * MIN);
+  const r1 = await nuovaRichiesta();
+  const c = firme.creaCodice(utente(ids.anna), 'sess-1', [r1]);
+  const righe = db.prepare('SELECT * FROM otp_firma').all();
+  assert.ok(righe.length);
+  for (const r of righe) for (const v of Object.values(r)) assert.notStrictEqual(String(v), c.codice, 'codice in chiaro');
+});

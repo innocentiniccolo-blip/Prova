@@ -55,6 +55,22 @@ CREATE TABLE IF NOT EXISTS richieste_firma_firmatari (
 );
 `);
 
+db.exec(`
+CREATE TABLE IF NOT EXISTS otp_firma (
+  id            INTEGER PRIMARY KEY,
+  utente_id     INTEGER NOT NULL,
+  sessione_hash TEXT NOT NULL,
+  richieste     TEXT NOT NULL,
+  codice_hash   TEXT NOT NULL DEFAULT '',
+  email         TEXT NOT NULL,
+  creato        INTEGER NOT NULL,
+  scade         INTEGER NOT NULL,
+  errori        INTEGER NOT NULL DEFAULT 0,
+  usato         INTEGER NOT NULL DEFAULT 0
+);
+CREATE INDEX IF NOT EXISTS otp_firma_utente ON otp_firma (utente_id);
+`);
+
 const q = {
   inserisci: db.prepare('INSERT INTO richieste_firma (lavoro_id, lavoro_codice, lavoro_titolo, lavoro_indirizzo, titolo) VALUES (?, ?, ?, ?, ?)'),
   inserisciFile: db.prepare('INSERT INTO richieste_firma_file (richiesta_id, pratica_id, pratica_cartella, percorso, nome, sha256) VALUES (?, ?, ?, ?, ?, ?)'),
@@ -65,6 +81,15 @@ const q = {
   firmatari: db.prepare('SELECT * FROM richieste_firma_firmatari WHERE richiesta_id = ? ORDER BY nome'),
   chiudi: db.prepare("UPDATE richieste_firma SET stato = ?, chiuso_il = datetime('now') WHERE id = ?"),
   stato: db.prepare('UPDATE richieste_firma SET stato = ? WHERE id = ?'),
+  firmatario: db.prepare('SELECT * FROM richieste_firma_firmatari WHERE richiesta_id = ? AND utente_id = ?'),
+  collegamento: db.prepare('SELECT ruolo FROM lavori_clienti WHERE lavoro_id = ? AND utente_id = ?'),
+  // Codici
+  ultimoOtp: db.prepare('SELECT * FROM otp_firma WHERE utente_id = ? ORDER BY id DESC LIMIT 1'),
+  nuovoOtp: db.prepare('INSERT INTO otp_firma (utente_id, sessione_hash, richieste, email, creato, scade) VALUES (?, ?, ?, ?, ?, ?)'),
+  hashOtp: db.prepare('UPDATE otp_firma SET codice_hash = ? WHERE id = ?'),
+  annullaOtp: db.prepare('UPDATE otp_firma SET usato = 1 WHERE utente_id = ? AND usato = 0'),
+  erroreOtp: db.prepare('UPDATE otp_firma SET errori = errori + 1 WHERE id = ?'),
+  usaOtp: db.prepare('UPDATE otp_firma SET usato = 1 WHERE id = ? AND usato = 0'),
 };
 
 /** Impronta SHA-256 (esadecimale) del contenuto del file, letta a pezzi per i file grandi. */
@@ -137,4 +162,65 @@ function annulla(lavoroId, richiestaId) {
   return true;
 }
 
-module.exports = { STATI, DICHIARAZIONE, impronta, controllaFile, creaRichiesta, richiesteLavoro, richiesta, annulla, proprietariAttivi, Q: q };
+// ---------- Codice di conferma ----------
+const OTP_VALIDO_MS = 10 * 60 * 1000;
+const OTP_MAX_ERRORI = 5;
+const OTP_INTERVALLO_MS = 60 * 1000;
+const sha256 = (t) => crypto.createHash('sha256').update(String(t)).digest('hex');
+const hashCodice = (otpId, codice) => crypto.createHmac('sha256', require('./config').sessionSecret).update(`${otpId}:${codice}`).digest('hex');
+const elencoIds = (richiesteIds) => [...new Set((richiesteIds || []).map(Number).filter((n) => Number.isInteger(n) && n > 0))].sort((a, b) => a - b);
+
+/**
+ * Richieste che l'utente può firmare adesso: aperte, di un lavoro con le firme attive, dove è firmatario,
+ * non ha ancora firmato ed è ancora proprietario attivo del lavoro. Restituisce { righe } oppure { motivo }.
+ */
+function firmabili(utente, richiesteIds) {
+  const elenco = elencoIds(richiesteIds);
+  if (!utente || !utente.attivo || !elenco.length) return { motivo: 'Scegli almeno una richiesta da approvare.' };
+  const righe = [];
+  for (const id of elenco) {
+    const r = q.perId.get(id);
+    const lavoro = r && Lavori.perId.get(r.lavoro_id);
+    const f = r && q.firmatario.get(r.id, utente.id);
+    const legame = r && q.collegamento.get(r.lavoro_id, utente.id);
+    if (!r || r.stato !== 'aperta' || !lavoro || !lavoro.firme || !f || f.firma_id || !legame || legame.ruolo !== 'proprietario') {
+      return { motivo: 'Una delle richieste scelte non è più da approvare: ricarica la pagina.' };
+    }
+    righe.push(r);
+  }
+  return { righe, elenco };
+}
+
+/** Crea un codice di 6 cifre per firmare le richieste scelte. Il codice si invia all'email dell'utente. */
+function creaCodice(utente, sessionId, richiesteIds) {
+  const f = firmabili(utente, richiesteIds);
+  if (f.motivo) return { ok: false, motivo: f.motivo };
+  const ora = modulo._ora();
+  const ultimo = q.ultimoOtp.get(utente.id);
+  if (ultimo && ora - ultimo.creato < OTP_INTERVALLO_MS) return { ok: false, motivo: 'Hai appena chiesto un codice: attendi un minuto prima di chiederne un altro.' };
+  q.annullaOtp.run(utente.id);
+  const codice = String(crypto.randomInt(0, 1000000)).padStart(6, '0');
+  const otpId = Number(q.nuovoOtp.run(utente.id, sha256(sessionId), JSON.stringify(f.elenco), utente.email, ora, ora + OTP_VALIDO_MS).lastInsertRowid);
+  q.hashOtp.run(hashCodice(otpId, codice), otpId);
+  return { ok: true, codice, otpId, scade: ora + OTP_VALIDO_MS };
+}
+
+/** Controlla il codice senza consumarlo. Ogni codice sbagliato conta come errore; al quinto il codice non vale più. */
+function verificaCodice(utente, sessionId, richiesteIds, codice) {
+  const otp = utente && q.ultimoOtp.get(utente.id);
+  if (!otp || otp.usato) return { ok: false, motivo: 'Codice non valido: richiedine uno nuovo.' };
+  if (otp.errori >= OTP_MAX_ERRORI) return { ok: false, motivo: 'Troppi codici errati: richiedine uno nuovo.' };
+  if (modulo._ora() > otp.scade) return { ok: false, motivo: 'Il codice è scaduto: richiedine uno nuovo.' };
+  const stesse = otp.sessione_hash === sha256(sessionId) && otp.richieste === JSON.stringify(elencoIds(richiesteIds));
+  const atteso = Buffer.from(otp.codice_hash, 'hex');
+  const dato = Buffer.from(hashCodice(otp.id, String(codice || '').replace(/\s+/g, '')), 'hex');
+  if (!stesse || atteso.length !== dato.length || !crypto.timingSafeEqual(atteso, dato)) {
+    q.erroreOtp.run(otp.id);
+    return { ok: false, motivo: otp.errori + 1 >= OTP_MAX_ERRORI ? 'Troppi codici errati: richiedine uno nuovo.' : 'Codice errato.' };
+  }
+  return { ok: true, otp };
+}
+
+const modulo = module.exports = { STATI, DICHIARAZIONE, impronta, controllaFile, creaRichiesta, richiesteLavoro, richiesta, annulla, proprietariAttivi, firmabili, creaCodice, verificaCodice, OTP_VALIDO_MS, Q: q,
+  _ora: () => Date.now(), // sostituibile nelle prove
+};

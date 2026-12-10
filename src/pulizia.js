@@ -12,6 +12,7 @@ function esegui() {
   const n = q.consultazioni.run(`-${MESI_CONSULTAZIONI} months`).changes;
   q.link.run(Date.now());
   require('./arrivi').pulisci(); // registro dei documenti arrivati dalle imprese: 12 mesi
+  require('./firme').pulisci(); // firme online e attestati: 10 anni dalla firma
   if (n) console.log(`[privacy] Cancellate ${n} consultazioni più vecchie di ${MESI_CONSULTAZIONI} mesi`);
   return n;
 }

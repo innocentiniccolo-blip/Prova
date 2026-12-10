@@ -383,8 +383,44 @@ async function confrontaFirma(lavoro, firma) {
   return out;
 }
 
+// ---------- Conservazione ----------
+const ANNI_CONSERVAZIONE = 10;
+const haFirme = {
+  lavoro: (lavoroId) => Boolean(db.prepare('SELECT 1 FROM firme WHERE lavoro_id = ? LIMIT 1').get(Number(lavoroId))),
+  utente: (utenteId) => Boolean(db.prepare('SELECT 1 FROM firme WHERE utente_id = ? LIMIT 1').get(Number(utenteId))),
+};
+
+/** Cancella firme e attestati più vecchi di 10 anni, poi le richieste chiuse da più di 10 anni rimaste senza firme. */
+function pulisci() {
+  const limite = new Date(modulo._ora());
+  limite.setFullYear(limite.getFullYear() - ANNI_CONSERVAZIONE);
+  const vecchie = db.prepare('SELECT * FROM firme WHERE firmato_il < ?').all(limite.toISOString());
+  db.exec('BEGIN');
+  try {
+    for (const f of vecchie) {
+      db.prepare('DELETE FROM firme_file WHERE firma_id = ?').run(f.id);
+      db.prepare('DELETE FROM firme_richieste WHERE firma_id = ?').run(f.id);
+      db.prepare('UPDATE richieste_firma_firmatari SET firma_id = NULL WHERE firma_id = ?').run(f.id);
+      db.prepare('DELETE FROM firme WHERE id = ?').run(f.id);
+    }
+    const sqlLimite = limite.toISOString().slice(0, 19).replace('T', ' ');
+    const richieste = db.prepare(`SELECT id FROM richieste_firma r WHERE COALESCE(chiuso_il, creato_il) < ?
+      AND NOT EXISTS (SELECT 1 FROM firme_richieste fr WHERE fr.richiesta_id = r.id)`).all(sqlLimite);
+    for (const r of richieste) {
+      db.prepare('DELETE FROM richieste_firma_file WHERE richiesta_id = ?').run(r.id);
+      db.prepare('DELETE FROM richieste_firma_firmatari WHERE richiesta_id = ?').run(r.id);
+      db.prepare('DELETE FROM richieste_firma WHERE id = ?').run(r.id);
+    }
+    db.prepare('DELETE FROM otp_firma WHERE scade < ?').run(modulo._ora() - 24 * 60 * 60 * 1000);
+    db.exec('COMMIT');
+  } catch (e) { db.exec('ROLLBACK'); throw e; }
+  for (const f of vecchie) fs.rmSync(percorsoAttestato(f), { force: true });
+  if (vecchie.length) console.log(`[privacy] Cancellate ${vecchie.length} firme online più vecchie di ${ANNI_CONSERVAZIONE} anni`);
+  return vecchie.length;
+}
+
 const modulo = module.exports = { STATI, DICHIARAZIONE, impronta, controllaFile, creaRichiesta, richiesteLavoro, richiesta, annulla, proprietariAttivi, firmabili, creaCodice, verificaCodice, OTP_VALIDO_MS, Q: q,
-  daApprovare, segnalaProblema, confrontaFirma,
+  daApprovare, segnalaProblema, confrontaFirma, haFirme, pulisci, ANNI_CONSERVAZIONE,
   firma, firmaPerId, firmeLavoro, firmeUtente, percorsoAttestato,
   _ora: () => Date.now(), // sostituibile nelle prove
 };

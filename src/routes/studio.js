@@ -341,6 +341,10 @@ router.post('/lavori/:id/crea-cartelle', soloScrittura, trovaLavoro, auth.verifi
 });
 
 router.post('/lavori/:id/elimina', trovaLavoro, auth.verificaCsrf, async (req, res) => {
+  if (require('../firme').haFirme.lavoro(req.lavoro.id)) {
+    flash(req, 'errore', 'Questo lavoro ha firme online: non si può eliminare, perché firme e attestati vanno conservati 10 anni. Scarica gli attestati dalla sezione «Firme online» e, se serve, togli il lavoro dalla vista del cliente.');
+    return res.redirect(`/studio/lavori/${req.lavoro.id}#firme`);
+  }
   Lavori.elimina.run(req.lavoro.id);
   automazioni.scriviLavoriDrive();
   await imprese.eliminaFileLavoro(req.lavoro.id).catch((e) => console.error(e));
@@ -759,6 +763,10 @@ router.post('/clienti/:id/reimposta-password', auth.verificaCsrf, async (req, re
 });
 
 router.post('/clienti/:id/elimina', auth.verificaCsrf, (req, res) => {
+  if (require('../firme').haFirme.utente(Number(req.params.id))) {
+    flash(req, 'errore', 'Questo cliente ha firmato online degli elaborati: non si può eliminare, perché firme e attestati vanno conservati 10 anni. Puoi togliergli l\'accesso deselezionando «Accesso attivo». Gli attestati si scaricano dalla pagina di ogni lavoro.');
+    return res.redirect(`/studio/clienti/${Number(req.params.id)}`);
+  }
   const daEliminare = Utenti.perId.get(Number(req.params.id));
   Utenti.terminaSessioni.run(Number(req.params.id));
   if (daEliminare && daEliminare.ruolo === 'cliente') auth.azzeraEmail(daEliminare.email);

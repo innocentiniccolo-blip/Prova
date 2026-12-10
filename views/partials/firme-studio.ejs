@@ -1,5 +1,8 @@
-<details class="carta sezione" id="firme">
-  <summary class="sezione-testa"><h2>Firme online</h2><small class="muto"><%= lavoro.firme ? 'Attive' : 'Non attive' %></small></summary>
+<% const FO = firmeOnline; const STATO_FIRMA = { aperta: 'In attesa di firma', completa: 'Approvata da tutti ✓', problema: 'Problema segnalato', da_rifare: 'Da rifare', annullata: 'Annullata' };
+   const attive = FO.richieste.filter(r => r.stato !== 'annullata');
+   const firmabili = pratiche.filter(p => p.visibile && !p.scartata).map(p => ({ p, file: p.file.filter(f => f.pubblicato && !f.sensibile) })).filter(x => x.file.length); %>
+<details class="carta sezione" id="firme"<%= (daFare.firmeDaRifare || FO.firme.some(f => f.cambiati)) ? ' open' : '' %>>
+  <summary class="sezione-testa"><h2>Firme online</h2><small class="muto"><% if (!lavoro.firme) { %>Non attive<% } else { %><%= attive.length %> richiest<%= attive.length === 1 ? 'a' : 'e' %> · <%= FO.firme.length %> attestat<%= FO.firme.length === 1 ? 'o' : 'i' %><% if (daFare.firmeDaRifare) { %> · <span class="badge doc-in-scadenza"><%= daFare.firmeDaRifare %> da rifare</span><% } %><% } %></small></summary>
   <div class="pratica-testa">
     <span class="muto"><%= lavoro.firme ? 'Firme online attive' : '' %></span>
     <form method="post" action="/studio/lavori/<%= lavoro.id %>/firme/attiva" class="in-linea"<%- lavoro.firme ? ' data-conferma="Disattivare le firme online? Il cliente non vedrà più le richieste aperte; firme e attestati già fatti restano salvati."' : '' %>>
@@ -9,5 +12,71 @@
   </div>
   <% if (!lavoro.firme) { %>
     <p class="muto">Non attiva. Attivala per chiedere ai proprietari di approvare online gli elaborati della cartella Presentazione, con un codice via email al posto della firma su carta.</p>
+  <% } else { %>
+    <% if (FO.richieste.length) { %>
+      <h3>Richieste</h3>
+      <% FO.richieste.forEach(r => { %>
+        <article class="richiesta <%= r.stato %>">
+          <div class="pratica-testa">
+            <strong><%= r.titolo %></strong>
+            <span class="badge richiesta-<%= r.stato === 'completa' ? 'completa' : r.stato === 'aperta' ? 'inviata' : 'aperta' %>"><%= STATO_FIRMA[r.stato] %></span>
+          </div>
+          <small class="muto">Inviata il <%= data(r.creato_il) %> · <%= r.file.map(f => f.nome).join(', ') %></small>
+          <ul class="firme-stato">
+            <% r.firmatari.forEach(f => { const fi = FO.firme.find(x => x.id === f.firma_id); %>
+              <li><%= f.firma_id ? '✓' : '○' %> <%= f.nome %> — <%= f.firma_id ? `firmato il ${data(fi ? fi.firmato_il : '')}` : 'in attesa' %></li>
+            <% }) %>
+          </ul>
+          <% if (r.nota_problema) { %><p class="avviso errore">Problema segnalato da <%= r.nota_problema %></p><% } %>
+          <% if (!['completa', 'annullata'].includes(r.stato)) { %>
+            <form method="post" action="/studio/lavori/<%= lavoro.id %>/firme/<%= r.id %>/annulla" class="in-linea" data-conferma="Annullare la richiesta? Il cliente non la vedrà più.">
+              <input type="hidden" name="_csrf" value="<%= csrf %>"><button class="link pericolo">Annulla richiesta</button>
+            </form>
+          <% } %>
+        </article>
+      <% }) %>
+    <% } %>
+
+    <% if (FO.firme.length) { %>
+      <h3>Attestati</h3>
+      <ul class="semplice">
+        <% FO.firme.forEach(f => { %>
+          <li>
+            <a href="/studio/lavori/<%= lavoro.id %>/firme/attestati/<%= f.id %>"><%= f.codice_rif %></a> · <%= f.nome %> · <%= f.richieste.map(r => r.titolo).join(', ') %> <small class="muto">firmato il <%= data(f.firmato_il) %>, IP <%= f.ip %></small>
+            <% if (f.cambiati) { %>
+              <br><span class="firme-cambiato"><%= f.cambiati %> file modificat<%= f.cambiati === 1 ? 'o' : 'i' %> dopo l'approvazione:</span> <%= f.file.filter(x => x.cambiato).map(x => x.nome).join(', ') %>
+              <form method="post" action="/studio/lavori/<%= lavoro.id %>/firme/<%= f.id %>/rifai" class="in-linea">
+                <input type="hidden" name="_csrf" value="<%= csrf %>"><button class="pulsante piccolo">Chiedi di nuovo</button>
+              </form>
+            <% } %>
+          </li>
+        <% }) %>
+      </ul>
+    <% } %>
+
+    <h3>Chiedi approvazione</h3>
+    <% if (!FO.proprietari.length) { %>
+      <p class="muto">Nessun proprietario con accesso attivo collegato al lavoro: collegalo dalla modifica del lavoro.</p>
+    <% } else if (!firmabili.length) { %>
+      <p class="muto">Nessun file da far approvare: metti gli elaborati nella sottocartella «Presentazione» della pratica (o pubblicali) e rendi la pratica visibile al proprietario.</p>
+    <% } else { %>
+      <form method="post" action="/studio/lavori/<%= lavoro.id %>/firme" class="modulo">
+        <input type="hidden" name="_csrf" value="<%= csrf %>">
+        <label>Titolo della richiesta <input name="titolo" required maxlength="120" placeholder="es. Elaborati CILA e DOCFA"></label>
+        <% firmabili.forEach(({ p, file }) => { %>
+          <fieldset class="gruppo-campi">
+            <legend><%= p.cartella %></legend>
+            <% file.forEach(f => { %>
+              <label class="scelta"><input type="checkbox" name="file" value="<%= p.id %>|<%= f.percorso %>"> <%= f.percorso %></label>
+            <% }) %>
+          </fieldset>
+        <% }) %>
+        <p class="muto">Firmeranno: <%= FO.proprietari.map(u => u.nome).join(', ') %>. Ognuno approva per conto suo con un codice inviato alla sua email.</p>
+        <div class="azioni">
+          <label class="scelta"><input type="checkbox" name="email" value="1" checked> Avvisa i proprietari via email</label>
+          <button class="pulsante">Chiedi approvazione</button>
+        </div>
+      </form>
+    <% } %>
   <% } %>
 </details>

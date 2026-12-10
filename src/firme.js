@@ -372,8 +372,19 @@ function segnalaProblema(utente, richiestaId, nota) {
   return richiesta(r.id);
 }
 
+/** Confronta i file firmati con quelli attuali: cambiato = impronta diversa o file non più presente. */
+async function confrontaFirma(lavoro, firma) {
+  const out = [];
+  for (const f of firma.file) {
+    const r = q.file.all(f.richiesta_id).find((x) => x.percorso === f.percorso && x.pratica_cartella === f.pratica_cartella);
+    const abs = archivio.fileDocumento(lavoro, f.pratica_cartella, f.percorso);
+    out.push({ ...f, pratica_id: r ? r.pratica_id : null, cambiato: !abs || await impronta(abs) !== f.sha256 });
+  }
+  return out;
+}
+
 const modulo = module.exports = { STATI, DICHIARAZIONE, impronta, controllaFile, creaRichiesta, richiesteLavoro, richiesta, annulla, proprietariAttivi, firmabili, creaCodice, verificaCodice, OTP_VALIDO_MS, Q: q,
-  daApprovare, segnalaProblema,
+  daApprovare, segnalaProblema, confrontaFirma,
   firma, firmaPerId, firmeLavoro, firmeUtente, percorsoAttestato,
   _ora: () => Date.now(), // sostituibile nelle prove
 };

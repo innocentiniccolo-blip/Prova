@@ -18,6 +18,11 @@ const ultimoCodice = (email) => {
   const m = [...inviate].reverse().find((x) => x.a === email && /Codice per approvare/.test(x.oggetto));
   return m && (m.testo.match(/\b(\d{6})\b/) || [])[1];
 };
+/** Dati del modulo di conferma come li invia il browser: token e richieste mostrate. */
+async function moduloConferma(b) {
+  const t = (await b.go('/area/firme/conferma')).text;
+  return { _csrf: (t.match(/name="_csrf" value="([^"]+)"/) || [])[1], mostrate: [...t.matchAll(/name="mostrate" value="(\d+)"/g)].map((m) => m[1]) };
+}
 const attendi = () => new Promise((r) => setTimeout(r, 30));
 
 test.before(async () => {
@@ -70,7 +75,7 @@ test("il proprietario vede il riquadro, chiede il codice, firma due lavori insie
   assert.strictEqual(r.loc, '/area/firme/conferma');
   assert.match(codice, /^\d{6}$/);
   const studioPrima = inviate.filter((x) => x.a === 'studio@esempio.it').length;
-  const fine = await b.invia('/area/firme/conferma', { codice }, '/area/firme/conferma');
+  const fine = await b.invia('/area/firme/conferma', { codice, ...(await moduloConferma(b)) });
   assert.match(fine.pagina, /Approvazione registrata/);
   await attendi();
   assert.ok(inviate.filter((x) => x.a === 'studio@esempio.it').length > studioPrima, 'avviso allo studio');
@@ -118,10 +123,11 @@ test('codice sbagliato 5 volte: blocco e avviso allo studio', async () => {
   await b.accedi('carlo@esempio.it');
   const { codice } = await chiediCodice(b, 'carlo@esempio.it', [r1]);
   const sbagliato = codice === '000000' ? '111111' : '000000';
-  for (let i = 0; i < 5; i++) await b.post('/area/firme/conferma', { codice: sbagliato }, '/area/firme/conferma');
+  const modulo = await moduloConferma(b);
+  for (let i = 0; i < 5; i++) await b.post('/area/firme/conferma', { codice: sbagliato, ...modulo });
   await attendi();
   try {
-    const r = await b.invia('/area/firme/conferma', { codice }, '/area/firme/conferma');
+    const r = await b.invia('/area/firme/conferma', { codice, ...modulo });
     const t = r.pagina || r.text;
     assert.doesNotMatch(t, /Approvazione registrata/);
     assert.match(t, /Troppi/);
@@ -174,7 +180,23 @@ test('doppio clic su conferma: una sola firma', async () => {
   const b = browser(base);
   await b.accedi('carlo@esempio.it');
   const { codice } = await chiediCodice(b, 'carlo@esempio.it', [r1]);
-  const csrf = await b.csrf('/area/firme/conferma');
-  await Promise.all([b.post('/area/firme/conferma', { codice, _csrf: csrf }), b.post('/area/firme/conferma', { codice, _csrf: csrf })]);
+  const modulo = await moduloConferma(b);
+  await Promise.all([b.post('/area/firme/conferma', { codice, ...modulo }), b.post('/area/firme/conferma', { codice, ...modulo })]);
   assert.strictEqual(db.prepare('SELECT COUNT(*) n FROM firme_richieste WHERE richiesta_id = ?').get(r1).n, 1);
+});
+
+test('il modulo di conferma firma solo le richieste che mostra (scheda vecchia)', async () => {
+  const r1 = await richiesta('Scheda vecchia 1'); const r2 = await richiesta('Scheda vecchia 2');
+  const b = browser(base);
+  await b.accedi('carlo@esempio.it');
+  await chiediCodice(b, 'carlo@esempio.it', [r1]);
+  const vecchia = (await b.go('/area/firme/conferma')).text; // scheda rimasta aperta su {r1}
+  const csrf = (vecchia.match(/name="_csrf" value="([^"]+)"/) || [])[1];
+  const ids1 = [...vecchia.matchAll(/name="mostrate" value="(\d+)"/g)].map((m) => m[1]);
+  assert.deepStrictEqual(ids1, [String(r1)]);
+  const { codice } = await chiediCodice(b, 'carlo@esempio.it', [r1, r2]); // in un'altra scheda chiede {r1, r2}
+  const r = await b.post('/area/firme/conferma', { codice, mostrate: ids1, _csrf: csrf });
+  const t = r.loc ? (await b.go(r.loc)).text : r.text;
+  assert.doesNotMatch(t, /Approvazione registrata/);
+  assert.strictEqual(firme.richiesta(r2).firmatari.find((f) => f.utente_id === ids.carlo).firma_id, null);
 });

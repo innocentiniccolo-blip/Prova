@@ -348,6 +348,12 @@ router.post('/firme/conferma', auth.verificaCsrf, (req, res, next) => auth.inFil
       return res.status(400).render('area/firme-conferma', { titolo: 'Conferma con il codice', gruppi: perLavoro(scelte), email: u.email, errore: msg });
     };
     if (auth.loginBloccato(req, chiaveFirma(req))) return errore('Troppi codici errati: riprova tra un\'ora o contatta lo studio.');
+    // Il modulo dice quali richieste mostrava: se nel frattempo ne è stato chiesto un altro insieme (altra scheda), non si firma
+    const mostrate = listaIds(req.body.mostrate).sort((a, b) => a - b).join(',');
+    if (mostrate !== [...ids].sort((a, b) => a - b).join(',')) {
+      flash(req, 'errore', 'Questa pagina non era aggiornata: controlla le richieste scelte e inserisci il codice dalla pagina appena aperta.');
+      return res.redirect(ids.length ? '/area/firme/conferma' : '/area/firme');
+    }
     const esito = await firme.firma({ utente: u, sessionId: req.sessionID, richiesteIds: ids, codice: String(req.body.codice || '').slice(0, 20), ip: req.ip, userAgent: req.get('user-agent') });
     if (!esito.ok) {
       if (/errat/i.test(esito.motivo) && auth.registraErrore(req, chiaveFirma(req))) notifiche.avvisaBlocco(req, { email: u.email, dove: 'firma online' });

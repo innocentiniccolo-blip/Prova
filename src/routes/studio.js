@@ -345,6 +345,7 @@ router.post('/lavori/:id/elimina', trovaLavoro, auth.verificaCsrf, async (req, r
     flash(req, 'errore', 'Questo lavoro ha firme online: non si può eliminare, perché firme e attestati vanno conservati 10 anni. Scarica gli attestati dalla sezione «Firme online» e, se serve, togli il lavoro dalla vista del cliente.');
     return res.redirect(`/studio/lavori/${req.lavoro.id}#firme`);
   }
+  require('../firme').eliminaRichiesteLavoro(req.lavoro.id);
   Lavori.elimina.run(req.lavoro.id);
   automazioni.scriviLavoriDrive();
   await imprese.eliminaFileLavoro(req.lavoro.id).catch((e) => console.error(e));

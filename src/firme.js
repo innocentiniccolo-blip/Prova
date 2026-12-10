@@ -86,6 +86,7 @@ CREATE TABLE IF NOT EXISTS firme (
   user_agent         TEXT,
   otp_id             INTEGER NOT NULL,
   otp_inviato_il     TEXT NOT NULL,
+  otp_email          TEXT,
   firmato_il         TEXT NOT NULL,
   attestato_file     TEXT,
   attestato_sha256   TEXT
@@ -107,6 +108,9 @@ CREATE TABLE IF NOT EXISTS firme_file (
 );
 `);
 
+// Database creati con la prima versione di queste tabelle
+if (!db.prepare('PRAGMA table_info(firme)').all().some((c) => c.name === 'otp_email')) db.exec('ALTER TABLE firme ADD COLUMN otp_email TEXT');
+
 const q = {
   inserisci: db.prepare('INSERT INTO richieste_firma (lavoro_id, lavoro_codice, lavoro_titolo, lavoro_indirizzo, titolo) VALUES (?, ?, ?, ?, ?)'),
   inserisciFile: db.prepare('INSERT INTO richieste_firma_file (richiesta_id, pratica_id, pratica_cartella, percorso, nome, sha256) VALUES (?, ?, ?, ?, ?, ?)'),
@@ -116,7 +120,8 @@ const q = {
   file: db.prepare('SELECT * FROM richieste_firma_file WHERE richiesta_id = ? ORDER BY pratica_cartella, percorso'),
   firmatari: db.prepare('SELECT * FROM richieste_firma_firmatari WHERE richiesta_id = ? ORDER BY nome'),
   chiudi: db.prepare("UPDATE richieste_firma SET stato = ?, chiuso_il = datetime('now') WHERE id = ?"),
-  stato: db.prepare('UPDATE richieste_firma SET stato = ? WHERE id = ?'),
+  stato: db.prepare("UPDATE richieste_firma SET stato = ? WHERE id = ? AND stato = 'aperta'"),
+  completa: db.prepare("UPDATE richieste_firma SET stato = 'completa', chiuso_il = datetime('now') WHERE id = ? AND stato = 'aperta'"),
   firmatario: db.prepare('SELECT * FROM richieste_firma_firmatari WHERE richiesta_id = ? AND utente_id = ?'),
   collegamento: db.prepare('SELECT ruolo FROM lavori_clienti WHERE lavoro_id = ? AND utente_id = ?'),
   // Codici
@@ -128,9 +133,9 @@ const q = {
   usaOtp: db.prepare('UPDATE otp_firma SET usato = 1 WHERE id = ? AND usato = 0'),
   // Firme
   nuovaFirma: db.prepare(`INSERT INTO firme (codice_rif, utente_id, nome, email, identificato_il, documento_identita, lavoro_id, lavoro_codice,
-    lavoro_titolo, lavoro_indirizzo, dichiarazione, ip, user_agent, otp_id, otp_inviato_il, firmato_il)
+    lavoro_titolo, lavoro_indirizzo, dichiarazione, ip, user_agent, otp_id, otp_inviato_il, otp_email, firmato_il)
     VALUES (:codice_rif, :utente_id, :nome, :email, :identificato_il, :documento_identita, :lavoro_id, :lavoro_codice,
-    :lavoro_titolo, :lavoro_indirizzo, :dichiarazione, :ip, :user_agent, :otp_id, :otp_inviato_il, :firmato_il)`),
+    :lavoro_titolo, :lavoro_indirizzo, :dichiarazione, :ip, :user_agent, :otp_id, :otp_inviato_il, :otp_email, :firmato_il)`),
   firmaRichiesta: db.prepare('INSERT INTO firme_richieste (firma_id, richiesta_id) VALUES (?, ?)'),
   firmaFile: db.prepare('INSERT INTO firme_file (firma_id, richiesta_id, pratica_cartella, percorso, nome, sha256) VALUES (?, ?, ?, ?, ?, ?)'),
   segnaFirmatario: db.prepare('UPDATE richieste_firma_firmatari SET firma_id = ? WHERE richiesta_id = ? AND utente_id = ? AND firma_id IS NULL'),
@@ -315,7 +320,7 @@ async function firma({ utente, sessionId, richiesteIds, codice, ip, userAgent },
   const valide = [];
   for (const r of f.righe) {
     const motivo = await richiestaAncoraValida(r);
-    if (motivo) { q.stato.run('da_rifare', r.id); daRifare.push({ id: r.id, titolo: r.titolo, lavoro_id: r.lavoro_id, motivo }); } else valide.push(r);
+    if (motivo) { if (q.stato.run('da_rifare', r.id).changes === 1) daRifare.push({ id: r.id, titolo: r.titolo, lavoro_id: r.lavoro_id, motivo }); } else valide.push(r);
   }
   const perLavoro = new Map();
   for (const r of valide) perLavoro.set(r.lavoro_id, [...(perLavoro.get(r.lavoro_id) || []), r]);
@@ -324,9 +329,14 @@ async function firma({ utente, sessionId, richiesteIds, codice, ip, userAgent },
   const fatte = [];
   const completate = [];
   const u = require('./modelli').Utenti.perId.get(utente.id);
+  if (!u) return { ok: false, motivo: 'Utente non trovato.' };
   db.exec('BEGIN');
   try {
-    for (const [lavoroId, richieste] of perLavoro) {
+    for (const [lavoroId, tutte] of perLavoro) {
+      // Durante il ricalcolo delle impronte lo studio può aver annullato la richiesta o scollegato il cliente:
+      // dentro la transazione si ricontrolla tutto, così una richiesta annullata non risulta mai firmata
+      const richieste = tutte.filter((r) => !firmabili(u, [r.id]).motivo);
+      if (!richieste.length) continue;
       const r0 = richieste[0];
       const codiceRif = `F-${quando.getFullYear()}-${crypto.randomBytes(4).toString('hex').toUpperCase()}`;
       const id = Number(q.nuovaFirma.run({
@@ -334,13 +344,13 @@ async function firma({ utente, sessionId, richiesteIds, codice, ip, userAgent },
         identificato_il: u.identificato_il || null, documento_identita: u.documento_identita || null,
         lavoro_id: lavoroId, lavoro_codice: r0.lavoro_codice, lavoro_titolo: r0.lavoro_titolo, lavoro_indirizzo: r0.lavoro_indirizzo,
         dichiarazione: DICHIARAZIONE, ip: ip ? String(ip).slice(0, 100) : null, user_agent: userAgent ? String(userAgent).slice(0, 500) : null,
-        otp_id: v.otp.id, otp_inviato_il: new Date(v.otp.creato).toISOString(), firmato_il: quando.toISOString(),
+        otp_id: v.otp.id, otp_inviato_il: new Date(v.otp.creato).toISOString(), otp_email: v.otp.email, firmato_il: quando.toISOString(),
       }).lastInsertRowid);
       for (const r of richieste) {
         q.firmaRichiesta.run(id, r.id);
         for (const x of q.file.all(r.id)) q.firmaFile.run(id, r.id, x.pratica_cartella, x.percorso, x.nome, x.sha256);
         q.segnaFirmatario.run(id, r.id, u.id);
-        if (q.mancanti.get(r.id).n === 0) { q.chiudi.run('completa', r.id); completate.push(r.id); }
+        if (q.mancanti.get(r.id).n === 0 && q.completa.run(r.id).changes === 1) completate.push(r.id);
       }
       fatte.push({ id, lavoro_id: lavoroId, codice_rif: codiceRif });
     }
@@ -372,15 +382,39 @@ function segnalaProblema(utente, richiestaId, nota) {
   return richiesta(r.id);
 }
 
+// Impronte dei file attuali per il confronto nel pannello: ricalcolate solo se cambiano dimensione o data
+const cacheImpronte = new Map();
+const statistiche = { letture: 0 };
+async function improntaAttuale(abs) {
+  const st = fs.statSync(abs);
+  const c = cacheImpronte.get(abs);
+  if (c && c.size === st.size && c.mtimeMs === st.mtimeMs) return c.sha256;
+  statistiche.letture++;
+  const sha = await impronta(abs);
+  cacheImpronte.set(abs, { size: st.size, mtimeMs: st.mtimeMs, sha256: sha });
+  return sha;
+}
+
 /** Confronta i file firmati con quelli attuali: cambiato = impronta diversa o file non più presente. */
 async function confrontaFirma(lavoro, firma) {
   const out = [];
   for (const f of firma.file) {
     const r = q.file.all(f.richiesta_id).find((x) => x.percorso === f.percorso && x.pratica_cartella === f.pratica_cartella);
     const abs = archivio.fileDocumento(lavoro, f.pratica_cartella, f.percorso);
-    out.push({ ...f, pratica_id: r ? r.pratica_id : null, cambiato: !abs || await impronta(abs) !== f.sha256 });
+    out.push({ ...f, pratica_id: r ? r.pratica_id : null, cambiato: !abs || await improntaAttuale(abs) !== f.sha256 });
   }
   return out;
+}
+
+/** Lavoro eliminato (senza firme): le sue richieste non servono più e non devono riaffiorare se l'id viene riusato. */
+function eliminaRichiesteLavoro(lavoroId) {
+  const righe = db.prepare('SELECT id FROM richieste_firma r WHERE lavoro_id = ? AND NOT EXISTS (SELECT 1 FROM firme_richieste fr WHERE fr.richiesta_id = r.id)').all(Number(lavoroId));
+  for (const r of righe) {
+    db.prepare('DELETE FROM richieste_firma_file WHERE richiesta_id = ?').run(r.id);
+    db.prepare('DELETE FROM richieste_firma_firmatari WHERE richiesta_id = ?').run(r.id);
+    db.prepare('DELETE FROM richieste_firma WHERE id = ?').run(r.id);
+  }
+  return righe.length;
 }
 
 // ---------- Conservazione ----------
@@ -420,7 +454,7 @@ function pulisci() {
 }
 
 const modulo = module.exports = { STATI, DICHIARAZIONE, impronta, controllaFile, creaRichiesta, richiesteLavoro, richiesta, annulla, proprietariAttivi, firmabili, creaCodice, verificaCodice, OTP_VALIDO_MS, Q: q,
-  daApprovare, segnalaProblema, confrontaFirma, haFirme, pulisci, ANNI_CONSERVAZIONE,
+  daApprovare, segnalaProblema, confrontaFirma, improntaAttuale, statistiche, eliminaRichiesteLavoro, haFirme, pulisci, ANNI_CONSERVAZIONE,
   firma, firmaPerId, firmeLavoro, firmeUtente, percorsoAttestato,
   _ora: () => Date.now(), // sostituibile nelle prove
 };

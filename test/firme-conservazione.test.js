@@ -92,3 +92,17 @@ test('informativa aggiornata con le firme online', async () => {
   assert.match(t, /10 anni dalla firma/);
   assert.ok(informativa.daLeggere({ informativa_il: '2026-12-09 08:00:00' }), 'chi aveva letto la versione precedente deve rileggerla');
 });
+
+test('eliminando un lavoro senza firme si cancellano anche le sue richieste', async () => {
+  const id = Number(Lavori.inserisci.run({ codice: 'R-1', titolo: 'R-1', descrizione: null, indirizzo: null, stato: 'In corso', cartella: 'R-1', data_inizio: null, data_fine: null, visibile: 1 }).lastInsertRowid);
+  Lavori.impostaFirme.run(1, id); Lavori.aggiungiCliente.run(id, ids.bruno);
+  Pratiche.inserisci.run(id, 'CILA', 'In preparazione', 1, 0);
+  scrivi(`R-1/CILA/${T}`, PDF('r'));
+  const r = await firme.creaRichiesta(Lavori.perId.get(id), 'Da cancellare', [{ praticaId: Pratiche.perLavoro.all(id)[0].id, percorso: T }]);
+  assert.ok(r.ok, r.motivo);
+  const b = await studio();
+  await b.post(`/studio/lavori/${id}/elimina`, {}, `/studio/lavori/${id}`);
+  assert.strictEqual(Lavori.perId.get(id), undefined);
+  assert.strictEqual(firme.richiesta(r.id), undefined);
+  assert.strictEqual(db.prepare('SELECT COUNT(*) n FROM richieste_firma_file WHERE richiesta_id = ?').get(r.id).n, 0);
+});

@@ -317,3 +317,39 @@ test('codice errato: nessuna firma', async () => {
   assert.strictEqual(e.ok, false);
   assert.strictEqual(firme.richiesta(r1).firmatari.find((f) => f.utente_id === ids.anna).firma_id, null);
 });
+
+// ---------- Correzioni dalla revisione finale ----------
+test('richiesta annullata mentre il cliente firma: resta annullata e non viene firmata', async () => {
+  const r1 = await nuovaRichiesta(ids.A, 'Annullata durante la firma');
+  avanza(2 * MIN);
+  const c = firme.creaCodice(utente(ids.anna), 'sess-gap', [r1]);
+  const p = firme.firma({ utente: utente(ids.anna), sessionId: 'sess-gap', richiesteIds: [r1], codice: c.codice, ip: 'x', userAgent: 'x' }, { creaPdf: pdfFinto });
+  assert.ok(firme.annulla(ids.A, r1)); // lo studio annulla mentre si ricalcolano le impronte
+  const e = await p;
+  assert.strictEqual(firme.richiesta(r1).stato, 'annullata');
+  assert.strictEqual(e.firme.length, 0);
+  assert.strictEqual(db.prepare('SELECT COUNT(*) n FROM firme_richieste WHERE richiesta_id = ?').get(r1).n, 0);
+});
+
+test("l'attestato riporta l'email a cui è partito il codice, anche se poi cambia", async () => {
+  const r1 = await nuovaRichiesta(ids.A, 'Email cambiata');
+  avanza(2 * MIN);
+  const c = firme.creaCodice(utente(ids.carlo), 'sess-em', [r1]);
+  db.prepare('UPDATE utenti SET email = ? WHERE id = ?').run('carlo.nuovo@esempio.it', ids.carlo);
+  try {
+    const e = await firme.firma({ utente: utente(ids.carlo), sessionId: 'sess-em', richiesteIds: [r1], codice: c.codice, ip: 'x', userAgent: 'x' }, { creaPdf: pdfFinto });
+    assert.ok(e.ok, e.motivo);
+    assert.strictEqual(firme.firmaPerId(e.firme[0].id).otp_email, 'carlo@esempio.it');
+  } finally { db.prepare('UPDATE utenti SET email = ? WHERE id = ?').run('carlo@esempio.it', ids.carlo); }
+});
+
+test('le impronte per il confronto si ricalcolano solo se il file cambia', async () => {
+  const f = scrivi('A-1 Rossi/CILA/Presentazione/Cache.pdf', PDF('cache'));
+  const prima = firme.statistiche.letture;
+  assert.strictEqual(await firme.improntaAttuale(f), sha(PDF('cache')));
+  assert.strictEqual(await firme.improntaAttuale(f), sha(PDF('cache')));
+  assert.strictEqual(firme.statistiche.letture - prima, 1);
+  fs.writeFileSync(f, PDF('cache modificata, più lunga'));
+  assert.strictEqual(await firme.improntaAttuale(f), sha(PDF('cache modificata, più lunga')));
+  assert.strictEqual(firme.statistiche.letture - prima, 2);
+});

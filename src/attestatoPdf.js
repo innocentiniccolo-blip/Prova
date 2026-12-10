@@ -111,7 +111,7 @@ async function creaAttestato(f) {
   sezione(doc, 'Dati della firma');
   riga(doc, 'Firmato il', `${dataIt(f.firmato_il)} alle ${oraIt(f.firmato_il)} (ora italiana)`);
   riga(doc, 'Indirizzo IP', f.ip);
-  riga(doc, 'Codice di conferma', `inviato a ${f.email} il ${dataIt(f.otp_inviato_il)} alle ${oraIt(f.otp_inviato_il, false)}, valido 10 minuti, inserito correttamente`);
+  riga(doc, 'Codice di conferma', `inviato a ${f.otp_email || f.email} il ${dataIt(f.otp_inviato_il)} alle ${oraIt(f.otp_inviato_il, false)}, valido 10 minuti, inserito correttamente`);
   riga(doc, 'Browser', f.user_agent);
 
   const pagine = doc.bufferedPageRange();

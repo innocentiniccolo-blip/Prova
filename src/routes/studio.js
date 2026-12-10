@@ -274,6 +274,7 @@ router.get('/lavori/:id', trovaLavoro, async (req, res, next) => {
       impreseCantiere: imprese.impreseDelLavoro(lavoro.id),
       verbali: imprese.Q.verbali.all(lavoro.id),
       richieste: richieste.elenco(lavoro.id),
+      firmeOnline: await firmeDelLavoro(lavoro),
       limitiRichieste: richieste.LIMITI,
       tipiVerbale: imprese.TIPI_VERBALE,
       tutteImprese: imprese.Q.tutte.all(),
@@ -298,8 +299,10 @@ function cosaFareLavoro(lavoro, v) {
   if (v.statoVisure && (v.statoVisure.conflitto || (v.statoVisure.documenti && !v.statoVisure.unita.length))) voci.push({ testo: "Indica l'unità d'intervento per le visure", link: '#visure' });
   if (impreseDaSistemare) voci.push({ testo: `${pl(impreseDaSistemare, 'impresa ha', 'imprese hanno')} documenti da sistemare`, link: '#sicurezza' });
   if (cartelleNuove) voci.push({ testo: `${pl(cartelleNuove, 'cartella con file è', 'cartelle con file sono')} ancora private: decidi chi le vede`, link: '#visibili' });
+  const firmeDaRifare = v.firmeOnline.richieste.filter((r) => ['problema', 'da_rifare'].includes(r.stato)).length;
+  if (firmeDaRifare) voci.push({ testo: firmeDaRifare === 1 ? '1 richiesta di approvazione da rifare o con problema segnalato' : `${firmeDaRifare} richieste di approvazione da rifare o con problema segnalato`, link: '#firme' });
   if (!v.clienti.length && !v.aziende.length) voci.push({ testo: 'Nessun cliente collegato', link: `/studio/lavori/${lavoro.id}/modifica` });
-  return { voci, richiesteInviate, impreseDaSistemare, cartelleNuove };
+  return { voci, richiesteInviate, impreseDaSistemare, cartelleNuove, firmeDaRifare };
 }
 
 router.get('/lavori/:id/modifica', trovaLavoro, (req, res) => {
@@ -338,6 +341,11 @@ router.post('/lavori/:id/crea-cartelle', soloScrittura, trovaLavoro, auth.verifi
 });
 
 router.post('/lavori/:id/elimina', trovaLavoro, auth.verificaCsrf, async (req, res) => {
+  if (require('../firme').haFirme.lavoro(req.lavoro.id)) {
+    flash(req, 'errore', 'Questo lavoro ha firme online: non si può eliminare, perché firme e attestati vanno conservati 10 anni. Scarica gli attestati dalla sezione «Firme online» e, se serve, togli il lavoro dalla vista del cliente.');
+    return res.redirect(`/studio/lavori/${req.lavoro.id}#firme`);
+  }
+  require('../firme').eliminaRichiesteLavoro(req.lavoro.id);
   Lavori.elimina.run(req.lavoro.id);
   automazioni.scriviLavoriDrive();
   await imprese.eliminaFileLavoro(req.lavoro.id).catch((e) => console.error(e));
@@ -736,6 +744,8 @@ router.post('/clienti/:id', auth.verificaCsrf, (req, res) => {
   else if (altro && altro.id !== cliente.id) errore = 'Esiste già un utente con questa email.';
   if (errore) return res.status(400).render('admin/cliente-form', { postaAttiva: posta.attiva, titolo: cliente.nome, cliente: nuovo, errore, lavori: Utenti.lavori.all(cliente.id) });
   Utenti.aggiorna.run(nuovo.email, nuovo.nome, nuovo.telefono, nuovo.attivo, cliente.id);
+  const data = testo(req.body.identificato_il, 10);
+  Utenti.identificazione.run(/^\d{4}-\d{2}-\d{2}$/.test(data) ? data : null, testo(req.body.documento_identita, 200) || null, cliente.id);
   if (!nuovo.attivo) Utenti.terminaSessioni.run(cliente.id);
   flash(req, 'ok', 'Cliente aggiornato.');
   res.redirect(`/studio/clienti/${cliente.id}`);
@@ -754,6 +764,10 @@ router.post('/clienti/:id/reimposta-password', auth.verificaCsrf, async (req, re
 });
 
 router.post('/clienti/:id/elimina', auth.verificaCsrf, (req, res) => {
+  if (require('../firme').haFirme.utente(Number(req.params.id))) {
+    flash(req, 'errore', 'Questo cliente ha firmato online degli elaborati: non si può eliminare, perché firme e attestati vanno conservati 10 anni. Puoi togliergli l\'accesso deselezionando «Accesso attivo». Gli attestati si scaricano dalla pagina di ogni lavoro.');
+    return res.redirect(`/studio/clienti/${Number(req.params.id)}`);
+  }
   const daEliminare = Utenti.perId.get(Number(req.params.id));
   Utenti.terminaSessioni.run(Number(req.params.id));
   if (daEliminare && daEliminare.ruolo === 'cliente') auth.azzeraEmail(daEliminare.email);
@@ -980,6 +994,75 @@ router.post('/lavori/:id/imprese/:iid', trovaLavoro, auth.verificaCsrf, (req, re
 });
 
 // Attiva o disattiva la sezione sicurezza per un lavoro (i dati restano salvati)
+// ---------- Firme online degli elaborati ----------
+const firme = require('../firme');
+
+/** Dati della sezione "Firme online": richieste, firme con i file cambiati, file che si possono far firmare. */
+async function firmeDelLavoro(lavoro) {
+  const elencoFirme = [];
+  for (const f of firme.firmeLavoro(lavoro.id)) {
+    const file = await firme.confrontaFirma(lavoro, f);
+    elencoFirme.push({ ...f, file, cambiati: file.filter((x) => x.cambiato).length });
+  }
+  return { richieste: firme.richiesteLavoro(lavoro.id), firme: elencoFirme, proprietari: firme.proprietariAttivi(lavoro.id) };
+}
+
+router.post('/lavori/:id/firme', trovaLavoro, auth.verificaCsrf, async (req, res, next) => {
+  try {
+    const file = [].concat(req.body.file || []).map((v) => { const i = String(v).indexOf('|'); return { praticaId: Number(String(v).slice(0, i)), percorso: String(v).slice(i + 1) }; });
+    const titolo = testo(req.body.titolo, 120);
+    const r = await firme.creaRichiesta(req.lavoro, titolo, file);
+    if (!r.ok) { flash(req, 'errore', r.motivo); return res.redirect(`/studio/lavori/${req.lavoro.id}#firme`); }
+    let msg = `Richiesta «${titolo}» creata: i proprietari la vedono nella loro area.`;
+    if (req.body.email) {
+      const ric = firme.richiesta(r.id);
+      const link = `${require('../notifiche').baseUrl(req)}/area/firme`;
+      let inviati = 0;
+      for (const f of ric.firmatari) {
+        const ok = await posta.invia({ a: f.email, oggetto: `Elaborati da approvare: ${titolo}`,
+          testo: `Gentile ${f.nome},\n\nper il lavoro «${req.lavoro.titolo}» ci sono elaborati da controllare e approvare prima della presentazione:\n\n${ric.file.map((x) => `- ${x.nome}`).join('\n')}\n\nPuoi aprirli e approvarli online, con un codice che riceverai via email, da qui:\n${link}\n\nSe qualcosa non va, dalla stessa pagina puoi segnalarlo allo studio.` }).catch(() => false);
+        if (ok) inviati++;
+      }
+      msg += inviati ? ` Email inviata a ${inviati} proprietar${inviati === 1 ? 'io' : 'i'}.` : ' Nessuna email inviata (posta non configurata).';
+    }
+    flash(req, 'ok', msg);
+    res.redirect(`/studio/lavori/${req.lavoro.id}#firme`);
+  } catch (e) { next(e); }
+});
+
+router.post('/lavori/:id/firme/:rid/annulla', trovaLavoro, auth.verificaCsrf, (req, res) => {
+  const ok = firme.annulla(req.lavoro.id, req.params.rid);
+  flash(req, ok ? 'ok' : 'errore', ok ? 'Richiesta annullata: il cliente non la vede più.' : 'Richiesta non trovata o già completa.');
+  res.redirect(`/studio/lavori/${req.lavoro.id}#firme`);
+});
+
+router.post('/lavori/:id/firme/:fid/rifai', trovaLavoro, auth.verificaCsrf, async (req, res, next) => {
+  try {
+    const f = firme.firmaPerId(req.params.fid);
+    if (!f || f.lavoro_id !== req.lavoro.id) { flash(req, 'errore', 'Firma non trovata.'); return res.redirect(`/studio/lavori/${req.lavoro.id}#firme`); }
+    const cambiati = (await firme.confrontaFirma(req.lavoro, f)).filter((x) => x.cambiato && x.pratica_id);
+    const titolo = `${f.richieste.map((r) => r.titolo).join(', ')} (aggiornati)`.slice(0, 120);
+    const r = await firme.creaRichiesta(req.lavoro, titolo, cambiati.map((x) => ({ praticaId: x.pratica_id, percorso: x.percorso })));
+    flash(req, r.ok ? 'ok' : 'errore', r.ok ? `Nuova richiesta «${titolo}» creata con ${cambiati.length} file. Il cliente la vede nella sua area.` : r.motivo);
+    res.redirect(`/studio/lavori/${req.lavoro.id}#firme`);
+  } catch (e) { next(e); }
+});
+
+router.get('/lavori/:id/firme/attestati/:fid', trovaLavoro, (req, res) => {
+  const f = firme.firmaPerId(req.params.fid);
+  const abs = f && f.lavoro_id === req.lavoro.id && firme.percorsoAttestato(f);
+  if (!abs || !fs.existsSync(abs)) return res.status(404).render('errore', { titolo: 'Attestato non trovato', messaggio: '' });
+  inviaFile(res, abs, { scarica: true });
+});
+
+// Firme online degli elaborati: interruttore per lavoro
+router.post('/lavori/:id/firme/attiva', trovaLavoro, auth.verificaCsrf, (req, res) => {
+  const attiva = req.body.attiva === '1' ? 1 : 0;
+  Lavori.impostaFirme.run(attiva, req.lavoro.id);
+  flash(req, 'ok', attiva ? 'Firme online attivate per questo lavoro.' : 'Firme online disattivate: il cliente non vede più le richieste aperte. Firme e attestati già fatti restano salvati.');
+  res.redirect(`/studio/lavori/${req.lavoro.id}#firme`);
+});
+
 router.post('/lavori/:id/sicurezza', trovaLavoro, auth.verificaCsrf, (req, res) => {
   const attiva = req.body.attiva === '1' ? 1 : 0;
   imprese.Q.impostaSicurezza.run(attiva, req.lavoro.id);

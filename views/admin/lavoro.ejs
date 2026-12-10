@@ -296,6 +296,8 @@
           </form>
         </details>
 
+        <%- include('../partials/firme-studio') %>
+
         <details class="carta sezione" id="sicurezza"<%= daFare.impreseDaSistemare ? ' open' : '' %>>
           <summary class="sezione-testa"><h2>Sicurezza cantiere</h2><small class="muto"><% if (!lavoro.sicurezza) { %>Non attiva<% } else { %><%= impreseCantiere.length %> impres<%= impreseCantiere.length === 1 ? 'a' : 'e' %><% if (daFare.impreseDaSistemare) { %> · <span class="badge doc-in-scadenza"><%= daFare.impreseDaSistemare %> con documenti da sistemare</span><% } %><% } %></small></summary>
           <div class="pratica-testa">

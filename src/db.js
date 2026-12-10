@@ -169,7 +169,12 @@ CREATE TABLE IF NOT EXISTS sessioni (
 // Migrazioni leggere per i database già esistenti
 const colonne = (t) => db.prepare(`PRAGMA table_info(${t})`).all().map((c) => c.name);
 if (!colonne('lavori').includes('sicurezza')) db.exec('ALTER TABLE lavori ADD COLUMN sicurezza INTEGER NOT NULL DEFAULT 0');
+// Firme online degli elaborati: attivabili per lavoro, spente di serie
+if (!colonne('lavori').includes('firme')) db.exec('ALTER TABLE lavori ADD COLUMN firme INTEGER NOT NULL DEFAULT 0');
 if (!colonne('utenti').includes('informativa_il')) db.exec('ALTER TABLE utenti ADD COLUMN informativa_il TEXT');
+// Identificazione del cliente per le firme online (data e tipo/numero del documento, il documento resta nell'archivio dello studio)
+if (!colonne('utenti').includes('identificato_il')) db.exec('ALTER TABLE utenti ADD COLUMN identificato_il TEXT');
+if (!colonne('utenti').includes('documento_identita')) db.exec('ALTER TABLE utenti ADD COLUMN documento_identita TEXT');
 // Ruoli sul lavoro (proprietario, agenzia, impresa) e visibilità delle pratiche per ruolo
 if (!colonne('lavori_clienti').includes('ruolo')) db.exec("ALTER TABLE lavori_clienti ADD COLUMN ruolo TEXT NOT NULL DEFAULT 'proprietario'");
 if (!colonne('lavori_clienti').includes('consenso_il')) db.exec('ALTER TABLE lavori_clienti ADD COLUMN consenso_il TEXT');

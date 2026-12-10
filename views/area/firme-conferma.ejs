@@ -1,0 +1,26 @@
+<%- include('../partials/testa') %>
+<section class="sezione">
+  <div class="contenitore medio">
+    <a class="indietro" href="/area/firme">← Elaborati da approvare</a>
+    <h1>Conferma con il codice</h1>
+    <% if (errore) { %><div class="avviso errore"><%= errore %></div><% } %>
+    <p class="sottotitolo">Abbiamo inviato un codice di 6 cifre a <strong><%= email %></strong>. Inseriscilo per approvare:</p>
+    <% gruppi.forEach(g => { %>
+      <div class="carta">
+        <small class="codice"><%= g.codice %></small> <strong><%= g.titolo %></strong>
+        <% g.richieste.forEach(r => { %>
+          <h3><%= r.titolo %></h3>
+          <%- include('../partials/firme-elenco', { r }) %>
+        <% }) %>
+      </div>
+    <% }) %>
+    <form method="post" action="/area/firme/conferma" class="modulo carta firme-codice" data-invio>
+      <input type="hidden" name="_csrf" value="<%= csrf %>">
+      <% gruppi.forEach(g => g.richieste.forEach(r => { %><input type="hidden" name="mostrate" value="<%= r.id %>"><% })) %>
+      <label>Codice ricevuto via email <input name="codice" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9 ]{6,7}" maxlength="7" required autofocus></label>
+      <button class="pulsante">Approva gli elaborati</button>
+      <small class="muto">Non è arrivato? Controlla lo spam. Dopo un minuto puoi <a href="/area/firme">chiederne un altro</a>.</small>
+    </form>
+  </div>
+</section>
+<%- include('../partials/piede') %>

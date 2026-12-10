@@ -23,6 +23,7 @@
 - Eliminare un lavoro o un cliente che ha firme è bloccato. Disattivare un cliente resta possibile.
 - Attestati salvati in `path.join(config.datiDir, 'attestati')`, mai nell'archivio (sola lettura da Drive).
 - Testo della dichiarazione (costante `DICHIARAZIONE`, da far rivedere al geometra): *"Dichiaro di aver preso visione degli elaborati sotto elencati e di approvarli, autorizzando lo studio a presentarli agli enti competenti in mio nome, in forza della procura conferita."*
+- Funzione **attivabile per lavoro**, spenta di serie (colonna `lavori.firme`). Spenta: niente nuove richieste, il cliente non vede né firma quelle del lavoro; firme e attestati già fatti restano scaricabili.
 - `npm test` deve passare prima di ogni commit.
 
 ## Review Focus
@@ -53,6 +54,23 @@
 - [ ] **Step 4: Run** il test, poi `npm test`. Expected: PASS.
 - [ ] **Step 5: Commit** `git commit -m "Scheda cliente: data e documento di identificazione per le firme online"`
 
+### Task 1b: Interruttore per lavoro
+
+**Files:**
+- Modify: `src/db.js` (migrazione `lavori.firme INTEGER NOT NULL DEFAULT 0`, accanto a `sicurezza` a riga 171)
+- Modify: `src/routes/studio.js` (rotta accanto a `POST /lavori/:id/sicurezza`, riga 983)
+- Modify: `views/admin/lavoro.ejs` (sezione `#firme` con pulsante Attiva/Disattiva, come la sezione sicurezza a riga 299)
+- Test: `test/firme-studio.test.js`
+
+**Interfaces:**
+- Produces: colonna `lavori.firme` (0/1, letta da `Lavori.perId`); rotta `POST /studio/lavori/:id/firme/attiva` (CSRF, `attiva=1|0`) → redirect `#firme`. Task 2, 6 e 7 la usano: `creaRichiesta` rifiuta con `motivo` /non attiva/ se `!lavoro.firme`; `daApprovare` e `creaCodice`/`firma` ignorano le richieste di lavori con `firme = 0`. Gli attestati restano scaricabili.
+
+- [ ] **Step 1: Write the failing test** `test('lo studio attiva e disattiva le firme online per un lavoro')`: di serie `Lavori.perId.get(id).firme === 0` e la pagina del lavoro mostra "Attiva per questo lavoro" nella sezione `#firme`; POST `attiva=1` → `firme === 1`; POST `attiva=0` → `firme === 0`; senza CSRF → 403 e valore invariato.
+- [ ] **Step 2: Run** `node --disable-warning=ExperimentalWarning --test test/firme-studio.test.js`. Expected: FAIL.
+- [ ] **Step 3: Implement.** Testo della sezione spenta: "Non attiva. Attivala per chiedere ai proprietari di approvare online gli elaborati della cartella Presentazione, con un codice via email al posto della firma su carta." Conferma alla disattivazione: "Disattivare le firme online? Il cliente non vedrà più le richieste aperte; firme e attestati già fatti restano salvati."
+- [ ] **Step 4: Run** il test, poi `npm test`. Expected: PASS.
+- [ ] **Step 5: Commit** `git commit -m "Firme online attivabili per lavoro (spente di serie)"`
+
 ### Task 2: Richieste di approvazione (modulo `src/firme.js`, parte 1)
 
 **Files:**
@@ -79,6 +97,7 @@
   - `richiesta con file di due pratiche: impronte salvate e firmatari solo proprietari attivi`: `creaRichiesta` con Tavola 01 ed Elaborato → `ok`. `richiesteLavoro` → `stato === 'aperta'`, 2 file con `sha256` corretto e `nome` = nome del file, firmatari esattamente `[Anna, Carlo]` con `firma_id === null`.
   - `file non firmabili rifiutati`: `Procura.pdf` → `{ ok: false }` con `motivo` che contiene "procura"; `privato.pdf` → `motivo` "non è visibile al cliente"; percorso `../../etc/passwd` → `ok: false`; lista vuota → `ok: false`; file di una pratica di un altro lavoro → `ok: false`.
   - `lavoro senza proprietari attivi`: `{ ok: false, motivo: /nessun proprietario/i }`.
+  - `funzione spenta sul lavoro`: con `lavori.firme = 0` → `{ ok: false, motivo: /non attiva/i }` (negli altri test di questo file A-1 e B-1 hanno `firme = 1`).
   - `annulla`: su una richiesta aperta → `true` e `stato === 'annullata'`, `chiuso_il` valorizzato.
 - [ ] **Step 2: Run** `node --disable-warning=ExperimentalWarning --test test/firme.test.js`. Expected: FAIL (`Cannot find module '../src/firme'`).
 - [ ] **Step 3: Implement** le funzioni sopra in `src/firme.js`. Validazione di ogni file in `creaRichiesta`, nell'ordine: pratica dello stesso lavoro → `sembraSensibile` → `visibile` con `perRuolo(pratica, 'proprietario')` → `fileDocumento`. Inserimenti dentro una transazione (`db.exec('BEGIN')` / `COMMIT` / `ROLLBACK`, come negli altri moduli). Titolo massimo 120 caratteri, obbligatorio.
@@ -188,6 +207,7 @@
   - `un cliente non scarica l'attestato di un altro`: Carlo su `/area/firme/attestati/<id di Anna>` → 404.
   - `codice sbagliato 5 volte: blocco e avviso allo studio`.
   - `senza CSRF niente codice né firma`: POST senza `_csrf` → 403 e nessuna email.
+  - `funzione disattivata dopo l'invio`: `UPDATE lavori SET firme = 0` → la richiesta sparisce da `/area/firme`, `creaCodice` fallisce, ma l'attestato già fatto si scarica ancora (200).
   - `segnala un problema`: POST con nota → stato `problema`, email allo studio con la nota, la richiesta sparisce da "Da approvare".
   - `doppio clic su conferma`: due POST in parallelo → una sola firma.
 - [ ] **Step 2: Run** `node --disable-warning=ExperimentalWarning --test test/firme-area.test.js`. Expected: FAIL.

@@ -56,6 +56,11 @@ Il geometra ha scelto l'approccio 1.
 
 ## Cosa è stato deciso
 
+### Attivazione per lavoro
+
+- La funzione si **attiva lavoro per lavoro** dal pannello, come "Sicurezza cantiere", ed è **spenta di serie** (richiesta del geometra: poterla attivare o no; la scelta "per lavoro" è di chi scrive, sul modello di Sicurezza cantiere).
+- Spenta: nel pannello non si possono creare richieste; il cliente non vede le richieste di quel lavoro e non le può firmare. Le firme già fatte e i loro attestati restano conservati e scaricabili, sia dallo studio sia dal firmatario.
+
 ### Identificazione del firmatario
 
 - Nella scheda del cliente (pannello) si aggiungono due campi compilati dallo studio: **identificato il** (data) e **documento agli atti** (testo libero, es. "C.I. n. CA12345XX").

@@ -17,7 +17,7 @@ const db = require('./db');
 const archivio = require('./archivio');
 const pubblicati = require('./pubblicati');
 const ruoli = require('./ruoli');
-const { Lavori, Pratiche } = require('./modelli');
+const { Lavori, Pratiche, Utenti } = require('./modelli');
 
 const STATI = ['aperta', 'completa', 'problema', 'da_rifare', 'annullata'];
 const DICHIARAZIONE = 'Dichiaro di aver preso visione degli elaborati sotto elencati e di approvarli, autorizzando lo studio a presentarli agli enti competenti in mio nome, in forza della procura conferita.';
@@ -123,6 +123,7 @@ CREATE TABLE IF NOT EXISTS firme_aperture (
 
 // Database creati con la prima versione di queste tabelle
 if (!db.prepare('PRAGMA table_info(firme)').all().some((c) => c.name === 'otp_email')) db.exec('ALTER TABLE firme ADD COLUMN otp_email TEXT');
+if (!db.prepare('PRAGMA table_info(firme)').all().some((c) => c.name === 'invio_il')) db.exec('ALTER TABLE firme ADD COLUMN invio_il TEXT; ALTER TABLE firme ADD COLUMN invio_stato TEXT');
 if (!db.prepare('PRAGMA table_info(firme_file)').all().some((c) => c.name === 'aperto_il')) db.exec('ALTER TABLE firme_file ADD COLUMN aperto_il TEXT; ALTER TABLE firme_file ADD COLUMN aperto_ip TEXT');
 
 const q = {
@@ -134,6 +135,8 @@ const q = {
   file: db.prepare('SELECT * FROM richieste_firma_file WHERE richiesta_id = ? ORDER BY pratica_cartella, percorso'),
   firmatari: db.prepare('SELECT * FROM richieste_firma_firmatari WHERE richiesta_id = ? ORDER BY nome'),
   chiudi: db.prepare("UPDATE richieste_firma SET stato = ?, chiuso_il = datetime('now') WHERE id = ?"),
+  invio: db.prepare('UPDATE firme SET invio_il = ?, invio_stato = ? WHERE id = ?'),
+  annullaInvio: db.prepare('UPDATE otp_firma SET usato = 1, creato = 0 WHERE utente_id = ? AND usato = 0'),
   stato: db.prepare("UPDATE richieste_firma SET stato = ? WHERE id = ? AND stato = 'aperta'"),
   completa: db.prepare("UPDATE richieste_firma SET stato = 'completa', chiuso_il = datetime('now') WHERE id = ? AND stato = 'aperta'"),
   firmatario: db.prepare('SELECT * FROM richieste_firma_firmatari WHERE richiesta_id = ? AND utente_id = ?'),
@@ -183,6 +186,9 @@ function impronta(abs) {
 /** Proprietari attivi del lavoro: sono loro a firmare. */
 const proprietariAttivi = (lavoroId) => Lavori.clienti.all(lavoroId).filter((c) => c.ruolo === 'proprietario' && c.attivo);
 
+/** Il firmatario è identificato dallo studio: data e documento agli atti compilati nella scheda cliente. */
+const identificato = (utenteId) => { const a = Utenti.perId.get(Number(utenteId)); return Boolean(a && a.identificato_il && a.documento_identita); };
+
 /**
  * Il file si può far firmare? Restituisce { abs, pratica } oppure { motivo }.
  * Solo file di una pratica del lavoro, non sensibili e visibili al proprietario in questo momento.
@@ -204,10 +210,13 @@ function controllaFile(lavoro, praticaId, percorso) {
 async function creaRichiesta(lavoro, titolo, file) {
   titolo = String(titolo || '').trim().slice(0, 120);
   if (!lavoro || !lavoro.firme) return { ok: false, motivo: 'Firme online non attive per questo lavoro.' };
+  if (!String(lavoro.indirizzo || '').trim()) return { ok: false, motivo: 'Indica l\'indirizzo del lavoro prima di chiedere l\'approvazione: compare nell\'attestato.' };
   if (!titolo) return { ok: false, motivo: 'Indica un titolo per la richiesta.' };
   if (!Array.isArray(file) || !file.length) return { ok: false, motivo: 'Scegli almeno un file da far approvare.' };
   const firmatari = proprietariAttivi(lavoro.id);
   if (!firmatari.length) return { ok: false, motivo: 'Nessun proprietario con accesso attivo collegato al lavoro: non c\'è chi possa firmare.' };
+  const senzaIdentita = firmatari.filter((u) => !identificato(u.id));
+  if (senzaIdentita.length) return { ok: false, motivo: `Prima di chiedere l\'approvazione registra l\'identificazione di ${senzaIdentita.map((u) => u.nome).join(', ')} nella scheda cliente (data e documento agli atti).` };
   const righe = [];
   const visti = new Set();
   for (const f of file) {
@@ -257,6 +266,7 @@ const elencoIds = (richiesteIds) => [...new Set((richiesteIds || []).map(Number)
 function firmabili(utente, richiesteIds) {
   const elenco = elencoIds(richiesteIds);
   if (!utente || !utente.attivo || !elenco.length) return { motivo: 'Scegli almeno una richiesta da approvare.' };
+  if (!identificato(utente.id)) return { motivo: 'Non puoi ancora approvare online: lo studio deve registrare la tua identificazione (data e documento agli atti).' };
   const righe = [];
   for (const id of elenco) {
     const r = q.perId.get(id);
@@ -315,6 +325,9 @@ function creaCodice(utente, sessionId, richiesteIds) {
   return { ok: true, codice, otpId, scade: ora + OTP_VALIDO_MS };
 }
 
+/** Annulla il codice appena inviato (ad esempio se l'email non è partita): il cliente può chiederne subito un altro. */
+const annullaCodice = (utenteId) => q.annullaInvio.run(Number(utenteId));
+
 /** Controlla il codice senza consumarlo. Ogni codice sbagliato conta come errore; al quinto il codice non vale più. */
 function verificaCodice(utente, sessionId, richiesteIds, codice) {
   const otp = utente && q.ultimoOtp.get(utente.id);
@@ -334,6 +347,40 @@ function verificaCodice(utente, sessionId, richiesteIds, codice) {
 // ---------- Firma ----------
 const cartellaAttestati = () => path.join(require('./config').datiDir, 'attestati');
 const percorsoAttestato = (firma) => path.join(cartellaAttestati(), path.basename(firma.attestato_file || `${firma.codice_rif}.pdf`));
+/** Restituisce il percorso dell'attestato; se il PDF manca (creazione fallita o cartella persa) lo rigenera dai dati in archivio. */
+async function garantisciAttestato(firmaId, { creaPdf = (f) => require('./attestatoPdf').creaAttestato(f) } = {}) {
+  const f = firmaPerId(firmaId);
+  if (!f) return null;
+  const abs = percorsoAttestato(f);
+  if (f.attestato_file && fs.existsSync(abs)) return abs;
+  // Prima copia: quella archiviata con l'email di conferma, identica a quella inviata al cliente
+  const copia = path.join(require('./config').datiDir, 'invii', f.codice_rif, 'allegati', `Attestato ${f.codice_rif}.pdf`);
+  const dalArchivio = fs.existsSync(copia) ? fs.readFileSync(copia) : null;
+  const buona = dalArchivio && (!f.attestato_sha256 || crypto.createHash('sha256').update(dalArchivio).digest('hex') === f.attestato_sha256) ? dalArchivio : null;
+  // Altrimenti si rifà il PDF dai dati: può non essere identico all'originale, quindi l'impronta salvata non si tocca
+  const pdf = buona || await creaPdf(f);
+  const impronta = crypto.createHash('sha256').update(pdf).digest('hex');
+  if (!buona && f.attestato_sha256 && impronta !== f.attestato_sha256) console.warn(`Attestato ${f.codice_rif} rifatto: non identico all'originale`);
+  fs.mkdirSync(cartellaAttestati(), { recursive: true });
+  const nome = path.basename(f.attestato_file || `${f.codice_rif}.pdf`);
+  fs.writeFileSync(path.join(cartellaAttestati(), nome), pdf);
+  q.attestato.run(nome, f.attestato_sha256 || impronta, f.id);
+  return path.join(cartellaAttestati(), nome);
+}
+/** Firma per riferimento (es. F-2026-4BA5C641), per la verifica pubblica. */
+const firmaPerCodice = (codice) => db.prepare('SELECT id FROM firme WHERE codice_rif = ?').get(String(codice || '').trim().toUpperCase());
+/** Il cliente eliminato non deve restare firmatario di richieste ancora aperte. Senza firme: la richiesta si annulla. */
+function rimuoviFirmatarioAperto(utenteId) {
+  const righe = db.prepare('SELECT DISTINCT richiesta_id FROM richieste_firma_firmatari WHERE utente_id = ? AND firma_id IS NULL').all(Number(utenteId));
+  db.prepare('DELETE FROM richieste_firma_firmatari WHERE utente_id = ? AND firma_id IS NULL').run(Number(utenteId));
+  for (const { richiesta_id: id } of righe) {
+    const r = q.perId.get(id);
+    if (!r || r.stato !== 'aperta') continue;
+    const rimasti = db.prepare('SELECT COUNT(*) AS n FROM richieste_firma_firmatari WHERE richiesta_id = ? AND firma_id IS NULL').get(id).n;
+    if (rimasti === 0) db.prepare("UPDATE richieste_firma SET stato = 'annullata' WHERE id = ? AND stato = 'aperta'").run(id);
+  }
+  return righe.length;
+}
 const conDettagli = (f) => f && { ...f, richieste: q.richiesteDellaFirma.all(f.id), file: q.fileDellaFirma.all(f.id) };
 const firmaPerId = (id) => conDettagli(q.firmaPerId.get(Number(id)));
 const firmeLavoro = (lavoroId) => q.firmeLavoro.all(lavoroId).map(conDettagli);
@@ -507,7 +554,7 @@ function pulisci() {
   return vecchie.length;
 }
 
-const modulo = module.exports = { STATI, DICHIARAZIONE, impronta, controllaFile, creaRichiesta, richiesteLavoro, richiesta, annulla, proprietariAttivi, firmabili, creaCodice, verificaCodice, OTP_VALIDO_MS, Q: q,
+const modulo = module.exports = { STATI, DICHIARAZIONE, impronta, controllaFile, creaRichiesta, richiesteLavoro, richiesta, annulla, proprietariAttivi, identificato, firmabili, creaCodice, annullaCodice, verificaCodice, OTP_VALIDO_MS, Q: q, garantisciAttestato, firmaPerCodice, rimuoviFirmatarioAperto, cartellaAttestati,
   daApprovare, segnalaProblema, daAprire, registraApertura, confrontaFirma, improntaAttuale, statistiche, eliminaRichiesteLavoro, haFirme, pulisci, ANNI_CONSERVAZIONE,
   firma, firmaPerId, firmeLavoro, firmeUtente, percorsoAttestato,
   _ora: () => Date.now(), // sostituibile nelle prove

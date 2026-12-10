@@ -218,4 +218,27 @@ router.post('/esci', auth.verificaCsrf, (req, res) => {
   });
 });
 
+// ---------- Verifica pubblica di un attestato di approvazione ----------
+// Chiunque abbia il PDF e il suo riferimento può controllare che coincida con la copia conservata dallo studio.
+const caricaAttestato = require('multer')({ storage: require('multer').memoryStorage(), limits: { fileSize: 20 * 1024 * 1024, files: 1 } }).single('attestato');
+router.get('/verifica', (req, res) => res.render('verifica', { titolo: 'Verifica di un attestato', esito: null, riferimento: '' }));
+router.post('/verifica', caricaAttestato, auth.verificaCsrf, (req, res) => {
+  const firme = require('../firme');
+  const riferimento = String(req.body.riferimento || '').trim().toUpperCase().slice(0, 20);
+  const risposta = (esito) => res.render('verifica', { titolo: 'Verifica di un attestato', esito, riferimento });
+  if (!req.file) return risposta({ ok: false, messaggio: 'Scegli il file PDF dell\'attestato da verificare.' });
+  const firma = firme.firmaPerCodice(riferimento);
+  const f = firma && firme.firmaPerId(firma.id);
+  if (!f) return risposta({ ok: false, messaggio: 'Nessun attestato con questo riferimento.' });
+  if (!f.attestato_sha256) return risposta({ ok: false, messaggio: 'Questo attestato non è ancora disponibile: contatta lo studio.' });
+  const impronta = require('node:crypto').createHash('sha256').update(req.file.buffer).digest('hex');
+  const uguale = impronta === f.attestato_sha256;
+  risposta({
+    ok: uguale, riferimento: f.codice_rif, firmato_il: f.firmato_il,
+    messaggio: uguale
+      ? 'L\'attestato è autentico: corrisponde a quello conservato dallo studio.'
+      : 'Il file non corrisponde all\'attestato conservato dallo studio: può essere stato modificato, oppure è un\'altra versione.',
+  });
+});
+
 module.exports = router;

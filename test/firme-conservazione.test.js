@@ -31,9 +31,9 @@ async function firmaDi(utenteId, lavoroId, praticaId) {
 test.before(async () => {
   const h = await auth.hashPassword(PW);
   Utenti.inserisci.run('studio@esempio.it', h, 'Studio', null, 'admin');
-  const u = (email, nome) => { const id = Number(Utenti.inserisci.run(email, h, nome, null, 'cliente').lastInsertRowid); Utenti.segnaInformativa.run(id); return id; };
+  const u = (email, nome) => { const id = Number(Utenti.inserisci.run(email, h, nome, null, 'cliente').lastInsertRowid); Utenti.segnaInformativa.run(id); Utenti.identificazione.run('2026-11-05', 'C.I. n. CA12345XX', id); return id; };
   ids.anna = u('anna@esempio.it', 'Anna'); ids.bruno = u('bruno@esempio.it', 'Bruno'); ids.zoe = u('zoe@esempio.it', 'Zoe');
-  const lav = (codice) => { const id = Number(Lavori.inserisci.run({ codice, titolo: codice, descrizione: null, indirizzo: null, stato: 'In corso', cartella: codice, data_inizio: null, data_fine: null, visibile: 1 }).lastInsertRowid); Lavori.impostaFirme.run(1, id); return id; };
+  const lav = (codice) => { const id = Number(Lavori.inserisci.run({ codice, titolo: codice, descrizione: null, indirizzo: 'Via Roma 1', stato: 'In corso', cartella: codice, data_inizio: null, data_fine: null, visibile: 1 }).lastInsertRowid); Lavori.impostaFirme.run(1, id); return id; };
   ids.A = lav('A-1'); ids.Z = lav('Z-1');
   Lavori.aggiungiCliente.run(ids.A, ids.anna); Lavori.aggiungiCliente.run(ids.A, ids.bruno);
   Pratiche.inserisci.run(ids.A, 'CILA', 'In preparazione', 1, 0);
@@ -95,7 +95,7 @@ test('informativa aggiornata con le firme online', async () => {
 });
 
 test('eliminando un lavoro senza firme si cancellano anche le sue richieste', async () => {
-  const id = Number(Lavori.inserisci.run({ codice: 'R-1', titolo: 'R-1', descrizione: null, indirizzo: null, stato: 'In corso', cartella: 'R-1', data_inizio: null, data_fine: null, visibile: 1 }).lastInsertRowid);
+  const id = Number(Lavori.inserisci.run({ codice: 'R-1', titolo: 'R-1', descrizione: null, indirizzo: 'Via Roma 1', stato: 'In corso', cartella: 'R-1', data_inizio: null, data_fine: null, visibile: 1 }).lastInsertRowid);
   Lavori.impostaFirme.run(1, id); Lavori.aggiungiCliente.run(id, ids.bruno);
   Pratiche.inserisci.run(id, 'CILA', 'In preparazione', 1, 0);
   scrivi(`R-1/CILA/${T}`, PDF('r'));

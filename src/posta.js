@@ -20,19 +20,20 @@ const trasporto = attiva
   : null;
 
 /** Invia un'email di solo testo. Senza SMTP configurato, in sviluppo la scrive nel terminale. */
-async function invia({ a, oggetto, testo }) {
+async function invia({ a, oggetto, testo, allegati = [] }) {
   const firma = `\n\n--\n${config.studio.nome}\n${config.studio.indirizzo}\nCell. ${config.studio.telefono}`
     + (config.urlPubblico ? `\nInformativa sulla privacy: ${config.urlPubblico}/privacy` : '');
+  const elencoAllegati = allegati.length ? `\n\nAllegati:\n${allegati.map((x) => '- ' + x.filename).join('\n')}` : '';
   if (cartellaProva) {
     const fs = require('node:fs');
     fs.mkdirSync(cartellaProva, { recursive: true });
     const quando = new Date().toISOString().replace(/[:T]/g, '-').slice(0, 19);
     const nome = `${quando} - ${a.replace(/[^a-z0-9@.]+/gi, '_')} - ${oggetto.replace(/[^\p{L}\p{N} ]+/gu, ' ').slice(0, 60).trim()}.txt`;
-    fs.writeFileSync(require('node:path').join(cartellaProva, nome), `A: ${a}\r\nOggetto: ${oggetto}\r\n\r\n${(testo + firma).replace(/\n/g, '\r\n')}\r\n`);
+    fs.writeFileSync(require('node:path').join(cartellaProva, nome), `A: ${a}\r\nOggetto: ${oggetto}\r\n\r\n${(testo + firma + elencoAllegati).replace(/\n/g, '\r\n')}\r\n`);
     return true;
   }
   if (!attiva) {
-    if (!config.produzione) console.log(`\n[email non inviata: SMTP non configurato]\nA: ${a}\nOggetto: ${oggetto}\n\n${testo}${firma}\n`);
+    if (!config.produzione) console.log(`\n[email non inviata: SMTP non configurato]\nA: ${a}\nOggetto: ${oggetto}\n\n${testo}${firma}${elencoAllegati}\n`);
     return false;
   }
   await trasporto.sendMail({
@@ -40,6 +41,7 @@ async function invia({ a, oggetto, testo }) {
     to: a,
     subject: oggetto,
     text: testo + firma,
+    attachments: allegati,
   });
   return true;
 }

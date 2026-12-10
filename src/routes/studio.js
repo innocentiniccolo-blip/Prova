@@ -736,6 +736,8 @@ router.post('/clienti/:id', auth.verificaCsrf, (req, res) => {
   else if (altro && altro.id !== cliente.id) errore = 'Esiste già un utente con questa email.';
   if (errore) return res.status(400).render('admin/cliente-form', { postaAttiva: posta.attiva, titolo: cliente.nome, cliente: nuovo, errore, lavori: Utenti.lavori.all(cliente.id) });
   Utenti.aggiorna.run(nuovo.email, nuovo.nome, nuovo.telefono, nuovo.attivo, cliente.id);
+  const data = testo(req.body.identificato_il, 10);
+  Utenti.identificazione.run(/^\d{4}-\d{2}-\d{2}$/.test(data) ? data : null, testo(req.body.documento_identita, 200) || null, cliente.id);
   if (!nuovo.attivo) Utenti.terminaSessioni.run(cliente.id);
   flash(req, 'ok', 'Cliente aggiornato.');
   res.redirect(`/studio/clienti/${cliente.id}`);

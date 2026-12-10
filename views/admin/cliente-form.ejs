@@ -24,6 +24,14 @@ Password: <%= credenziali.password %></pre>
       <% if (cliente.id && cliente.telefono) { %><p><%- include('../partials/contatti-tel', { numero: cliente.telefono, testoWa: `Buongiorno ${cliente.nome}, sono Niccolò Innocenti dello studio tecnico. `, piccolo: true }) %></p><% } %>
       <% if (cliente.id) { %>
         <label class="scelta"><input type="checkbox" name="attivo" value="1" <%= cliente.attivo ? 'checked' : '' %>> Accesso attivo</label>
+        <fieldset class="gruppo-campi">
+          <legend>Identificazione (per le firme online)</legend>
+          <div class="riga-campi">
+            <label>Identificato il <input type="date" name="identificato_il" value="<%= cliente.identificato_il || '' %>"></label>
+            <label>Documento agli atti <input name="documento_identita" value="<%= cliente.documento_identita || '' %>" maxlength="200" placeholder="es. C.I. n. CA12345XX"></label>
+          </div>
+          <small class="muto">Il documento resta nel tuo archivio: qui scrivi solo tipo e numero. Compare negli attestati di approvazione.</small>
+        </fieldset>
       <% } else { %>
         <% if (postaAttiva) { %>
           <label class="scelta"><input type="checkbox" name="benvenuto" value="1" checked> Invia al cliente un'email di benvenuto con il link per scegliere la password</label>

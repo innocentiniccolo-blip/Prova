@@ -141,6 +141,11 @@ if [ -f dati/studio.sqlite ]; then
   sqlite3 dati/studio.sqlite ".backup 'backup/studio-\$stamp.sqlite'"
 fi
 find backup -name 'studio-*.sqlite' -mtime +30 -delete
+# Attestati e copie delle email di conferma: mai cancellati (vanno conservati 10 anni), solo copiati
+for d in attestati invii; do
+  src=\$(find dati -maxdepth 3 -type d -name "\$d" | head -1)
+  if [ -n "\$src" ]; then mkdir -p "backup/\$d" && cp -an "\$src"/. "backup/\$d"/; fi
+done
 docker compose pull -q && docker compose up -d --remove-orphans
 docker image prune -f >/dev/null
 EOF

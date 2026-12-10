@@ -21,9 +21,9 @@ test.before(async () => {
   const h = await auth.hashPassword(PW);
   Utenti.inserisci.run('studio@esempio.it', h, 'Studio', null, 'admin');
   lavoroA = Number(Lavori.inserisci.run({ codice: 'A-1', titolo: 'Lavoro di Anna', descrizione: null, indirizzo: 'Via Roma 1, Montevarchi', stato: 'In corso', cartella: 'A-1 Anna', data_inizio: null, data_fine: null, visibile: 1 }).lastInsertRowid);
-  lavoroB = Number(Lavori.inserisci.run({ codice: 'B-1', titolo: 'Altro lavoro', descrizione: null, indirizzo: null, stato: 'In corso', cartella: 'B-1 Altro', data_inizio: null, data_fine: null, visibile: 1 }).lastInsertRowid);
+  lavoroB = Number(Lavori.inserisci.run({ codice: 'B-1', titolo: 'Altro lavoro', descrizione: null, indirizzo: 'Via Roma 1', stato: 'In corso', cartella: 'B-1 Altro', data_inizio: null, data_fine: null, visibile: 1 }).lastInsertRowid);
   for (const [email, nome] of [['anna@esempio.it', 'Anna Rossi'], ['carlo@esempio.it', 'Carlo Rossi']]) {
-    const id = Number(Utenti.inserisci.run(email, h, nome, null, 'cliente').lastInsertRowid);
+    const id = Number(Utenti.inserisci.run(email, h, nome, null, 'cliente').lastInsertRowid); Utenti.identificazione.run('2026-11-05', 'C.I. n. CA12345XX', id);
     Utenti.segnaInformativa.run(id);
     Lavori.aggiungiCliente.run(lavoroA, id);
     ids[nome.split(' ')[0].toLowerCase()] = id;

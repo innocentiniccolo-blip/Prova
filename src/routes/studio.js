@@ -769,6 +769,7 @@ router.post('/clienti/:id/elimina', auth.verificaCsrf, (req, res) => {
     return res.redirect(`/studio/clienti/${Number(req.params.id)}`);
   }
   const daEliminare = Utenti.perId.get(Number(req.params.id));
+  require('../firme').rimuoviFirmatarioAperto(Number(req.params.id));
   Utenti.terminaSessioni.run(Number(req.params.id));
   if (daEliminare && daEliminare.ruolo === 'cliente') auth.azzeraEmail(daEliminare.email);
   Utenti.elimina.run(Number(req.params.id));

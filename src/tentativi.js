@@ -58,6 +58,11 @@ const azzeraTentativi = (req, email) => { q.togli.run(chiave(req.ip, email)); };
 /** Dopo un cambio password riuscito: toglie i blocchi su quell'email da qualsiasi indirizzo. */
 const azzeraEmail = (email) => { q.togliEmail.run(norm(email)); };
 const ipBloccato = (req) => bloccata(chiaveIp(req.ip));
+/** Codici di firma online: il conteggio è per account, non per indirizzo IP, così cambiare rete non basta a eludere il blocco. */
+const chiaveFirma = (utenteId) => `firma-account|${Number(utenteId)}`;
+const firmaBloccata = (utenteId) => bloccata(chiaveFirma(utenteId));
+const registraErroreFirma = (utenteId) => errore(chiaveFirma(utenteId), MAX_ERRORI, null, null);
+const azzeraFirma = (utenteId) => { q.togli.run(chiaveFirma(utenteId)); };
 const registraErroreIp = (req) => errore(chiaveIp(req.ip), MAX_ERRORI_IP, req.ip, null);
 
 // Tentativi in fila: richieste contemporanee dalla stessa chiave vengono verificate una alla volta,
@@ -82,4 +87,5 @@ setInterval(() => { try { q.pulisci.run(Date.now() - ORA, Date.now() - DURATA_BL
 module.exports = {
   MAX_ERRORI, MAX_ERRORI_IP, DURATA_BLOCCO,
   loginBloccato, registraErrore, azzeraTentativi, azzeraEmail, ipBloccato, registraErroreIp, blocchiAttivi, sblocca, inFila,
+  firmaBloccata, registraErroreFirma, azzeraFirma,
 };

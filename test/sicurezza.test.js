@@ -388,6 +388,15 @@ test('primo accesso: il cliente legge e accetta l\'informativa prima di vedere l
   assert.ok(Utenti.perId.get(c).informativa_il, 'presa visione registrata');
   assert.strictEqual((await b.go('/area')).status, 200);
   assert.strictEqual((await b.go('/area/informativa')).loc, '/area', 'già accettata: non torna sulla schermata');
+  // Informativa aggiornata dopo la lettura: al primo accesso va riletta
+  db.prepare("UPDATE utenti SET informativa_il = '2026-01-01 10:00:00' WHERE id = ?").run(c);
+  assert.strictEqual((await b.go('/area')).loc, '/area/informativa');
+  r = await b.go('/area/informativa');
+  assert.match(r.text, /stata aggiornata/);
+  r = await b.post('/area/informativa', { accetto: 'on' }, { da: '/area/informativa' });
+  assert.strictEqual(r.loc, '/area');
+  assert.ok(Utenti.perId.get(c).informativa_il.slice(0, 10) >= require('../src/informativa').AGGIORNATA, 'nuova lettura registrata');
+  assert.strictEqual((await b.go('/area')).status, 200);
   // Lo studio non è mai bloccato
   const s = browser();
   await s.accedi('studio@esempio.it', PW);

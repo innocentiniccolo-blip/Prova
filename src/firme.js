@@ -69,6 +69,42 @@ CREATE TABLE IF NOT EXISTS otp_firma (
   usato         INTEGER NOT NULL DEFAULT 0
 );
 CREATE INDEX IF NOT EXISTS otp_firma_utente ON otp_firma (utente_id);
+CREATE TABLE IF NOT EXISTS firme (
+  id                 INTEGER PRIMARY KEY,
+  codice_rif         TEXT NOT NULL UNIQUE,
+  utente_id          INTEGER NOT NULL,
+  nome               TEXT NOT NULL,
+  email              TEXT NOT NULL,
+  identificato_il    TEXT,
+  documento_identita TEXT,
+  lavoro_id          INTEGER NOT NULL,
+  lavoro_codice      TEXT NOT NULL,
+  lavoro_titolo      TEXT NOT NULL,
+  lavoro_indirizzo   TEXT,
+  dichiarazione      TEXT NOT NULL,
+  ip                 TEXT,
+  user_agent         TEXT,
+  otp_id             INTEGER NOT NULL,
+  otp_inviato_il     TEXT NOT NULL,
+  firmato_il         TEXT NOT NULL,
+  attestato_file     TEXT,
+  attestato_sha256   TEXT
+);
+CREATE INDEX IF NOT EXISTS firme_lavoro ON firme (lavoro_id);
+CREATE INDEX IF NOT EXISTS firme_utente ON firme (utente_id);
+CREATE TABLE IF NOT EXISTS firme_richieste (
+  firma_id     INTEGER NOT NULL REFERENCES firme(id),
+  richiesta_id INTEGER NOT NULL REFERENCES richieste_firma(id),
+  PRIMARY KEY (firma_id, richiesta_id)
+);
+CREATE TABLE IF NOT EXISTS firme_file (
+  firma_id         INTEGER NOT NULL REFERENCES firme(id),
+  richiesta_id     INTEGER NOT NULL,
+  pratica_cartella TEXT NOT NULL,
+  percorso         TEXT NOT NULL,
+  nome             TEXT NOT NULL,
+  sha256           TEXT NOT NULL
+);
 `);
 
 const q = {
@@ -90,6 +126,21 @@ const q = {
   annullaOtp: db.prepare('UPDATE otp_firma SET usato = 1 WHERE utente_id = ? AND usato = 0'),
   erroreOtp: db.prepare('UPDATE otp_firma SET errori = errori + 1 WHERE id = ?'),
   usaOtp: db.prepare('UPDATE otp_firma SET usato = 1 WHERE id = ? AND usato = 0'),
+  // Firme
+  nuovaFirma: db.prepare(`INSERT INTO firme (codice_rif, utente_id, nome, email, identificato_il, documento_identita, lavoro_id, lavoro_codice,
+    lavoro_titolo, lavoro_indirizzo, dichiarazione, ip, user_agent, otp_id, otp_inviato_il, firmato_il)
+    VALUES (:codice_rif, :utente_id, :nome, :email, :identificato_il, :documento_identita, :lavoro_id, :lavoro_codice,
+    :lavoro_titolo, :lavoro_indirizzo, :dichiarazione, :ip, :user_agent, :otp_id, :otp_inviato_il, :firmato_il)`),
+  firmaRichiesta: db.prepare('INSERT INTO firme_richieste (firma_id, richiesta_id) VALUES (?, ?)'),
+  firmaFile: db.prepare('INSERT INTO firme_file (firma_id, richiesta_id, pratica_cartella, percorso, nome, sha256) VALUES (?, ?, ?, ?, ?, ?)'),
+  segnaFirmatario: db.prepare('UPDATE richieste_firma_firmatari SET firma_id = ? WHERE richiesta_id = ? AND utente_id = ? AND firma_id IS NULL'),
+  mancanti: db.prepare('SELECT COUNT(*) AS n FROM richieste_firma_firmatari WHERE richiesta_id = ? AND firma_id IS NULL'),
+  attestato: db.prepare('UPDATE firme SET attestato_file = ?, attestato_sha256 = ? WHERE id = ?'),
+  firmaPerId: db.prepare('SELECT * FROM firme WHERE id = ?'),
+  firmeLavoro: db.prepare('SELECT * FROM firme WHERE lavoro_id = ? ORDER BY id DESC'),
+  firmeUtente: db.prepare('SELECT * FROM firme WHERE utente_id = ? ORDER BY id DESC'),
+  richiesteDellaFirma: db.prepare('SELECT r.id, r.titolo FROM firme_richieste fr JOIN richieste_firma r ON r.id = fr.richiesta_id WHERE fr.firma_id = ? ORDER BY r.id'),
+  fileDellaFirma: db.prepare('SELECT * FROM firme_file WHERE firma_id = ? ORDER BY richiesta_id, pratica_cartella, percorso'),
 };
 
 /** Impronta SHA-256 (esadecimale) del contenuto del file, letta a pezzi per i file grandi. */
@@ -221,6 +272,88 @@ function verificaCodice(utente, sessionId, richiesteIds, codice) {
   return { ok: true, otp };
 }
 
+// ---------- Firma ----------
+const cartellaAttestati = () => path.join(require('./config').datiDir, 'attestati');
+const percorsoAttestato = (firma) => path.join(cartellaAttestati(), path.basename(firma.attestato_file || `${firma.codice_rif}.pdf`));
+const conDettagli = (f) => f && { ...f, richieste: q.richiesteDellaFirma.all(f.id), file: q.fileDellaFirma.all(f.id) };
+const firmaPerId = (id) => conDettagli(q.firmaPerId.get(Number(id)));
+const firmeLavoro = (lavoroId) => q.firmeLavoro.all(lavoroId).map(conDettagli);
+const firmeUtente = (utenteId) => q.firmeUtente.all(utenteId).map(conDettagli);
+
+/** Ricontrolla i file di una richiesta: devono essere ancora visibili e identici a quando è stata inviata. */
+async function richiestaAncoraValida(r) {
+  const lavoro = Lavori.perId.get(r.lavoro_id);
+  for (const f of q.file.all(r.id)) {
+    const c = lavoro && controllaFile(lavoro, f.pratica_id, f.percorso);
+    if (!c || c.motivo) return `«${f.nome}» non più visibile al cliente`;
+    if (await impronta(c.abs) !== f.sha256) return `«${f.nome}» modificato dopo l'invio della richiesta`;
+  }
+  return null;
+}
+
+/**
+ * Registra la firma delle richieste scelte, dopo aver controllato il codice.
+ * Le richieste con file cambiati o non più visibili passano a "da rifare"; le altre si firmano.
+ * Una firma (e un attestato) per ogni lavoro coinvolto.
+ */
+async function firma({ utente, sessionId, richiesteIds, codice, ip, userAgent }, { creaPdf = (f) => require('./attestatoPdf').creaAttestato(f) } = {}) {
+  const v = verificaCodice(utente, sessionId, richiesteIds, codice);
+  if (!v.ok) return v;
+  const f = firmabili(utente, richiesteIds);
+  if (f.motivo) return { ok: false, motivo: f.motivo };
+  // Il codice si consuma subito: un secondo invio dello stesso modulo non firma due volte
+  if (q.usaOtp.run(v.otp.id).changes !== 1) return { ok: false, motivo: 'Codice già usato: richiedine uno nuovo.' };
+
+  const daRifare = [];
+  const valide = [];
+  for (const r of f.righe) {
+    const motivo = await richiestaAncoraValida(r);
+    if (motivo) { q.stato.run('da_rifare', r.id); daRifare.push({ id: r.id, titolo: r.titolo, lavoro_id: r.lavoro_id, motivo }); } else valide.push(r);
+  }
+  const perLavoro = new Map();
+  for (const r of valide) perLavoro.set(r.lavoro_id, [...(perLavoro.get(r.lavoro_id) || []), r]);
+
+  const quando = new Date(modulo._ora());
+  const fatte = [];
+  const completate = [];
+  const u = require('./modelli').Utenti.perId.get(utente.id);
+  db.exec('BEGIN');
+  try {
+    for (const [lavoroId, richieste] of perLavoro) {
+      const r0 = richieste[0];
+      const codiceRif = `F-${quando.getFullYear()}-${crypto.randomBytes(4).toString('hex').toUpperCase()}`;
+      const id = Number(q.nuovaFirma.run({
+        codice_rif: codiceRif, utente_id: u.id, nome: u.nome, email: u.email,
+        identificato_il: u.identificato_il || null, documento_identita: u.documento_identita || null,
+        lavoro_id: lavoroId, lavoro_codice: r0.lavoro_codice, lavoro_titolo: r0.lavoro_titolo, lavoro_indirizzo: r0.lavoro_indirizzo,
+        dichiarazione: DICHIARAZIONE, ip: ip ? String(ip).slice(0, 100) : null, user_agent: userAgent ? String(userAgent).slice(0, 500) : null,
+        otp_id: v.otp.id, otp_inviato_il: new Date(v.otp.creato).toISOString(), firmato_il: quando.toISOString(),
+      }).lastInsertRowid);
+      for (const r of richieste) {
+        q.firmaRichiesta.run(id, r.id);
+        for (const x of q.file.all(r.id)) q.firmaFile.run(id, r.id, x.pratica_cartella, x.percorso, x.nome, x.sha256);
+        q.segnaFirmatario.run(id, r.id, u.id);
+        if (q.mancanti.get(r.id).n === 0) { q.chiudi.run('completa', r.id); completate.push(r.id); }
+      }
+      fatte.push({ id, lavoro_id: lavoroId, codice_rif: codiceRif });
+    }
+    db.exec('COMMIT');
+  } catch (e) { db.exec('ROLLBACK'); throw e; }
+
+  // Attestati: generati una volta sola e mai più modificati
+  fs.mkdirSync(cartellaAttestati(), { recursive: true });
+  for (const x of fatte) {
+    try {
+      const pdf = await creaPdf(firmaPerId(x.id));
+      const nome = `${x.codice_rif}.pdf`;
+      fs.writeFileSync(path.join(cartellaAttestati(), nome), pdf, { flag: 'wx' });
+      q.attestato.run(nome, crypto.createHash('sha256').update(pdf).digest('hex'), x.id);
+    } catch (e) { console.error(`Attestato ${x.codice_rif} non creato:`, e); }
+  }
+  return { ok: true, firme: fatte, daRifare, completate };
+}
+
 const modulo = module.exports = { STATI, DICHIARAZIONE, impronta, controllaFile, creaRichiesta, richiesteLavoro, richiesta, annulla, proprietariAttivi, firmabili, creaCodice, verificaCodice, OTP_VALIDO_MS, Q: q,
+  firma, firmaPerId, firmeLavoro, firmeUtente, percorsoAttestato,
   _ora: () => Date.now(), // sostituibile nelle prove
 };

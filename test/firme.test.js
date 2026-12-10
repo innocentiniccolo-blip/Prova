@@ -212,3 +212,108 @@ test('nessun codice in chiaro nel database', async () => {
   assert.ok(righe.length);
   for (const r of righe) for (const v of Object.values(r)) assert.notStrictEqual(String(v), c.codice, 'codice in chiaro');
 });
+
+// ---------- Task 4: registrazione della firma ----------
+const pdfFinto = async () => Buffer.from('%PDF-finto');
+async function firmaCon(utenteId, rids, sess = `sess-${utenteId}`, extra = {}) {
+  avanza(2 * MIN);
+  const c = firme.creaCodice(utente(utenteId), sess, rids);
+  assert.ok(c.ok, c.motivo);
+  return firme.firma({ utente: utente(utenteId), sessionId: sess, richiesteIds: rids, codice: c.codice, ip: '203.0.113.7', userAgent: 'Prova/1.0', ...extra }, { creaPdf: pdfFinto });
+}
+
+test('firma di due richieste di due lavori con un codice', async () => {
+  const r1 = await nuovaRichiesta(ids.A, 'CILA');
+  const r2 = await nuovaRichiesta(ids.B, 'SCIA', [{ praticaId: ids.scia, percorso: 'Presentazione/Relazione.pdf' }]);
+  const esito = await firmaCon(ids.anna, [r1, r2]);
+  assert.ok(esito.ok, esito.motivo);
+  assert.strictEqual(esito.firme.length, 2);
+  assert.deepStrictEqual(esito.firme.map((f) => f.lavoro_id).sort(), [ids.A, ids.B].sort());
+  for (const f of esito.firme) {
+    const firma = firme.firmaPerId(f.id);
+    assert.strictEqual(firma.ip, '203.0.113.7');
+    assert.strictEqual(firma.user_agent, 'Prova/1.0');
+    assert.strictEqual(firma.email, 'anna@esempio.it');
+    assert.strictEqual(firma.nome, 'Anna Rossi');
+    assert.strictEqual(firma.dichiarazione, firme.DICHIARAZIONE);
+    assert.match(firma.codice_rif, /^F-\d{4}-[0-9A-F]{8}$/);
+    assert.ok(fs.existsSync(firme.percorsoAttestato(firma)));
+    assert.strictEqual(path.dirname(firme.percorsoAttestato(firma)), path.join(process.env.DATI_DIR, 'attestati'));
+    assert.strictEqual(firma.attestato_sha256, sha(Buffer.from('%PDF-finto')));
+    const ric = firme.richiesta(firma.richieste[0].id);
+    assert.deepStrictEqual(firma.file.map((x) => x.sha256), ric.file.map((x) => x.sha256));
+  }
+});
+
+test('la richiesta è completa solo quando hanno firmato tutti i proprietari', async () => {
+  const r1 = await nuovaRichiesta(ids.A, 'Completa?');
+  let esito = await firmaCon(ids.anna, [r1]);
+  assert.ok(esito.ok);
+  assert.strictEqual(firme.richiesta(r1).stato, 'aperta');
+  assert.deepStrictEqual(esito.completate, []);
+  esito = await firmaCon(ids.carlo, [r1]);
+  assert.strictEqual(firme.richiesta(r1).stato, 'completa');
+  assert.ok(firme.richiesta(r1).chiuso_il);
+  assert.deepStrictEqual(esito.completate, [r1]);
+});
+
+test("file modificato dopo l'invio: la richiesta va rifatta, le altre si firmano", async () => {
+  const f = scrivi('A-1 Rossi/DOCFA/Presentazione/Da cambiare.pdf', PDF('prima'));
+  const r1 = await nuovaRichiesta(ids.A, 'Cambierà', [{ praticaId: ids.docfa, percorso: 'Presentazione/Da cambiare.pdf' }]);
+  const r2 = await nuovaRichiesta(ids.A, 'Resta uguale');
+  fs.writeFileSync(f, PDF('dopo'));
+  const esito = await firmaCon(ids.anna, [r1, r2]);
+  assert.ok(esito.ok);
+  assert.strictEqual(firme.richiesta(r1).stato, 'da_rifare');
+  assert.strictEqual(esito.daRifare.length, 1);
+  assert.strictEqual(esito.daRifare[0].id, r1);
+  assert.match(esito.daRifare[0].motivo, /modificat/);
+  assert.strictEqual(esito.firme.length, 1);
+  assert.deepStrictEqual(firme.firmaPerId(esito.firme[0].id).richieste.map((x) => x.id), [r2]);
+});
+
+test("file nascosto dopo l'invio", async () => {
+  scrivi('A-1 Rossi/DOCFA/Presentazione/Da nascondere.pdf', PDF('nascosto'));
+  const rel = 'Presentazione/Da nascondere.pdf';
+  const r1 = await nuovaRichiesta(ids.A, 'Sarà nascosto', [{ praticaId: ids.docfa, percorso: rel }]);
+  require('../src/pubblicati').nascondi(Pratiche.perId.get(ids.docfa, ids.A), rel);
+  const esito = await firmaCon(ids.anna, [r1]);
+  assert.strictEqual(firme.richiesta(r1).stato, 'da_rifare');
+  assert.match(esito.daRifare[0].motivo, /non più visibile/);
+  assert.strictEqual(esito.firme.length, 0);
+});
+
+test('doppio invio dello stesso codice: una sola firma', async () => {
+  const r1 = await nuovaRichiesta(ids.A, 'Doppio clic');
+  avanza(2 * MIN);
+  const c = firme.creaCodice(utente(ids.anna), 'sess-dc', [r1]);
+  const dati = { utente: utente(ids.anna), sessionId: 'sess-dc', richiesteIds: [r1], codice: c.codice, ip: '1.2.3.4', userAgent: 'x' };
+  const esiti = await Promise.all([firme.firma(dati, { creaPdf: pdfFinto }), firme.firma(dati, { creaPdf: pdfFinto })]);
+  assert.strictEqual(esiti.filter((e) => e.ok).length, 1);
+  const n = db.prepare('SELECT COUNT(*) n FROM firme_richieste WHERE richiesta_id = ?').get(r1).n;
+  assert.strictEqual(n, 1);
+});
+
+test('identificazione copiata nella firma', async () => {
+  Utenti.identificazione.run('2026-11-05', 'C.I. n. CA12345XX', ids.anna);
+  const r1 = await nuovaRichiesta(ids.A, 'Identità');
+  const ea = await firmaCon(ids.anna, [r1]);
+  const ec = await firmaCon(ids.carlo, [r1]);
+  const fa = firme.firmaPerId(ea.firme[0].id);
+  const fc = firme.firmaPerId(ec.firme[0].id);
+  assert.strictEqual(fa.identificato_il, '2026-11-05');
+  assert.strictEqual(fa.documento_identita, 'C.I. n. CA12345XX');
+  assert.strictEqual(fc.identificato_il, null);
+  assert.strictEqual(fc.documento_identita, null);
+  assert.deepStrictEqual(firme.firmeUtente(ids.carlo).map((x) => x.id).includes(fc.id), true);
+  assert.ok(firme.firmeLavoro(ids.A).some((x) => x.id === fa.id));
+});
+
+test('codice errato: nessuna firma', async () => {
+  const r1 = await nuovaRichiesta(ids.A, 'Errato');
+  avanza(2 * MIN);
+  const c = firme.creaCodice(utente(ids.anna), 's', [r1]);
+  const e = await firme.firma({ utente: utente(ids.anna), sessionId: 's', richiesteIds: [r1], codice: c.codice === '123456' ? '654321' : '123456', ip: 'x', userAgent: 'x' }, { creaPdf: pdfFinto });
+  assert.strictEqual(e.ok, false);
+  assert.strictEqual(firme.richiesta(r1).firmatari.find((f) => f.utente_id === ids.anna).firma_id, null);
+});

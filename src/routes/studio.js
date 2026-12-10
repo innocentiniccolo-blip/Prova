@@ -982,6 +982,14 @@ router.post('/lavori/:id/imprese/:iid', trovaLavoro, auth.verificaCsrf, (req, re
 });
 
 // Attiva o disattiva la sezione sicurezza per un lavoro (i dati restano salvati)
+// Firme online degli elaborati: interruttore per lavoro
+router.post('/lavori/:id/firme/attiva', trovaLavoro, auth.verificaCsrf, (req, res) => {
+  const attiva = req.body.attiva === '1' ? 1 : 0;
+  Lavori.impostaFirme.run(attiva, req.lavoro.id);
+  flash(req, 'ok', attiva ? 'Firme online attivate per questo lavoro.' : 'Firme online disattivate: il cliente non vede più le richieste aperte. Firme e attestati già fatti restano salvati.');
+  res.redirect(`/studio/lavori/${req.lavoro.id}#firme`);
+});
+
 router.post('/lavori/:id/sicurezza', trovaLavoro, auth.verificaCsrf, (req, res) => {
   const attiva = req.body.attiva === '1' ? 1 : 0;
   imprese.Q.impostaSicurezza.run(attiva, req.lavoro.id);

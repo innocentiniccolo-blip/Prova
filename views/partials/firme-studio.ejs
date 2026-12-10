@@ -1,0 +1,13 @@
+<details class="carta sezione" id="firme">
+  <summary class="sezione-testa"><h2>Firme online</h2><small class="muto"><%= lavoro.firme ? 'Attive' : 'Non attive' %></small></summary>
+  <div class="pratica-testa">
+    <span class="muto"><%= lavoro.firme ? 'Firme online attive' : '' %></span>
+    <form method="post" action="/studio/lavori/<%= lavoro.id %>/firme/attiva" class="in-linea"<%- lavoro.firme ? ' data-conferma="Disattivare le firme online? Il cliente non vedrà più le richieste aperte; firme e attestati già fatti restano salvati."' : '' %>>
+      <input type="hidden" name="_csrf" value="<%= csrf %>"><input type="hidden" name="attiva" value="<%= lavoro.firme ? 0 : 1 %>">
+      <button class="<%= lavoro.firme ? 'link' : 'pulsante piccolo' %>"><%= lavoro.firme ? 'Disattiva' : 'Attiva per questo lavoro' %></button>
+    </form>
+  </div>
+  <% if (!lavoro.firme) { %>
+    <p class="muto">Non attiva. Attivala per chiedere ai proprietari di approvare online gli elaborati della cartella Presentazione, con un codice via email al posto della firma su carta.</p>
+  <% } %>
+</details>

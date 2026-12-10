@@ -39,6 +39,7 @@ const Lavori = {
   aziende: db.prepare(`SELECT a.*, la.ruolo, la.consenso_il FROM aziende a JOIN lavori_aziende la ON la.azienda_id = a.id WHERE la.lavoro_id = ? ORDER BY a.nome COLLATE NOCASE`),
   rimuoviAziende: db.prepare('DELETE FROM lavori_aziende WHERE lavoro_id = ?'),
   aggiungiAzienda: db.prepare('INSERT INTO lavori_aziende (lavoro_id, azienda_id, ruolo, consenso_il) VALUES (?, ?, ?, ?)'),
+  impostaFirme: db.prepare('UPDATE lavori SET firme = ? WHERE id = ?'),
   impostaScheda: db.prepare("UPDATE lavori SET scheda = ?, aggiornato_il = datetime('now') WHERE id = ?"),
   aggiungiConRuolo: db.prepare(`INSERT INTO lavori_clienti (lavoro_id, utente_id, ruolo, consenso_il) VALUES (?, ?, ?, ?)
     ON CONFLICT (lavoro_id, utente_id) DO UPDATE SET ruolo = excluded.ruolo, consenso_il = excluded.consenso_il`),

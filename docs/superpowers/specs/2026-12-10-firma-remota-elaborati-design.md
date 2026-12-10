@@ -69,20 +69,22 @@ Il geometra ha scelto l'approccio 1.
 - **Impronte**: all'invio si calcola e si salva lo SHA-256 di ogni file. Il cliente firma quelle impronte.
 - All'invio parte un'email a ogni firmatario con il link all'area.
 - La richiesta è **completa** quando hanno firmato tutti i firmatari. Lo studio riceve un'email a ogni firma e una alla firma completa.
-- Lo studio può **annullare** una richiesta non ancora completa.
+- Stati di una richiesta: aperta → completa; oppure problema segnalato / da rifare → annullata dallo studio. Lo studio può **annullare** una richiesta non ancora completa.
 
 ### Firma (lato cliente)
 
 - Nell'area clienti compare un riquadro **"Da approvare"** con le richieste aperte di tutti i lavori del cliente.
-- Ogni richiesta elenca i file, raggruppati per pratica, con il link per aprirli. Il cliente spunta i file che approva: di serie nessuno è spuntato, e si può firmare anche solo una parte.
-- Il cliente può anche firmare più richieste insieme. Requisito chiave: **"più pratiche insieme"**.
+- Ogni richiesta elenca i file, raggruppati per pratica, con il link per aprirli.
+- **Tutto o niente** (deciso dal geometra): una richiesta si approva per intero. Se un elaborato non va, il cliente preme **"Segnala un problema"** e scrive una nota. Lo studio riceve un'email, la richiesta passa a "problema segnalato" e lo studio la annulla e ne invia una nuova corretta. Niente firme parziali.
+- Il cliente spunta le **richieste** che vuole approvare (di serie nessuna) e le firma insieme con un solo codice, anche se sono di lavori diversi. Requisito chiave: **"più pratiche insieme"**.
+- Possono firmare solo i firmatari fissati all'invio: proprietari con account attivo.
 - Il cliente accetta la dichiarazione, preme "Ricevi il codice" e riceve un codice di 6 cifre alla propria email. Lo inserisce e la firma è registrata.
 - Testo della dichiarazione (bozza, da far rivedere al geometra): *"Dichiaro di aver preso visione degli elaborati sotto elencati e di approvarli, autorizzando lo studio a presentarli agli enti competenti in mio nome, in forza della procura conferita."*
-- Prima di registrare la firma l'app **ricalcola l'impronta** di ogni file. Se un file è cambiato dopo l'invio della richiesta, quel file non si può firmare: viene segnalato al cliente e allo studio.
+- Prima di registrare la firma l'app controlla che ogni file sia **ancora visibile al cliente** (`pubblicati.visibile()`) e ne **ricalcola l'impronta**. Se un file non è più visibile (nascosto, spostato, rinominato) o è cambiato dopo l'invio, la richiesta non si può firmare. Passa a "da rifare" e lo studio riceve un avviso, poi la annulla e ne invia una nuova. Le altre richieste firmate nello stesso invio si registrano normalmente. *(scelta di chi scrive)*
 
 ### Codice OTP
 
-- 6 cifre casuali (`crypto.randomInt`). Valido 10 minuti, monouso, legato a utente, insieme di file e sessione.
+- 6 cifre casuali (`crypto.randomInt`). Valido 10 minuti, monouso, legato a utente, sessione e insieme di richieste scelte. Un codice per ogni invio di firma, anche se comprende più lavori. *(scelta di chi scrive)*
 - Nel database si salva solo l'hash del codice, mai il codice in chiaro.
 - Al massimo 5 inserimenti sbagliati, poi il codice è annullato. Si riusa `src/tentativi.js` per bloccare dopo troppi errori ripetuti, con avviso allo studio come per il login.
 - Un nuovo codice si può chiedere al massimo una volta al minuto.
@@ -93,7 +95,7 @@ Utente (nome ed email al momento della firma), richiesta, per ogni file: pratica
 
 ### Attestato PDF
 
-- Uno per ogni firma (firmatario × invio), su carta intestata come il fascicolo del fabbricato.
+- Uno per ogni firmatario, per ogni invio di firma e per ogni lavoro. Se il cliente firma insieme richieste di due lavori, nascono due attestati, ognuno con il suo blocco lavoro e le sue richieste. Ognuno compare nella pagina del proprio lavoro. *(scelta di chi scrive)* Su carta intestata come il fascicolo del fabbricato.
 - Contiene:
   - intestazione dello studio;
   - lavoro (codice, titolo, indirizzo);
@@ -101,7 +103,7 @@ Utente (nome ed email al momento della firma), richiesta, per ogni file: pratica
   - dichiarazione accettata;
   - tabella dei file (pratica, nome, impronta SHA-256);
   - data e ora, IP, email a cui è stato inviato il codice, User-Agent;
-  - un codice di verifica.
+  - un codice di riferimento: solo un identificativo interno, **senza** pagina pubblica di verifica né QR, per non aprire nuove rotte senza login. *(scelta di chi scrive)*
 - Generato al momento della firma e salvato sul server, in modo che non cambi più. Si salva anche il suo SHA-256.
 - Scaricabile dallo studio (pagina del lavoro) e dal firmatario (area clienti).
 
@@ -115,11 +117,17 @@ Utente (nome ed email al momento della firma), richiesta, per ogni file: pratica
 
 - Aggiornare l'informativa (`src/informativa.js`, nuova data di versione) con: dati raccolti per la firma (IP, User-Agent, data e ora, email), finalità (prova dell'approvazione degli elaborati), conservazione. Il testo resta da rivedere.
 - Le firme e gli attestati **non** rientrano nella cancellazione automatica delle consultazioni dopo 12 mesi.
+- **Conservazione: 10 anni** dalla firma (prescrizione ordinaria, responsabilità professionale). Deciso dal geometra. Da scrivere nell'informativa. Scaduti i 10 anni la pulizia automatica (`src/pulizia.js`) li cancella.
+
+### Le prove non si perdono
+
+- Le tabelle delle firme **non** usano `ON DELETE CASCADE` verso lavori, utenti e pratiche. Ogni firma contiene una copia di nome ed email del firmatario, dei dati del lavoro e dei percorsi dei file, così resta leggibile da sola.
+- Nel pannello, **eliminare un lavoro o un cliente che ha firme è bloccato**. Un messaggio spiega di scaricare prima gli attestati, che restano comunque conservati per 10 anni. Disattivare un cliente resta possibile e non tocca le firme. *(deciso dal geometra: conservare e bloccare)*
 
 ### Rilascio
 
 - Sviluppo sul branch `claude/jolly-einstein-61rzmj`, che parte da `pratiche-per-sottocartella`. Unione nel branch di produzione solo dopo che il geometra ha provato la funzione in locale (con `POSTA_CARTELLA`) e l'ha approvata.
-- `npm test` deve passare. Servono nuove prove su: codice (scadenza, tentativi, riuso), file cambiato tra invio e firma, file non visibile o sensibile non firmabile, solo i proprietari possono firmare, un cliente non vede le richieste di altri lavori, CSRF.
+- `npm test` deve passare. Servono nuove prove su: codice (scadenza, tentativi, riuso), file cambiato o non più visibile tra invio e firma, eliminazione bloccata di lavori e clienti con firme, "Segnala un problema", file non visibile o sensibile non firmabile, solo i proprietari possono firmare, un cliente non vede le richieste di altri lavori, CSRF.
 
 ## Lasciato a chi costruisce
 

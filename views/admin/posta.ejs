@@ -1,0 +1,30 @@
+<%- include('../partials/testa') %>
+<section class="sezione">
+  <div class="contenitore">
+    <div class="barra-titolo">
+      <h1>Email inviate</h1>
+    </div>
+    <p class="nota">Registro di tutte le email che il sistema ha provato a inviare: destinatario, oggetto ed esito. Il testo dei messaggi non è registrato.</p>
+    <div class="carta">
+      <% if (!messaggi.length) { %><p class="vuoto">Nessuna email registrata.</p><% } else { %>
+      <div class="tabella-scorri">
+      <table class="tabella">
+        <thead><tr><th>Quando</th><th>Destinatario</th><th>Oggetto</th><th>Esito</th><th>Dettaglio</th></tr></thead>
+        <tbody>
+          <% messaggi.forEach(m => { %>
+            <tr>
+              <td><%= dataOra(m.quando) %></td>
+              <td><%= m.destinatario %></td>
+              <td><%= m.oggetto %></td>
+              <td><strong><%= m.esito === 'inviata' ? 'inviata' : (m.esito === 'errore' ? 'errore' : 'non inviata') %></strong></td>
+              <td><%= m.errore || '' %></td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+      </div>
+      <% } %>
+    </div>
+  </div>
+</section>
+<%- include('../partials/piede') %>

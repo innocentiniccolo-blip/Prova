@@ -677,6 +677,10 @@ router.post('/aziende/:id/persone/:uid/togli', trovaAzienda, auth.verificaCsrf, 
 });
 
 // ---------- Clienti ----------
+router.get('/posta', (req, res) => {
+  res.render('admin/posta', { titolo: 'Email inviate', messaggi: require('../postaRegistro').elenco() });
+});
+
 router.get('/clienti', (req, res) => {
   res.render('admin/clienti', { titolo: 'Clienti', clienti: Utenti.clienti.all() });
 });

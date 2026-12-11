@@ -20,7 +20,7 @@ const trasporto = attiva
   : null;
 
 /** Invia un'email di solo testo. Senza SMTP configurato, in sviluppo la scrive nel terminale. */
-async function invia({ a, oggetto, testo, allegati = [] }) {
+async function inviaEffettivo({ a, oggetto, testo, allegati = [] }) {
   const firma = `\n\n--\n${config.studio.nome}\n${config.studio.indirizzo}\nCell. ${config.studio.telefono}`
     + (config.urlPubblico ? `\nInformativa sulla privacy: ${config.urlPubblico}/privacy` : '');
   const elencoAllegati = allegati.length ? `\n\nAllegati:\n${allegati.map((x) => '- ' + x.filename).join('\n')}` : '';
@@ -54,7 +54,7 @@ const trasportoAmm = ammAttiva
   : null;
 
 /** Invia un'email dalla casella amministrazione, con allegati (es. la notula in PDF). */
-async function inviaAmministrazione({ a, oggetto, testo, allegati = [] }) {
+async function inviaAmministrazioneEffettivo({ a, oggetto, testo, allegati = [] }) {
   if (!ammAttiva) throw new Error('Casella amministrazione non configurata');
   const firma = `\n\n--\n${config.studio.nome}\nAmministrazione\n${config.studio.indirizzo}\nCell. ${config.studio.telefono}`;
   await trasportoAmm.sendMail({
@@ -67,5 +67,20 @@ async function inviaAmministrazione({ a, oggetto, testo, allegati = [] }) {
   });
   return true;
 }
+
+/** Ogni invio passa di qui e viene annotato nel registro (vedi postaRegistro.js). */
+async function conRegistro(params, fn) {
+  const registro = require('./postaRegistro');
+  try {
+    const esito = await fn(params);
+    registro.registra({ a: params.a, oggetto: params.oggetto, esito: esito ? 'inviata' : 'non_inviata', errore: esito ? null : 'posta non configurata' });
+    return esito;
+  } catch (e) {
+    registro.registra({ a: params.a, oggetto: params.oggetto, esito: 'errore', errore: e.message });
+    throw e;
+  }
+}
+const invia = (params) => conRegistro(params, inviaEffettivo);
+const inviaAmministrazione = (params) => conRegistro(params, inviaAmministrazioneEffettivo);
 
 module.exports = { attiva, invia, ammAttiva, inviaAmministrazione };

@@ -64,7 +64,7 @@ test("lo studio crea una richiesta da due pratiche e i proprietari ricevono l'em
   const prima = inviate.length;
   const r = await b.post(`${pagina()}/firme`, { titolo: 'Elaborati CILA e DOCFA', file: [`${ids.CILA}|${T01}`, `${ids.DOCFA}|${ELAB}`], email: '1' }, pagina());
   assert.strictEqual(r.status, 302);
-  assert.match(r.loc, /#firme$/);
+  assert.strictEqual(r.loc, pagina());
   await new Promise((x) => setTimeout(x, 30));
   const nuove = inviate.slice(prima);
   assert.deepStrictEqual(nuove.map((m) => m.a).sort(), ['anna@esempio.it', 'carlo@esempio.it']);
@@ -117,4 +117,13 @@ test('richiesta annullata e richiesta da rifare compare in "Da fare"', async () 
   assert.match(t, /richiesta di approvazione da rifare o con problema segnalato|richieste di approvazione da rifare/);
   await b.post(`${pagina()}/firme/${r.id}/annulla`, {}, pagina());
   assert.strictEqual(firme.richiesta(r.id).stato, 'annullata');
+});
+
+test("richiesta non creata: il motivo appare in cima alla pagina del lavoro", async () => {
+  Lavori.impostaFirme.run(1, lavoroA);
+  const b = await studio();
+  const r = await b.post(`${pagina()}/firme`, { titolo: '', file: [`${ids.CILA}|${T01}`], email: '1' }, pagina());
+  assert.strictEqual(r.status, 302);
+  const dopo = await b.go(r.loc);
+  assert.match(dopo.text, /Indica un titolo per la richiesta/);
 });

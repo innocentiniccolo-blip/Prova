@@ -1017,7 +1017,7 @@ router.post('/lavori/:id/firme', trovaLavoro, auth.verificaCsrf, async (req, res
     const file = [].concat(req.body.file || []).map((v) => { const i = String(v).indexOf('|'); return { praticaId: Number(String(v).slice(0, i)), percorso: String(v).slice(i + 1) }; });
     const titolo = testo(req.body.titolo, 120);
     const r = await firme.creaRichiesta(req.lavoro, titolo, file);
-    if (!r.ok) { flash(req, 'errore', r.motivo); return res.redirect(`/studio/lavori/${req.lavoro.id}#firme`); }
+    if (!r.ok) { flash(req, 'errore', r.motivo); return res.redirect(`/studio/lavori/${req.lavoro.id}`); }
     let msg = `Richiesta «${titolo}» creata: i proprietari la vedono nella loro area.`;
     if (req.body.email) {
       const ric = firme.richiesta(r.id);
@@ -1031,7 +1031,7 @@ router.post('/lavori/:id/firme', trovaLavoro, auth.verificaCsrf, async (req, res
       msg += inviati ? ` Email inviata a ${inviati} proprietar${inviati === 1 ? 'io' : 'i'}.` : ' Nessuna email inviata (posta non configurata).';
     }
     flash(req, 'ok', msg);
-    res.redirect(`/studio/lavori/${req.lavoro.id}#firme`);
+    res.redirect(`/studio/lavori/${req.lavoro.id}`);
   } catch (e) { next(e); }
 });
 

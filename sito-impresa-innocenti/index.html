@@ -210,9 +210,56 @@
     .cert{position:static}
     .contatti .griglia{grid-template-columns:1fr}
   }
+
+  /* Apertura: il logo si compone */
+  .intro-logo{position:fixed;inset:0;z-index:100;background:#fff;display:grid;place-items:center;cursor:pointer;
+    transition:opacity .6s ease, visibility .6s}
+  .intro-logo.via{opacity:0;visibility:hidden}
+  .intro-logo .tela{position:relative;width:min(620px,86vw);aspect-ratio:900/554}
+  .intro-logo img{position:absolute;inset:0;width:100%;height:100%}
+  .intro-logo .casa{clip-path:inset(0 100% 0 0);animation:disegna .7s cubic-bezier(.6,0,.3,1) .15s forwards}
+  .intro-logo .pennello{opacity:0;transform:translateY(-14%);animation:scende .55s cubic-bezier(.2,.9,.3,1.2) .65s forwards}
+  .intro-logo .barra{transform:scaleY(0);transform-origin:50% 44%;animation:sale .38s cubic-bezier(.3,1.4,.5,1) forwards}
+  .intro-logo .b1{animation-delay:1.05s}.intro-logo .b2{animation-delay:1.12s}.intro-logo .b3{animation-delay:1.19s}
+  .intro-logo .b4{animation-delay:1.26s}.intro-logo .b5{animation-delay:1.33s}.intro-logo .b6{animation-delay:1.4s}.intro-logo .b7{animation-delay:1.47s}
+  .intro-logo .foglia{transform:scale(0) rotate(-25deg);transform-origin:12.5% 32%;animation:germoglia .6s cubic-bezier(.3,1.5,.5,1) 1.75s forwards}
+  .intro-logo .testo{opacity:0;clip-path:inset(0 100% 0 0);animation:scrive .7s ease 2.1s forwards}
+  @keyframes disegna{to{clip-path:inset(0 0 0 0)}}
+  @keyframes scende{to{opacity:1;transform:none}}
+  @keyframes sale{to{transform:scaleY(1)}}
+  @keyframes germoglia{to{transform:none}}
+  @keyframes scrive{to{opacity:1;clip-path:inset(0 0 0 0)}}
+  @media (prefers-reduced-motion:reduce){.intro-logo{display:none}}
 </style>
 </head>
 <body>
+<div class="intro-logo" id="intro-logo" aria-hidden="true">
+  <div class="tela">
+    <img class="casa" src="logo-parti/casa.png" alt="">
+    <img class="pennello" src="logo-parti/pennello.png" alt="">
+    <img class="barra b1" src="logo-parti/barra1.png" alt="">
+    <img class="barra b2" src="logo-parti/barra2.png" alt="">
+    <img class="barra b3" src="logo-parti/barra3.png" alt="">
+    <img class="barra b4" src="logo-parti/barra4.png" alt="">
+    <img class="barra b5" src="logo-parti/barra5.png" alt="">
+    <img class="barra b6" src="logo-parti/barra6.png" alt="">
+    <img class="barra b7" src="logo-parti/barra7.png" alt="">
+    <img class="foglia" src="logo-parti/foglia.png" alt="">
+    <img class="testo" src="logo-parti/testo.png" alt="">
+  </div>
+</div>
+<script>
+  (function(){
+    var el=document.getElementById('intro-logo');
+    var visto=false; try{visto=sessionStorage.getItem('logoVisto')}catch(e){}
+    if(visto||matchMedia('(prefers-reduced-motion: reduce)').matches){el.remove();return}
+    try{sessionStorage.setItem('logoVisto','1')}catch(e){}
+    function chiudi(){el.classList.add('via');setTimeout(function(){el.remove()},700)}
+    var t=setTimeout(chiudi,3400);
+    el.addEventListener('click',function(){clearTimeout(t);chiudi()});
+    addEventListener('keydown',function(){clearTimeout(t);chiudi()},{once:true});
+  })();
+</script>
 
 <header class="top">
   <div class="wrap">
@@ -236,11 +283,11 @@
   <section class="hero">
     <div class="wrap">
       <div>
-        <h1>Tinteggiature e cappotti termici nel Valdarno, dal 1987.</h1>
-        <p class="lead">Impresa artigiana di Castelfranco Piandiscò. Imbianchiamo interni ed esterni di appartamenti, condomìni e negozi, e posiamo cappotti termici con posatore certificato UNI 11716.</p>
+        <h1>Imbiancature e cappotti termici nel Valdarno, dal 1987.</h1>
+        <p class="lead">Siamo a Castelfranco Piandiscò. Imbianchiamo case, condomìni e negozi, dentro e fuori, e isoliamo le facciate con il cappotto termico, posato da personale certificato.</p>
         <div class="azioni">
           <a class="btn btn-pieno" href="tel:+393356305679">Chiama 335 630 5679</a>
-          <a class="btn" href="mailto:lorenzo-innocenti@hotmail.it?subject=Richiesta%20preventivo">Chiedi un preventivo via email</a>
+          <a class="btn" href="mailto:lorenzo-innocenti@hotmail.it?subject=Richiesta%20preventivo">Scrivi per un preventivo</a>
         </div>
       </div>
 
@@ -306,9 +353,9 @@
           <text x="420" y="250" class="strato-lbl" fill="#555B55">esterno</text>
           <text x="60" y="440" class="strato-lbl" fill="#555B55">interno</text>
         </svg>
-        <figcaption>Com'è fatto un cappotto termico. L'ultimo strato, la finitura, è il colore della facciata.</figcaption>
+        <figcaption>Com'è fatto un cappotto termico, dal muro di casa verso l'esterno. L'ultimo strato è il colore che vedrai sulla facciata.</figcaption>
         <div class="campioni" role="group" aria-label="Prova un colore di finitura">
-          <p>Cambia il colore della finitura:</p>
+          <p>Prova un colore:</p>
           <button type="button" style="background:#D9A441" data-c="#D9A441" aria-pressed="true" aria-label="Ocra"></button>
           <button type="button" style="background:#D8A193" data-c="#D8A193" aria-pressed="false" aria-label="Rosa antico"></button>
           <button type="button" style="background:#A3B392" data-c="#A3B392" aria-pressed="false" aria-label="Verde salvia"></button>
@@ -321,25 +368,25 @@
 
   <section class="blocco" id="tinteggiature">
     <div class="wrap">
-      <h2>Imbiancature interne ed esterne nel Valdarno</h2>
-      <p class="intro">Lavoriamo per privati, amministratori di condominio e attività commerciali. Il preventivo lo facciamo dopo aver visto il lavoro.</p>
+      <h2>Imbiancature dentro e fuori casa</h2>
+      <p class="intro">Dalla camera da rinfrescare alla facciata del condominio. Prima di fare il preventivo veniamo a vedere i muri, così il prezzo è quello giusto per il lavoro da fare.</p>
       <table class="tabella">
         <thead><tr><th scope="col">Per chi</th><th scope="col">Interni</th><th scope="col">Esterni</th></tr></thead>
         <tbody>
           <tr>
             <th scope="row">Appartamenti e case</th>
-            <td data-col="Interni">Pareti e soffitti, stuccature e rasature, pitture traspiranti o lavabili, trattamenti antimuffa, smalti su porte e ringhiere.</td>
-            <td data-col="Esterni">Facciate di villette e terratetti, persiane, gronde e sottogronda, ringhiere e cancelli.</td>
+            <td data-col="Interni">Pareti e soffitti, stuccature, pitture traspiranti o lavabili, trattamenti contro la muffa. Smalti su porte, termosifoni e ringhiere.</td>
+            <td data-col="Esterni">Facciate di villette e terratetti, persiane, gronde, sottogronda e cancelli.</td>
           </tr>
           <tr>
             <th scope="row">Condomìni</th>
-            <td data-col="Interni">Vani scala, androni, pianerottoli, cantine e autorimesse.</td>
-            <td data-col="Esterni">Facciate con ponteggio, ripristino di frontalini e cornicioni.</td>
+            <td data-col="Interni">Scale, androni, pianerottoli, cantine e garage.</td>
+            <td data-col="Esterni">Facciate con il ponteggio, frontalini dei terrazzi e cornicioni da sistemare.</td>
           </tr>
           <tr>
             <th scope="row">Locali commerciali</th>
             <td data-col="Interni">Negozi, uffici, laboratori e magazzini.</td>
-            <td data-col="Esterni">Facciate di negozi e capannoni, recinzioni, superfici in metallo e cemento.</td>
+            <td data-col="Esterni">Facciate di negozi e capannoni, recinzioni, parti in ferro e in cemento.</td>
           </tr>
         </tbody>
       </table>
@@ -348,20 +395,20 @@
 
   <section class="blocco" id="cappotto">
     <div class="wrap">
-      <h2>Cappotto termico certificato</h2>
-      <p class="intro">Il cappotto isola l'edificio dall'esterno: in casa si consuma meno per scaldare e rinfrescare. La posa si fa in cinque passaggi.</p>
+      <h2>Il cappotto termico, fatto bene</h2>
+      <p class="intro">Il cappotto è uno strato isolante fissato all'esterno dei muri. D'inverno la casa tiene il caldo, d'estate resta più fresca, e le bollette calano. Rende bene solo se è posato con cura. Noi lo facciamo così.</p>
       <div class="cappotto">
         <ol class="fasi">
-          <li><h3>Verifica del supporto</h3><p>Controlliamo planarità, umidità e tenuta dell'intonaco esistente, e lo ripristiniamo dove serve.</p></li>
-          <li><h3>Partenza e incollaggio</h3><p>Montiamo il profilo di partenza e incolliamo i pannelli isolanti a giunti sfalsati, con cordolo perimetrale e punti di collante.</p></li>
-          <li><h3>Tassellatura</h3><p>Fissiamo i pannelli con tasselli nel numero e nello schema previsti dal sistema.</p></li>
-          <li><h3>Rasatura armata</h3><p>Stendiamo il rasante con la rete in fibra di vetro annegata e rinforziamo angoli e aperture.</p></li>
-          <li><h3>Finitura</h3><p>Applichiamo l'intonachino colorato: protegge il sistema e dà il colore definitivo alla facciata.</p></li>
+          <li><h3>Controllo del muro</h3><p>Guardiamo che l'intonaco sia asciutto, dritto e ben attaccato. Dove non lo è, lo sistemiamo prima di cominciare.</p></li>
+          <li><h3>Pannelli incollati</h3><p>Partendo da un profilo alla base del muro, incolliamo i pannelli isolanti sfalsati come i mattoni, con il collante lungo il bordo e a punti al centro.</p></li>
+          <li><h3>Tasselli</h3><p>Fissiamo ogni pannello al muro con i tasselli, quanti e dove li prevede il sistema scelto.</p></li>
+          <li><h3>Rasatura con la rete</h3><p>Copriamo i pannelli con il rasante e ci immergiamo una rete in fibra di vetro. Su spigoli e finestre mettiamo dei rinforzi.</p></li>
+          <li><h3>Colore</h3><p>Chiudiamo con un intonachino colorato: protegge il cappotto dalla pioggia ed è il colore della facciata.</p></li>
         </ol>
         <aside class="cert" aria-labelledby="cert-t">
           <h3 id="cert-t">Posatore certificato</h3>
-          <p>La posa dei sistemi a cappotto (ETICS) è eseguita da personale certificato secondo la norma UNI 11716:2018, che definisce conoscenze e abilità di chi installa questi sistemi.</p>
-          <p>La certificazione è rilasciata da un organismo accreditato da Accredia secondo la norma internazionale UNI CEI EN ISO/IEC 17024:2012 per la certificazione delle persone.</p>
+          <p>Chi posa i nostri cappotti è certificato secondo la UNI 11716:2018, la norma italiana che stabilisce cosa deve sapere e saper fare chi installa i sistemi a cappotto (ETICS).</p>
+          <p>Il certificato lo rilascia un ente controllato da Accredia secondo la norma internazionale ISO/IEC 17024, quella che regola la certificazione delle persone. Si ottiene con un esame, anche pratico, e va rinnovato.</p>
           <dl>
             <div><dt>Norma di riferimento</dt><dd>UNI 11716:2018, sistemi ETICS</dd></div>
             <div><dt>Accreditamento</dt><dd>UNI CEI EN ISO/IEC 17024:2012</dd></div>
@@ -378,8 +425,8 @@
       <img class="logo-chi" loading="lazy" src="logo.png" alt="Logo Impresa Lorenzo Innocenti, colore e isolamento in edilizia" width="360" height="221">
       <div>
         <h2>Dal 1987 a Castelfranco Piandiscò</h2>
-        <p class="intro">Lorenzo Innocenti ha aperto l'impresa nel 1987. Da allora lavoriamo su case, condomìni e negozi del Valdarno.</p>
-        <p>Oltre alle tinteggiature posiamo cappotti termici: spesso si fanno insieme, quando si rifà la facciata.</p>
+        <p class="intro">Lorenzo Innocenti ha aperto l'impresa nel 1987. Da allora imbianchiamo case, condomìni e negozi del Valdarno.</p>
+        <p>Col tempo abbiamo aggiunto il cappotto termico: quando si rifà una facciata, spesso conviene anche isolarla, e così il ponteggio si monta una volta sola.</p>
         <p class="zone">Lavoriamo soprattutto a Castelfranco Piandiscò, San Giovanni Valdarno, Montevarchi, Terranuova Bracciolini, Cavriglia, Loro Ciuffenna, Bucine, Figline e Incisa Valdarno e Reggello.</p>
       </div>
     </div>
@@ -388,7 +435,7 @@
   <section class="blocco contatti" id="contatti">
     <div class="wrap">
       <h2>Chiedi un sopralluogo</h2>
-      <p class="intro">Chiamaci o scrivici. Se mandi una mail, descrivi il lavoro e allega qualche foto.</p>
+      <p class="intro">Chiama o scrivi. Se scrivi, raccontaci cosa c'è da fare e, se puoi, manda qualche foto: ti richiamiamo per fissare il sopralluogo.</p>
       <div class="griglia">
         <div><h3>Telefono</h3><a class="val" href="tel:+393356305679">335 630 5679</a></div>
         <div><h3>Email</h3><a class="val" href="mailto:lorenzo-innocenti@hotmail.it?subject=Richiesta%20preventivo">lorenzo-innocenti@hotmail.it</a></div>
@@ -396,7 +443,7 @@
       </div>
       <div class="mappa" id="mappa">
         <div class="avviso">
-          <p>La mappa è fornita da Google: caricandola, Google può impostare dei cookie sul tuo dispositivo.</p>
+          <p>La mappa è di Google: se la apri qui, Google può salvare dei cookie sul tuo dispositivo.</p>
           <div class="azioni">
             <button type="button" class="btn btn-pieno" id="carica-mappa">Mostra la mappa</button>
             <a class="btn" href="https://www.google.com/maps/search/?api=1&query=Imbiancature+Innocenti+Lorenzo,+Via+delle+Case+Nuove+20,+52026+Castelfranco+Piandisc%C3%B2+AR" target="_blank" rel="noopener">Apri in Google Maps</a>

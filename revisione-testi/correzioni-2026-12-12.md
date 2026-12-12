@@ -1,4 +1,4 @@
-# Modifiche del 12/12/2026: testi del sito
+# Modifiche del 12/12/2026: testi e animazioni del sito
 
 Cartella pronta da caricare: `sito-geometrainnocenti-2026-12-12.zip`. Parte dalla versione del 10/12, che **non era ancora online**: il sito pubblicato oggi corrisponde alla versione del 09/12. Caricando questa versione vanno online anche le modifiche del 10/12 su privacy, cookie e banner del consenso.
 
@@ -20,7 +20,10 @@ Cartella pronta da caricare: `sito-geometrainnocenti-2026-12-12.zip`. Parte dall
 | 12 | Privacy: "forma cifrata (hash)" diventa "forma non reversibile (hash)"; ultimo aggiornamento 12 dicembre 2026. | L'hash non è una cifratura. | `privacy-policy.html` |
 | 13 | `lastmod` 2026-12-12 in sitemap per le 13 pagine cambiate; `dateModified` e "Articolo aggiornato al" al 12 dicembre negli articoli con correzioni di contenuto o nuovo titolo (aree idonee, Docfa, cappotto, cambi d'uso, Case Green). | Coerenza con le modifiche. | `sitemap.xml`, articoli |
 
-CSS e JavaScript non sono cambiati, quindi le righe `?v=20261210` restano uguali.
+| 14 | Pulsante WhatsApp: tolta l'onda che si ripeteva all'infinito intorno al pulsante; al passaggio del mouse il pulsante si alza di 2 px con un'ombra più marcata invece di ingrandirsi. | Un'animazione continua distrae dalla lettura e fa sembrare il sito un modello preconfezionato. | `stile.css` |
+| 15 | Logo: il punto cade senza rimbalzo, con la stessa curva di movimento delle altre parti del logo. | Movimento più sobrio e coerente. | `stile.css` |
+
+`stile.css` è cambiato, quindi in tutte le 15 pagine `stile.css?v=20261210` diventa `stile.css?v=20261212`, così i browser scaricano il foglio di stile nuovo. I file JavaScript non sono cambiati e restano a `?v=20261210`.
 
 ## Da verificare prima della pubblicazione
 
@@ -31,6 +34,6 @@ CSS e JavaScript non sono cambiati, quindi le righe `?v=20261210` restano uguali
 
 ## Dopo il caricamento
 
-1. Carica tutta la cartella: sono cambiate 13 pagine e la sitemap, più i file della versione del 10/12 non ancora pubblicati.
+1. Carica tutta la cartella: sono cambiati il foglio di stile, tutte le pagine e la sitemap, più i file della versione del 10/12 non ancora pubblicati.
 2. Apri il sito in incognito e controlla homepage, un articolo e il banner dei cookie.
 3. Quando la Legge di Bilancio 2027 sarà in Gazzetta, vanno aggiornati la tabella di `detrazioni.html` e gli articoli sui bonus, sul cappotto, sulle aree idonee e su Case Green.

@@ -312,3 +312,5 @@ body{padding-bottom:0}
   .galleria{grid-template-columns:1fr 1fr;gap:.7rem}
   .segnaposto{font-size:.82rem}
 }
+.prosa>h2:first-child{margin-top:0}
+.pagina-testa+section.blocco:not(.chiaro){padding-top:1rem}

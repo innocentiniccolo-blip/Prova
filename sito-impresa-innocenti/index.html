@@ -190,7 +190,7 @@
 
   /* Contatti */
   .contatti{background:var(--bianco)}
-  .mappa{margin-top:2.5rem;border:1px solid var(--malta);border-radius:14px;overflow:hidden;background:var(--salvia);aspect-ratio:16/7;min-height:260px;display:grid;place-items:center;text-align:center}
+  .mappa{margin-top:2.5rem;border:1px solid var(--malta);border-radius:14px;overflow:hidden;background:var(--salvia);height:clamp(300px,42vw,480px);display:grid;place-items:center;text-align:center}
   .mappa iframe{width:100%;height:100%;border:0;display:block}
   .mappa .avviso{padding:1.5rem;max-width:34rem}
   .mappa .avviso p{margin:0 0 1rem;color:var(--sotto);font-size:.95rem}
@@ -212,10 +212,10 @@
   }
 
   /* Apertura: il logo si compone */
-  .intro-logo{position:fixed;inset:0;z-index:100;background:#fff;display:grid;place-items:center;cursor:pointer;
+  .intro-logo{position:fixed;inset:0;z-index:100;overflow:hidden;background:#fff;display:grid;place-items:center;cursor:pointer;
     transition:opacity .6s ease, visibility .6s}
   .intro-logo.via{opacity:0;visibility:hidden}
-  .intro-logo .tela{position:relative;width:min(620px,86vw);aspect-ratio:900/554}
+  .intro-logo .tela{position:relative;width:min(620px,86%);max-width:100%;aspect-ratio:900/554}
   .intro-logo img{position:absolute;inset:0;width:100%;height:100%}
   .intro-logo .casa{clip-path:inset(0 100% 0 0);animation:disegna .7s cubic-bezier(.6,0,.3,1) .15s forwards}
   .intro-logo .pennello{opacity:0;transform:translateY(-14%);animation:scende .55s cubic-bezier(.2,.9,.3,1.2) .65s forwards}

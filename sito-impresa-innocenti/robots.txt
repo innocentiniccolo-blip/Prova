@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+
+# Quando il sito ha un dominio, togliere il # e inserirlo:
+# Sitemap: https://www.DOMINIO.it/sitemap.xml

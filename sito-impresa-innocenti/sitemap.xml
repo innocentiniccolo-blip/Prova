@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Sostituire DOMINIO con il dominio reale prima di inviarla a Google Search Console -->
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url>
+    <loc>https://www.DOMINIO.it/</loc>
+    <lastmod>2026-12-12</lastmod>
+  </url>
+</urlset>

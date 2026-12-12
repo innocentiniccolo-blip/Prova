@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Impresa Lorenzo Innocenti, tinteggiature e cappotti termici nel Valdarno</title>
+<meta name="description" content="Dal 1987 a Castelfranco Piandiscò (AR): imbiancature interne ed esterne per appartamenti, condomìni e locali commerciali. Posa di cappotti termici con posatore certificato UNI 11716.">
+<link rel="icon" href="marchio.png">
+<meta property="og:title" content="Impresa Lorenzo Innocenti, tinteggiature e cappotti termici">
+<meta property="og:image" content="logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,300..800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --calce:#E9ECE6;      /* intonaco grigio calce: fondo */
+    --malta:#BFC3BA;      /* grigio malta: bordi, muratura */
+    --nero:#000;          /* nero del marchio */
+    --foglia:#7DC42B;     /* verde foglia del marchio */
+    --pino:#24452F;       /* verde scuro: testi secondari forti */
+    --bianco:#F8F9F6;
+    --testo:#1d211e;
+    --sotto:#4b524c;
+    --fin:#D9A441;        /* colore finitura nel disegno, cambia coi campioni */
+    --w-wide:125;
+    font-size:112.5%;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+  body{margin:0;background:var(--calce);color:var(--testo);
+    font-family:"Archivo",system-ui,sans-serif;font-variation-settings:"wdth" 100;
+    line-height:1.55;-webkit-font-smoothing:antialiased}
+  a{color:inherit}
+  :focus-visible{outline:3px solid var(--pino);outline-offset:3px}
+  .wrap{max-width:72rem;margin:0 auto;padding:0 1.5rem}
+
+  /* Intestazione */
+  .top{background:var(--bianco);position:relative}
+  .top::after{content:"";position:absolute;left:0;right:0;bottom:0;height:5px;
+    background:linear-gradient(90deg,#0E7B3F 0 14.28%,#2EA043 0 28.56%,#9BBF2E 0 42.84%,#F2E21B 0 57.12%,#F5AE24 0 71.4%,#E8692A 0 85.68%,#E0202B 0)}
+  .top .wrap{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding-top:.8rem;padding-bottom:calc(.8rem + 5px)}
+  .brand{display:flex;align-items:center;gap:.75rem;text-decoration:none}
+  .brand img{height:52px;width:auto}
+  .brand b{display:block;font-variant:small-caps;font-weight:500;font-size:1.15rem;letter-spacing:.02em;
+    font-variation-settings:"wdth" 112;line-height:1.1}
+  .brand span{display:block;font-variant:small-caps;font-size:.9rem;color:var(--sotto);font-variation-settings:"wdth" 112}
+  nav ul{list-style:none;margin:0;padding:0;display:flex;gap:1.4rem}
+  nav a{text-decoration:none;font-weight:500;font-size:.95rem}
+  nav a:hover{text-decoration:underline;text-underline-offset:4px}
+  .tel-top{font-weight:700;text-decoration:none;white-space:nowrap}
+  @media (max-width:860px){nav{display:none}}
+
+  /* Apertura */
+  .hero .wrap{display:grid;grid-template-columns:1.05fr .95fr;gap:3rem;align-items:center;padding-top:4rem;padding-bottom:4rem}
+  h1,h2,h3{font-variation-settings:"wdth" var(--w-wide);line-height:1.08;margin:0;color:var(--nero)}
+  h1{font-size:clamp(2.1rem,4.6vw,3.6rem);font-weight:750;letter-spacing:-.015em}
+  .lead{font-size:1.15rem;max-width:34em;margin:1.4rem 0 2rem;color:var(--sotto)}
+  .azioni{display:flex;flex-wrap:wrap;gap:.8rem}
+  .btn{display:inline-block;padding:.9rem 1.35rem;font-weight:650;text-decoration:none;border:2px solid var(--nero);border-radius:3px}
+  .btn-pieno{background:var(--nero);color:var(--bianco)}
+  .btn-pieno:hover{background:var(--pino);border-color:var(--pino)}
+  .btn:not(.btn-pieno):hover{background:var(--bianco)}
+  .fatti{display:grid;grid-template-columns:repeat(3,1fr);gap:1.5rem;margin:2.6rem 0 0;padding:1.3rem 0 0;border-top:1px solid var(--malta)}
+  .fatti div{min-width:0}
+  @media (max-width:560px){.fatti{grid-template-columns:1fr;gap:1rem}}
+  .fatti dt{font-weight:750;font-size:1.25rem;font-variation-settings:"wdth" 118;color:var(--nero)}
+  .fatti dd{margin:.15rem 0 0;font-size:.92rem;color:var(--sotto)}
+
+  /* Disegno: sezione del muro */
+  .sezione{margin:0}
+  .sezione svg{width:100%;height:auto;display:block}
+  .sezione figcaption{font-size:.9rem;color:var(--sotto);margin-top:.6rem}
+  .campioni{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.9rem;align-items:center}
+  .campioni p{margin:0 .4rem 0 0;font-size:.9rem;font-weight:600}
+  .campioni button{width:2.1rem;height:2.1rem;border-radius:50%;border:2px solid var(--bianco);
+    box-shadow:0 0 0 1px var(--malta);cursor:pointer;padding:0}
+  .campioni button[aria-pressed="true"]{box-shadow:0 0 0 2px var(--nero)}
+  #finitura{transition:fill .35s ease}
+  .strato-lbl{font:600 13px "Archivo",sans-serif}
+  .strato-num{font:750 12px "Archivo",sans-serif;fill:var(--bianco)}
+
+  /* Sezioni */
+  section.blocco{padding:4.5rem 0;border-top:1px solid var(--malta)}
+  h2{font-size:clamp(1.7rem,3.2vw,2.4rem);font-weight:720;max-width:22em}
+  .intro{max-width:38em;color:var(--sotto);font-size:1.05rem;margin:1rem 0 2.4rem}
+
+  /* Tabella lavori */
+  .tabella{width:100%;border-collapse:collapse;background:var(--bianco)}
+  .tabella th,.tabella td{text-align:left;vertical-align:top;padding:1.2rem 1.3rem;border:1px solid var(--malta)}
+  .tabella thead th{font-variation-settings:"wdth" 118;font-size:1.05rem;background:var(--nero);color:var(--bianco);border-color:var(--nero)}
+  .tabella tbody th{font-variation-settings:"wdth" 118;font-size:1.1rem;width:20%;color:var(--pino)}
+  .tabella td{width:40%;font-size:.98rem}
+  @media (max-width:720px){
+    .tabella thead{display:none}
+    .tabella,.tabella tbody,.tabella tr,.tabella th,.tabella td,.tabella tbody th{display:block;width:100%}
+    .tabella tr{margin-bottom:1rem}
+    .tabella td::before{content:attr(data-col);display:block;font-weight:700;color:var(--nero);margin-bottom:.2rem}
+  }
+
+  /* Cappotto */
+  .cappotto{display:grid;grid-template-columns:1.2fr .8fr;gap:3rem;align-items:start}
+  .fasi{list-style:none;margin:0;padding:0;counter-reset:f}
+  .fasi li{counter-increment:f;display:grid;grid-template-columns:2.6rem 1fr;gap:.2rem 1rem;padding:1.1rem 0;border-top:1px solid var(--malta)}
+  .fasi li::before{content:counter(f);grid-row:span 2;width:2.1rem;height:2.1rem;border-radius:50%;background:var(--pino);color:var(--bianco);
+    display:grid;place-items:center;font-weight:750;font-size:.95rem}
+  .fasi h3{font-size:1.1rem;font-weight:700}
+  .fasi p{margin:0;color:var(--sotto);max-width:36em}
+  .cert{background:var(--nero);color:var(--bianco);padding:2rem;border-radius:3px;position:sticky;top:1.5rem}
+  .cert h3{color:var(--bianco);font-size:1.4rem;margin-bottom:1rem}
+  .cert p{margin:0 0 1rem;color:#d7dbd4}
+  .cert dl{margin:1.4rem 0 0;display:grid;gap:.9rem}
+  .cert dt{font-size:.85rem;color:var(--foglia);font-weight:600}
+  .cert dd{margin:0;font-weight:600}
+  .da-compilare{background:#3a3f3b;padding:0 .35rem;border-radius:2px;font-weight:500}
+
+  /* Chi siamo */
+  .chi{display:grid;grid-template-columns:auto 1fr;gap:3rem;align-items:start}
+  .anno{font-size:clamp(4.5rem,11vw,8.5rem);font-weight:800;font-variation-settings:"wdth" 125;line-height:.85;color:var(--pino);letter-spacing:-.03em}
+  .chi p{max-width:38em;margin:0 0 1rem}
+  .zone{color:var(--sotto)}
+
+  /* Contatti */
+  .contatti{background:var(--bianco)}
+  .contatti .griglia{display:grid;grid-template-columns:repeat(3,1fr);gap:2rem;margin-top:2rem}
+  .contatti h3{font-size:1rem;font-variation-settings:"wdth" 110;color:var(--sotto);font-weight:600;margin-bottom:.4rem}
+  .contatti .val{font-size:1.3rem;font-weight:700;font-variation-settings:"wdth" 112;text-decoration:none;word-break:break-word}
+  .contatti a.val:hover{text-decoration:underline;text-underline-offset:4px}
+  footer{background:var(--nero);color:#c9cdc6;font-size:.88rem}
+  footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:1rem;padding-top:1.6rem;padding-bottom:1.6rem}
+  footer p{margin:0}
+
+  @media (max-width:900px){
+    .hero .wrap,.cappotto,.chi{grid-template-columns:1fr}
+    .hero .wrap{padding-top:2.5rem;gap:2.5rem}
+    .cert{position:static}
+    .contatti .griglia{grid-template-columns:1fr}
+  }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="#">
+      <img src="marchio.png" alt="" width="28" height="52">
+      <div><b>Impresa Lorenzo Innocenti</b><span>Colore e isolamento in edilizia</span></div>
+    </a>
+    <nav aria-label="Sezioni">
+      <ul>
+        <li><a href="#tinteggiature">Tinteggiature</a></li>
+        <li><a href="#cappotto">Cappotto termico</a></li>
+        <li><a href="#chi-siamo">Chi siamo</a></li>
+        <li><a href="#contatti">Contatti</a></li>
+      </ul>
+    </nav>
+    <a class="tel-top" href="tel:+393356305679">335 630 5679</a>
+  </div>
+</header>
+
+<main>
+  <section class="hero">
+    <div class="wrap">
+      <div>
+        <h1>Tinteggiature e cappotti termici nel Valdarno, dal 1987.</h1>
+        <p class="lead">Siamo un'impresa artigiana di Castelfranco Piandiscò. Imbianchiamo interni ed esterni di appartamenti, condomìni e locali commerciali, e posiamo sistemi di isolamento a cappotto con posatore certificato.</p>
+        <div class="azioni">
+          <a class="btn btn-pieno" href="tel:+393356305679">Chiama 335 630 5679</a>
+          <a class="btn" href="mailto:lorenzo-innocenti@hotmail.it?subject=Richiesta%20preventivo">Chiedi un preventivo via email</a>
+        </div>
+        <dl class="fatti">
+          <div><dt>Dal 1987</dt><dd>quasi quarant'anni di cantieri in provincia di Arezzo</dd></div>
+          <div><dt>UNI 11716</dt><dd>posa del cappotto certificata secondo ISO/IEC 17024</dd></div>
+          <div><dt>Interni ed esterni</dt><dd>dal singolo appartamento alla facciata condominiale</dd></div>
+        </dl>
+      </div>
+
+      <figure class="sezione">
+        <svg viewBox="0 0 520 470" role="img" aria-labelledby="sez-t sez-d">
+          <title id="sez-t">Sezione di un muro con cappotto termico</title>
+          <desc id="sez-d">Dall'interno verso l'esterno: muratura esistente, collante, pannello isolante fissato con tasselli, rasatura armata con rete, finitura colorata.</desc>
+          <defs>
+            <pattern id="mattoni" width="60" height="30" patternUnits="userSpaceOnUse">
+              <rect width="60" height="30" fill="#E6E8E2"/>
+              <rect x="1" y="1" width="58" height="13" fill="#B9867A"/>
+              <rect x="-29" y="16" width="58" height="13" fill="#A9786C"/>
+              <rect x="31" y="16" width="58" height="13" fill="#A9786C"/>
+            </pattern>
+            <pattern id="eps" width="14" height="14" patternUnits="userSpaceOnUse">
+              <rect width="14" height="14" fill="#F4F5F1"/>
+              <circle cx="4" cy="4" r="2.2" fill="none" stroke="#D5D8D0" stroke-width="1"/>
+              <circle cx="11" cy="10" r="2.2" fill="none" stroke="#D5D8D0" stroke-width="1"/>
+            </pattern>
+            <clipPath id="taglio"><path d="M0 70 L40 60 L20 110 L44 160 L14 220 L40 280 L18 340 L36 400 L0 410 Z M40 60 H520 V470 H0 V410 L36 400 L18 340 L40 280 L14 220 L44 160 L20 110 Z"/></clipPath>
+          </defs>
+          <g clip-path="url(#taglio)">
+            <!-- 1 muratura -->
+            <rect x="0" y="60" width="200" height="350" fill="url(#mattoni)"/>
+            <!-- 2 collante a punti e cordolo -->
+            <rect x="200" y="60" width="12" height="350" fill="#9EA298"/>
+            <!-- 3 isolante -->
+            <rect x="212" y="60" width="160" height="350" fill="url(#eps)"/>
+            <line x1="212" y1="235" x2="372" y2="235" stroke="#C9CCC4" stroke-width="2"/>
+            <!-- tasselli -->
+            <g fill="#7f857b">
+              <rect x="150" y="146" width="230" height="5"/><rect x="368" y="134" width="6" height="29" rx="2"/>
+              <rect x="150" y="316" width="230" height="5"/><rect x="368" y="304" width="6" height="29" rx="2"/>
+            </g>
+            <!-- 4 rasatura armata -->
+            <rect x="372" y="60" width="16" height="350" fill="#D6D9D1"/>
+            <line x1="380" y1="60" x2="380" y2="410" stroke="#5f7a56" stroke-width="1.5" stroke-dasharray="4 3"/>
+            <!-- 5 finitura -->
+            <rect id="finitura" x="388" y="60" width="18" height="350" fill="var(--fin)"/>
+          </g>
+          <!-- richiami -->
+          <g stroke="#000" stroke-width="1.2">
+            <line x1="100" y1="40" x2="100" y2="80"/>
+            <line x1="206" y1="20" x2="206" y2="80"/>
+            <line x1="292" y1="40" x2="292" y2="80"/>
+            <line x1="380" y1="20" x2="380" y2="80"/>
+            <line x1="397" y1="440" x2="397" y2="390"/>
+          </g>
+          <g>
+            <circle cx="100" cy="30" r="11" fill="#24452F"/><text class="strato-num" x="100" y="34" text-anchor="middle">1</text>
+            <circle cx="206" cy="12" r="11" fill="#24452F"/><text class="strato-num" x="206" y="16" text-anchor="middle">2</text>
+            <circle cx="292" cy="30" r="11" fill="#24452F"/><text class="strato-num" x="292" y="34" text-anchor="middle">3</text>
+            <circle cx="380" cy="12" r="11" fill="#24452F"/><text class="strato-num" x="380" y="16" text-anchor="middle">4</text>
+            <circle cx="397" cy="452" r="11" fill="#24452F"/><text class="strato-num" x="397" y="456" text-anchor="middle">5</text>
+          </g>
+          <g class="strato-lbl" fill="#000">
+            <text x="114" y="34">Muratura</text>
+            <text x="220" y="16">Collante</text>
+            <text x="306" y="34">Isolante</text>
+            <text x="394" y="16">Rasatura armata</text>
+            <text x="413" y="456">Finitura</text>
+          </g>
+          <text x="420" y="250" class="strato-lbl" fill="#4b524c">esterno</text>
+          <text x="60" y="440" class="strato-lbl" fill="#4b524c">interno</text>
+        </svg>
+        <figcaption>Com'è fatto un cappotto termico, dall'interno verso l'esterno. La finitura è anche il colore della facciata.</figcaption>
+        <div class="campioni" role="group" aria-label="Prova un colore di finitura">
+          <p>Prova un colore:</p>
+          <button type="button" style="background:#D9A441" data-c="#D9A441" aria-pressed="true" aria-label="Ocra"></button>
+          <button type="button" style="background:#D8A193" data-c="#D8A193" aria-pressed="false" aria-label="Rosa antico"></button>
+          <button type="button" style="background:#A3B392" data-c="#A3B392" aria-pressed="false" aria-label="Verde salvia"></button>
+          <button type="button" style="background:#B9B3A6" data-c="#B9B3A6" aria-pressed="false" aria-label="Grigio pietra"></button>
+          <button type="button" style="background:#F2F0E9" data-c="#F2F0E9" aria-pressed="false" aria-label="Bianco calce"></button>
+        </div>
+      </figure>
+    </div>
+  </section>
+
+  <section class="blocco" id="tinteggiature">
+    <div class="wrap">
+      <h2>Imbiancature interne ed esterne</h2>
+      <p class="intro">Lavoriamo per privati, amministratori di condominio e attività commerciali. Dopo il sopralluogo ti diamo un preventivo scritto con cicli di lavoro e prodotti indicati voce per voce.</p>
+      <table class="tabella">
+        <thead><tr><th scope="col">Per chi</th><th scope="col">Interni</th><th scope="col">Esterni</th></tr></thead>
+        <tbody>
+          <tr>
+            <th scope="row">Appartamenti e case</th>
+            <td data-col="Interni">Pareti e soffitti, stuccature e rasature, pitture traspiranti o lavabili, trattamenti antimuffa, smalti su porte e ringhiere.</td>
+            <td data-col="Esterni">Facciate di villette e terratetti, persiane, gronde e sottogronda, ringhiere e cancelli.</td>
+          </tr>
+          <tr>
+            <th scope="row">Condomìni</th>
+            <td data-col="Interni">Vani scala, androni, pianerottoli, cantine e autorimesse, con lavori organizzati per non bloccare i passaggi.</td>
+            <td data-col="Esterni">Tinteggiatura delle facciate con ponteggio, ripristino di frontalini e cornicioni. Ci coordiniamo con l'amministratore e con il tecnico che segue la pratica.</td>
+          </tr>
+          <tr>
+            <th scope="row">Locali commerciali</th>
+            <td data-col="Interni">Negozi, uffici, laboratori e magazzini, con tempi concordati per ridurre i giorni di chiusura.</td>
+            <td data-col="Esterni">Facciate di negozi e capannoni, recinzioni, superfici in metallo e cemento.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="blocco" id="cappotto">
+    <div class="wrap">
+      <h2>Cappotto termico, posato a regola</h2>
+      <p class="intro">Un cappotto isola l'edificio dall'esterno, riduce i consumi per il riscaldamento e il raffrescamento e protegge la muratura. Funziona bene solo se ogni passaggio della posa è fatto correttamente. Ecco come lavoriamo.</p>
+      <div class="cappotto">
+        <ol class="fasi">
+          <li><h3>Verifica del supporto</h3><p>Controlliamo planarità, umidità e tenuta dell'intonaco esistente, e lo ripristiniamo dove serve.</p></li>
+          <li><h3>Partenza e incollaggio</h3><p>Montiamo il profilo di partenza e incolliamo i pannelli isolanti a giunti sfalsati, con cordolo perimetrale e punti di collante.</p></li>
+          <li><h3>Tassellatura</h3><p>Fissiamo i pannelli con tasselli nel numero e nello schema previsti dal sistema.</p></li>
+          <li><h3>Rasatura armata</h3><p>Stendiamo il rasante con la rete in fibra di vetro annegata e rinforziamo angoli e aperture.</p></li>
+          <li><h3>Finitura</h3><p>Applichiamo l'intonachino colorato: protegge il sistema e dà il colore definitivo alla facciata.</p></li>
+        </ol>
+        <aside class="cert" aria-labelledby="cert-t">
+          <h3 id="cert-t">Posatore certificato</h3>
+          <p>La posa dei sistemi a cappotto (ETICS) è eseguita da personale certificato secondo la norma UNI 11716:2018, che definisce conoscenze e abilità di chi installa questi sistemi.</p>
+          <p>La certificazione è rilasciata da un organismo accreditato da Accredia secondo la norma internazionale UNI CEI EN ISO/IEC 17024:2012 per la certificazione delle persone.</p>
+          <dl>
+            <div><dt>Norma di riferimento</dt><dd>UNI 11716:2018, sistemi ETICS</dd></div>
+            <div><dt>Accreditamento</dt><dd>UNI CEI EN ISO/IEC 17024:2012</dd></div>
+            <!-- DA COMPLETARE con i dati del certificato -->
+            <div><dt>Certificato</dt><dd>n. <span class="da-compilare">da inserire</span>, rilasciato da <span class="da-compilare">organismo da inserire</span></dd></div>
+          </dl>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <section class="blocco" id="chi-siamo">
+    <div class="wrap chi">
+      <div class="anno" aria-hidden="true">1987</div>
+      <div>
+        <h2>Un'impresa di famiglia a Castelfranco Piandiscò</h2>
+        <p class="intro">Lorenzo Innocenti ha aperto l'impresa nel 1987. Da allora lavoriamo su case, condomìni e attività del Valdarno, seguendo personalmente ogni cantiere dal sopralluogo alla pulizia finale.</p>
+        <p>Negli anni al colore abbiamo affiancato l'isolamento termico, perché oggi rifare una facciata è spesso l'occasione per renderla anche più efficiente.</p>
+        <p class="zone">Lavoriamo soprattutto a Castelfranco Piandiscò, San Giovanni Valdarno, Montevarchi, Terranuova Bracciolini, Cavriglia, Loro Ciuffenna, Bucine, Figline e Incisa Valdarno e Reggello.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="blocco contatti" id="contatti">
+    <div class="wrap">
+      <h2>Chiedi un sopralluogo</h2>
+      <p class="intro">Chiamaci o scrivici: descrivi il lavoro e, se puoi, allega qualche foto. Ti richiamiamo per fissare il sopralluogo.</p>
+      <div class="griglia">
+        <div><h3>Telefono</h3><a class="val" href="tel:+393356305679">335 630 5679</a></div>
+        <div><h3>Email</h3><a class="val" href="mailto:lorenzo-innocenti@hotmail.it?subject=Richiesta%20preventivo">lorenzo-innocenti@hotmail.it</a></div>
+        <div><h3>Sede</h3><p class="val" style="margin:0">Via delle Case Nuove 20<br>52026 Castelfranco Piandiscò (AR)</p></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p>Impresa Lorenzo Innocenti, colore e isolamento in edilizia</p>
+    <p>P.IVA 04082430481</p>
+  </div>
+</footer>
+
+<script>
+  document.querySelectorAll('.campioni button').forEach(b => b.addEventListener('click', () => {
+    document.documentElement.style.setProperty('--fin', b.dataset.c);
+    document.querySelectorAll('.campioni button').forEach(x => x.setAttribute('aria-pressed', x === b));
+  }));
+</script>
+</body>
+</html>

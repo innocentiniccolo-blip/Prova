@@ -1,0 +1,314 @@
+/* Impresa Lorenzo Innocenti: stile comune a tutte le pagine */
+
+/* Caratteri ospitati sul sito (nessuna richiesta a Google) */
+@font-face {
+  font-family: 'Fraunces';
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url(font/fraunces-latin-ext.woff2) format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Fraunces';
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url(font/fraunces-latin.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Nunito Sans';
+  font-style: normal;
+  font-weight: 400 800;
+  font-stretch: 100%;
+  font-display: swap;
+  src: url(font/nunito-sans-latin-ext.woff2) format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Nunito Sans';
+  font-style: normal;
+  font-weight: 400 800;
+  font-stretch: 100%;
+  font-display: swap;
+  src: url(font/nunito-sans-latin.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+:root{
+  /* Palette presa dal logo: nero, verde foglia e scala delle classi energetiche */
+  --calce:#FFFFFF;      /* bianco del logo: fondo */
+  --salvia:#F2F7EA;     /* verde foglia molto chiaro: sezioni alternate */
+  --malta:#DADFD3;      /* bordi */
+  --nero:#111111;       /* nero del marchio: titoli e superfici scure */
+  --notte:#000000;      /* piè di pagina */
+  --foglia:#7DC42B;     /* verde foglia del logo */
+  --pino:#0E7B3F;       /* verde classe A del logo: pulsanti e numeri */
+  --ocra:#F5AE24;       /* arancio della scala energetica */
+  --bianco:#FFFFFF;
+  --testo:#1A1A1A;
+  --sotto:#555B55;
+  --scala:linear-gradient(90deg,#0E7B3F 0 14.28%,#2EA043 0 28.56%,#9BBF2E 0 42.84%,#F2E21B 0 57.12%,#F5AE24 0 71.4%,#E8692A 0 85.68%,#E0202B 0);
+  --fin:#D9A441;        /* colore finitura nel disegno, cambia coi campioni */
+  --w-wide:125;
+  font-size:112.5%;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+body{margin:0;background:var(--calce);color:var(--testo);
+  font-family:"Nunito Sans",system-ui,sans-serif;
+  line-height:1.55;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--pino);outline-offset:3px}
+.wrap{max-width:72rem;margin:0 auto;padding:0 1.5rem}
+
+/* Intestazione */
+.top{background:var(--bianco);position:relative}
+.top::after{content:"";position:absolute;left:0;right:0;bottom:0;height:5px;
+  background:var(--scala)}
+.top .wrap{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding-top:.8rem;padding-bottom:calc(.8rem + 5px)}
+.brand{display:flex;align-items:center;gap:.75rem;text-decoration:none}
+.brand img{height:52px;width:auto}
+.brand b{display:block;font-variant:small-caps;font-weight:500;font-size:1.15rem;letter-spacing:.02em;
+  line-height:1.1}
+.brand span{display:block;font-variant:small-caps;font-size:.9rem;color:var(--sotto);}
+#menu ul{list-style:none;margin:0;padding:0;display:flex;gap:1.4rem}
+#menu a{text-decoration:none;font-weight:500;font-size:.95rem}
+#menu a:hover{text-decoration:underline;text-underline-offset:4px}
+.tel-top{font-weight:700;text-decoration:none;white-space:nowrap}
+@media (max-width:520px){.brand span{display:none}.brand b{font-size:1rem}}
+
+/* Apertura */
+.hero .wrap{display:grid;grid-template-columns:1.05fr .95fr;gap:3rem;align-items:center;padding-top:4rem;padding-bottom:4rem}
+h1,h2,h3{font-family:"Fraunces",Georgia,serif;font-variation-settings:"SOFT" 100,"WONK" 0;line-height:1.12;margin:0;color:var(--nero);font-weight:600}
+h1{font-size:clamp(2.1rem,4.6vw,3.6rem);font-weight:600;letter-spacing:-.01em}
+.lead{font-size:1.15rem;max-width:34em;margin:1.4rem 0 2rem;color:var(--sotto)}
+.azioni{display:flex;flex-wrap:wrap;gap:.8rem}
+.btn{display:inline-block;padding:.85rem 1.4rem;font-weight:700;text-decoration:none;border:2px solid var(--nero);border-radius:999px}
+.btn-pieno{border-color:var(--pino)!important}
+.btn-pieno{background:var(--pino);color:var(--bianco)}
+.btn-pieno:hover{background:#0A5E30;border-color:#0A5E30}
+.tel-top{color:var(--nero)}
+.btn:not(.btn-pieno){color:var(--nero)}
+.btn:not(.btn-pieno):hover{background:var(--bianco)}
+
+/* Disegno: sezione del muro */
+.sezione{margin:0}
+.sezione svg{width:100%;height:auto;display:block}
+.sezione figcaption{font-size:.9rem;color:var(--sotto);margin-top:.6rem}
+.campioni{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.9rem;align-items:center}
+.campioni p{margin:0 .4rem 0 0;font-size:.9rem;font-weight:600}
+.campioni button{width:2.1rem;height:2.1rem;border-radius:50%;border:2px solid var(--bianco);
+  box-shadow:0 0 0 1px var(--malta);cursor:pointer;padding:0}
+.campioni button[aria-pressed="true"]{box-shadow:0 0 0 2px var(--nero)}
+#finitura{transition:fill .35s ease}
+.strato-lbl{font:600 13px "Nunito Sans",sans-serif}
+.strato-num{font:800 12px "Nunito Sans",sans-serif;fill:var(--bianco)}
+
+/* Sezioni */
+section.blocco{padding:4.5rem 0;border-top:1px solid var(--malta)}
+section.blocco.chiaro{background:var(--salvia);border-top-color:transparent}
+.pagina-testa+section.blocco{border-top:0}
+#tinteggiature,#foto,#chi-siamo{background:var(--salvia);border-top-color:transparent}
+h2{font-size:clamp(1.8rem,3.4vw,2.6rem);font-weight:600;max-width:22em}
+.intro{max-width:38em;color:var(--sotto);font-size:1.05rem;margin:1rem 0 2.4rem}
+
+/* Tabella lavori */
+.tabella{width:100%;border-collapse:collapse;background:var(--bianco)}
+.contatti{border-top:0!important}
+.contatti::before{content:"";display:block;height:5px;background:var(--scala);margin-top:-4.5rem;margin-bottom:4.5rem}
+.tabella th,.tabella td{text-align:left;vertical-align:top;padding:1.2rem 1.3rem;border:1px solid var(--malta)}
+.tabella thead th{font-family:"Fraunces",Georgia,serif;font-variation-settings:"SOFT" 100;font-weight:600;font-size:1.1rem;background:var(--nero);color:var(--bianco);border-color:var(--nero);border-bottom:4px solid var(--foglia)}
+.tabella tbody th{font-family:"Fraunces",Georgia,serif;font-variation-settings:"SOFT" 100;font-weight:600;font-size:1.15rem;width:20%;color:var(--pino)}
+.tabella td{width:40%;font-size:.98rem}
+@media (max-width:720px){
+  .tabella thead{display:none}
+  .tabella,.tabella tbody,.tabella tr,.tabella th,.tabella td,.tabella tbody th{display:block;width:100%}
+  .tabella tr{margin-bottom:1rem}
+  .tabella td::before{content:attr(data-col);display:block;font-weight:700;color:var(--nero);margin-bottom:.2rem}
+}
+
+/* Cappotto */
+.cappotto{display:grid;grid-template-columns:1.2fr .8fr;gap:3rem;align-items:start}
+.fasi{list-style:none;margin:0;padding:0;counter-reset:f}
+.fasi li{counter-increment:f;display:grid;grid-template-columns:2.6rem 1fr;gap:.2rem 1rem;padding:1.1rem 0;border-top:1px solid var(--malta)}
+.fasi li::before{content:counter(f);grid-row:span 2;width:2.1rem;height:2.1rem;border-radius:50%;background:var(--pino);color:var(--bianco);
+  display:grid;place-items:center;font-weight:750;font-size:.95rem}
+.fasi h3{font-size:1.1rem;font-weight:700}
+.fasi p{margin:0;color:var(--sotto);max-width:36em}
+.fasi li:nth-child(1)::before{background:#E0202B}
+.fasi li:nth-child(2)::before{background:#E8692A}
+.fasi li:nth-child(3)::before{background:#F5AE24;color:#111}
+.fasi li:nth-child(4)::before{background:#9BBF2E;color:#111}
+.fasi li:nth-child(5)::before{background:#0E7B3F}
+.cert{background:var(--nero);color:var(--bianco);padding:2rem;border-radius:14px;position:sticky;top:1.5rem}
+.cert h3{color:var(--bianco);font-size:1.4rem;margin-bottom:1rem}
+.cert p{margin:0 0 1rem;color:#D6D6D6}
+.cert dl{margin:1.4rem 0 0;display:grid;gap:.9rem}
+.cert dt{font-size:.85rem;color:var(--foglia);font-weight:600}
+.cert dd{margin:0;font-weight:600}
+.da-compilare{background:rgba(255,255,255,.14);padding:0 .35rem;border-radius:2px;font-weight:500}
+
+/* Chi siamo */
+.chi>div{max-width:46rem}
+.chi p{max-width:38em;margin:0 0 1rem}
+.zone{color:var(--sotto)}
+
+/* Contatti */
+.contatti{background:var(--bianco)}
+.mappa{margin-top:2.5rem;border:1px solid var(--malta);border-radius:14px;overflow:hidden;background:var(--salvia);height:clamp(300px,42vw,480px);display:grid;place-items:center;text-align:center}
+.mappa iframe{width:100%;height:100%;border:0;display:block}
+.mappa .avviso{padding:1.5rem;max-width:34rem}
+.mappa .avviso p{margin:0 0 1rem;color:var(--sotto);font-size:.95rem}
+.mappa .azioni{justify-content:center}
+.mappa button.btn{cursor:pointer;font:inherit;font-weight:700;background:var(--pino);color:var(--bianco)}
+.contatti .griglia{display:grid;grid-template-columns:repeat(3,1fr);gap:2rem;margin-top:2rem}
+.contatti h3{font-size:1rem;color:var(--sotto);font-weight:600;margin-bottom:.4rem}
+.contatti .val{font-size:1.3rem;font-weight:700;text-decoration:none;word-break:break-word}
+.contatti a.val:hover{text-decoration:underline;text-underline-offset:4px}
+
+@media (max-width:900px){
+  .hero .wrap,.cappotto{grid-template-columns:1fr}
+  .hero .wrap{padding-top:2.5rem;gap:2.5rem}
+  .cert{position:static}
+  .contatti .griglia{grid-template-columns:1fr}
+}
+
+/* Logo che si compone all'apertura della home */
+.logo-animato{position:relative;width:min(380px,100%);aspect-ratio:900/554;margin:0 0 2rem}
+.logo-animato img{position:absolute;inset:0;width:100%;height:100%}
+.logo-animato .casa{clip-path:inset(0 100% 0 0);animation:disegna .7s cubic-bezier(.6,0,.3,1) .15s forwards}
+/* il pennello parte in alto e scende: la vernice che lascia sono le barre */
+/* il pennello esce da sotto il tetto: tutto quello che sta sopra la linea del tetto resta nascosto */
+.logo-animato .sotto-tetto{position:absolute;inset:0;clip-path:polygon(0 48%,32.2% 7.5%,100% 7.5%,100% 100%,0 100%)}
+.logo-animato .pennello{opacity:0;transform:translateY(-29%);transform-origin:50% 75%;
+  animation:appare .3s ease .75s forwards, pennellata 1.05s cubic-bezier(.45,.05,.35,1) 1.05s forwards}
+.logo-animato .barra{clip-path:inset(0 0 85% 0);animation:vernice 1.05s cubic-bezier(.45,.05,.35,1) 1.05s forwards}
+.logo-animato .foglia{transform:scale(0) rotate(-25deg);transform-origin:12.5% 32%;animation:germoglia .6s cubic-bezier(.3,1.5,.5,1) 2.15s forwards}
+/* seconda pennellata: il nome si scopre da sinistra con bordo sfumato */
+.logo-animato .testo{-webkit-mask-image:linear-gradient(90deg,#000 45%,transparent 55%);mask-image:linear-gradient(90deg,#000 45%,transparent 55%);
+  -webkit-mask-size:220% 100%;mask-size:220% 100%;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;
+  -webkit-mask-position:100% 0;mask-position:100% 0;animation:scrive .9s cubic-bezier(.5,0,.3,1) 2.45s forwards}
+@keyframes appare{to{opacity:1}}
+@keyframes pennellata{
+  0%{transform:translateY(-29%) rotate(0)}
+  30%{transform:translateY(-20%) rotate(-3deg)}
+  60%{transform:translateY(-9%) rotate(2.5deg)}
+  100%{transform:translateY(0) rotate(0)}}
+@keyframes vernice{0%{clip-path:inset(0 0 85% 0)}30%{clip-path:inset(0 0 75.3% 0)}60%{clip-path:inset(0 0 64.3% 0)}100%{clip-path:inset(0 0 55% 0)}}
+@keyframes disegna{to{clip-path:inset(0 0 0 0)}}
+@keyframes germoglia{to{transform:none}}
+@keyframes scrive{to{-webkit-mask-position:0 0;mask-position:0 0}}
+@media (prefers-reduced-motion:reduce){.logo-animato *{animation:none!important;opacity:1!important;transform:none!important;clip-path:none!important;-webkit-mask-image:none!important;mask-image:none!important}}
+
+/* ---------- Menu ---------- */
+#menu a[aria-current="page"]{text-decoration:underline;text-decoration-thickness:2px;text-decoration-color:var(--foglia);text-underline-offset:6px}
+.menu-btn{display:none;font:inherit;font-weight:700;background:none;border:2px solid var(--nero);border-radius:999px;padding:.45rem .9rem;cursor:pointer;color:var(--nero)}
+@media (max-width:980px){
+  .top .wrap{flex-wrap:wrap}
+  .menu-btn{display:inline-block}
+  .tel-top{display:none}
+  #menu{display:none;width:100%}
+  #menu.aperto{display:block}
+  #menu ul{flex-direction:column;gap:0;padding:.4rem 0 .6rem}
+  #menu li a{display:block;padding:.75rem 0;border-top:1px solid var(--malta);font-size:1.05rem}
+}
+
+/* ---------- Pulsante WhatsApp ---------- */
+.whatsapp{position:fixed;right:1rem;bottom:1rem;z-index:50;display:flex;align-items:center;gap:.5rem;
+  background:#1F8F4E;color:#fff;text-decoration:none;font-weight:700;padding:.75rem 1.1rem .75rem .85rem;border-radius:999px;
+  box-shadow:0 6px 18px rgba(0,0,0,.18)}
+.whatsapp:hover{background:#167240}
+.whatsapp svg{width:1.5rem;height:1.5rem;flex:none}
+@media (max-width:520px){.whatsapp span{display:none}.whatsapp{padding:.85rem}}
+
+/* ---------- Collegamenti ai servizi ---------- */
+.servizi{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem;margin-top:2.4rem;list-style:none;padding:0}
+.servizi a{display:block;height:100%;padding:1.2rem 1.3rem 1.3rem;background:var(--bianco);border:1px solid var(--malta);border-radius:14px;text-decoration:none;position:relative;overflow:hidden}
+.servizi a::before{content:"";position:absolute;left:0;right:0;top:0;height:4px;background:var(--scala)}
+.servizi a:hover{border-color:var(--pino)}
+.servizi strong{display:block;font-family:"Fraunces",Georgia,serif;font-variation-settings:"SOFT" 100;font-weight:600;font-size:1.2rem;color:var(--nero);margin-bottom:.35rem}
+.servizi span{color:var(--sotto);font-size:.95rem}
+@media (max-width:900px){.servizi{grid-template-columns:1fr 1fr}}
+@media (max-width:520px){.servizi{grid-template-columns:1fr}}
+.vai{display:inline-block;margin-top:1.6rem;font-weight:700;color:var(--pino);text-underline-offset:4px}
+
+/* ---------- Galleria foto ---------- */
+.galleria{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:1rem;list-style:none;margin:0;padding:0}
+.galleria li{margin:0}
+.galleria button{display:block;width:100%;padding:0;border:0;background:none;cursor:zoom-in;text-align:left;font:inherit;color:inherit}
+.galleria img{display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:cover;border-radius:10px;background:var(--salvia)}
+.galleria .didascalia{display:block;font-size:.92rem;color:var(--sotto);margin-top:.45rem}
+.segnaposto{aspect-ratio:4/3;border-radius:10px;border:2px dashed var(--malta);background:var(--salvia);display:grid;place-items:center;text-align:center;color:var(--sotto);font-size:.92rem;padding:1rem}
+.segnaposto svg{width:2.4rem;height:2.4rem;display:block;margin:0 auto .5rem;opacity:.55}
+.filtri{display:flex;flex-wrap:wrap;gap:.5rem;margin:0 0 1.4rem}
+.filtri button{font:inherit;font-weight:600;font-size:.95rem;padding:.45rem 1rem;border-radius:999px;border:1.5px solid var(--malta);background:var(--bianco);cursor:pointer;color:var(--nero)}
+.filtri button[aria-pressed="true"]{background:var(--nero);border-color:var(--nero);color:var(--bianco)}
+.lightbox{border:0;padding:0;background:transparent;max-width:min(1100px,94vw);max-height:92vh}
+.lightbox::backdrop{background:rgba(0,0,0,.86)}
+.lightbox figure{margin:0}
+.lightbox img{display:block;max-width:100%;max-height:80vh;margin:0 auto;border-radius:8px}
+.lightbox figcaption{color:#eee;text-align:center;margin-top:.7rem}
+.lightbox .comandi{display:flex;justify-content:center;gap:.6rem;margin-top:.8rem}
+.lightbox .comandi button{font:inherit;font-weight:700;background:#fff;color:#111;border:0;border-radius:999px;padding:.55rem 1.1rem;cursor:pointer}
+
+/* ---------- Domande frequenti ---------- */
+.faq{max-width:48rem}
+.faq details{border-top:1px solid var(--malta);padding:.2rem 0}
+.faq details:last-child{border-bottom:1px solid var(--malta)}
+.faq summary{cursor:pointer;list-style:none;padding:1rem 2.2rem 1rem 0;position:relative;font-weight:700;font-size:1.08rem}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";position:absolute;right:.3rem;top:.75rem;font-size:1.5rem;font-weight:400;color:var(--pino);transition:transform .2s}
+.faq details[open] summary::after{transform:rotate(45deg)}
+.faq details p{margin:0 0 1.1rem;color:var(--sotto);max-width:42em}
+
+/* ---------- Pagine dei servizi ---------- */
+.briciole{font-size:.9rem;color:var(--sotto);margin:0 0 1.2rem}
+.briciole ol{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:.4rem}
+.briciole li+li::before{content:"/";margin-right:.4rem;color:var(--malta)}
+.pagina-testa .wrap{padding-top:3.5rem;padding-bottom:3.5rem}
+.pagina-testa h1{max-width:18em}
+.due-colonne{display:grid;grid-template-columns:1fr 1fr;gap:2.5rem}
+@media (max-width:900px){.due-colonne{grid-template-columns:1fr}}
+.elenco{margin:0;padding:0;list-style:none}
+.elenco li{padding:.7rem 0 .7rem 1.6rem;border-top:1px solid var(--malta);position:relative}
+.elenco li::before{content:"";position:absolute;left:.2rem;top:1.15rem;width:.6rem;height:.6rem;border-radius:2px;background:var(--foglia)}
+.elenco li strong{display:block}
+.elenco li span{color:var(--sotto)}
+h3.sotto-titolo{font-size:1.35rem;margin:0 0 1rem}
+.prosa{max-width:42em}
+.prosa p{margin:0 0 1rem}
+.prosa h2{margin:2.4rem 0 .8rem}
+.prosa h2.sotto-titolo{margin-top:0}
+.prosa h3{margin:1.8rem 0 .5rem;font-size:1.25rem}
+.prosa ul{padding-left:1.2rem}
+.prosa li{margin-bottom:.4rem}
+.chiamata{background:var(--nero);color:var(--bianco)}
+.chiamata h2{color:var(--bianco)}
+.chiamata .intro{color:#D6D6D6}
+.chiamata .btn:not(.btn-pieno){color:var(--bianco);border-color:var(--bianco)}
+.chiamata .btn:not(.btn-pieno):hover{background:#222}
+
+/* ---------- Piè di pagina ---------- */
+footer{background:var(--notte);color:#BDBDBD;font-size:.92rem}
+footer .wrap{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:2rem;padding-top:2.6rem;padding-bottom:2rem}
+footer h2{font-family:"Nunito Sans",system-ui,sans-serif;font-size:.95rem;color:#fff;font-weight:700;margin:0 0 .6rem}
+footer p{margin:0 0 .4rem}
+footer ul{list-style:none;margin:0;padding:0}
+footer li{margin-bottom:.35rem}
+footer a{color:#E6E6E6;text-underline-offset:3px}
+footer .legale{grid-column:1/-1;border-top:1px solid #333;padding-top:1.2rem;display:flex;flex-wrap:wrap;justify-content:space-between;gap:.6rem;color:#9A9A9A;font-size:.85rem}
+@media (max-width:760px){footer .wrap{grid-template-columns:1fr}}
+body{padding-bottom:0}
+
+/* Ritocchi per telefono */
+@media (max-width:980px){
+  .brand{flex:1 1 0;min-width:0}
+  .menu-btn{flex:none}
+}
+@media (max-width:520px){
+  .galleria{grid-template-columns:1fr 1fr;gap:.7rem}
+  .segnaposto{font-size:.82rem}
+}

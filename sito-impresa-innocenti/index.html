@@ -6,22 +6,22 @@
 <title>Imbianchino e cappotto termico a Castelfranco Piandiscò | Impresa Lorenzo Innocenti</title>
 <meta name="description" content="Imbiancature interne ed esterne e cappotti termici a Castelfranco Piandiscò e nel Valdarno aretino dal 1987. Appartamenti, condomìni e negozi. Posatore certificato UNI 11716. Tel. 335 630 5679.">
 <meta name="robots" content="index, follow">
-<meta name="author" content="Impresa Lorenzo Innocenti">
 <meta name="geo.region" content="IT-AR">
 <meta name="geo.placename" content="Castelfranco Piandiscò">
-<!-- Quando il sito ha un dominio, inserire qui l'indirizzo completo:
-<link rel="canonical" href="https://www.DOMINIO.it/">
-<meta property="og:url" content="https://www.DOMINIO.it/"> -->
-<link rel="icon" href="marchio.png">
-<link rel="apple-touch-icon" href="marchio.png">
+<!-- Quando c'è il dominio, scriverlo in _strumenti/genera.py (DOMINIO) e rigenerare: qui comparirà il link canonico. -->
+<link rel="icon" href="marchio-piccolo.png">
+<link rel="apple-touch-icon" href="marchio-piccolo.png">
 <meta name="theme-color" content="#0E7B3F">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="it_IT">
 <meta property="og:site_name" content="Impresa Lorenzo Innocenti">
-<meta property="og:title" content="Imbianchino e cappotto termico a Castelfranco Piandiscò">
-<meta property="og:description" content="Imbiancature interne ed esterne e cappotti termici nel Valdarno aretino dal 1987. Posatore certificato UNI 11716.">
-<meta property="og:image" content="logo.png">
+<meta property="og:title" content="Imbianchino e cappotto termico a Castelfranco Piandiscò | Impresa Lorenzo Innocenti">
+<meta property="og:description" content="Imbiancature interne ed esterne e cappotti termici a Castelfranco Piandiscò e nel Valdarno aretino dal 1987. Appartamenti, condomìni e negozi. Posatore certificato UNI 11716. Tel. 335 630 5679.">
+<meta property="og:image" content="logo-condivisione.jpg">
 <meta name="twitter:card" content="summary">
+<link rel="preload" href="font/fraunces-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="font/nunito-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="stile.css">
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -35,6 +35,7 @@
   "logo": "logo.png",
   "image": "logo.png",
   "telephone": "+39 335 630 5679",
+  "sameAs": ["https://maps.app.goo.gl/6QGHj2XqttyinbXr7"],
   "email": "lorenzo-innocenti@hotmail.it",
   "vatID": "IT04082430481",
   "address": {
@@ -45,7 +46,7 @@
     "addressRegion": "AR",
     "addressCountry": "IT"
   },
-  "hasMap": "https://www.google.com/maps/search/?api=1&query=Imbiancature+Innocenti+Lorenzo,+Via+delle+Case+Nuove+20,+52026+Castelfranco+Piandisc%C3%B2+AR",
+  "hasMap": "https://maps.app.goo.gl/6QGHj2XqttyinbXr7",
   "areaServed": ["Castelfranco Piandiscò", "San Giovanni Valdarno", "Montevarchi", "Terranuova Bracciolini", "Cavriglia", "Loro Ciuffenna", "Bucine", "Figline e Incisa Valdarno", "Reggello", "Provincia di Arezzo"],
   "knowsAbout": ["Imbiancatura", "Tinteggiatura facciate", "Cappotto termico", "Sistemi ETICS", "Isolamento termico"],
   "hasCredential": {
@@ -59,200 +60,30 @@
     "itemListElement": [
       {"@type": "Offer", "itemOffered": {"@type": "Service", "name": "Imbiancatura interni di appartamenti, condomìni e negozi"}},
       {"@type": "Offer", "itemOffered": {"@type": "Service", "name": "Tinteggiatura facciate esterne"}},
-      {"@type": "Offer", "itemOffered": {"@type": "Service", "name": "Cappotto termico (ETICS)"}}
+      {"@type": "Offer", "itemOffered": {"@type": "Service", "name": "Cappotto termico (ETICS)"}},
+      {"@type": "Offer", "itemOffered": {"@type": "Service", "name": "Tinteggiatura e manutenzione di condomìni"}}
     ]
   }
 }
 </script>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght,SOFT,WONK@9..144,400..700,100,0&family=Nunito+Sans:opsz,wght@6..12,400..800&display=swap" rel="stylesheet">
-<style>
-  :root{
-    /* Palette presa dal logo: nero, verde foglia e scala delle classi energetiche */
-    --calce:#FFFFFF;      /* bianco del logo: fondo */
-    --salvia:#F2F7EA;     /* verde foglia molto chiaro: sezioni alternate */
-    --malta:#DADFD3;      /* bordi */
-    --nero:#111111;       /* nero del marchio: titoli e superfici scure */
-    --notte:#000000;      /* piè di pagina */
-    --foglia:#7DC42B;     /* verde foglia del logo */
-    --pino:#0E7B3F;       /* verde classe A del logo: pulsanti e numeri */
-    --ocra:#F5AE24;       /* arancio della scala energetica */
-    --bianco:#FFFFFF;
-    --testo:#1A1A1A;
-    --sotto:#555B55;
-    --scala:linear-gradient(90deg,#0E7B3F 0 14.28%,#2EA043 0 28.56%,#9BBF2E 0 42.84%,#F2E21B 0 57.12%,#F5AE24 0 71.4%,#E8692A 0 85.68%,#E0202B 0);
-    --fin:#D9A441;        /* colore finitura nel disegno, cambia coi campioni */
-    --w-wide:125;
-    font-size:112.5%;
-  }
-  *{box-sizing:border-box}
-  html{scroll-behavior:smooth}
-  @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
-  body{margin:0;background:var(--calce);color:var(--testo);
-    font-family:"Nunito Sans",system-ui,sans-serif;
-    line-height:1.55;-webkit-font-smoothing:antialiased}
-  a{color:inherit}
-  :focus-visible{outline:3px solid var(--pino);outline-offset:3px}
-  .wrap{max-width:72rem;margin:0 auto;padding:0 1.5rem}
-
-  /* Intestazione */
-  .top{background:var(--bianco);position:relative}
-  .top::after{content:"";position:absolute;left:0;right:0;bottom:0;height:5px;
-    background:var(--scala)}
-  .top .wrap{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding-top:.8rem;padding-bottom:calc(.8rem + 5px)}
-  .brand{display:flex;align-items:center;gap:.75rem;text-decoration:none}
-  .brand img{height:52px;width:auto}
-  .brand b{display:block;font-variant:small-caps;font-weight:500;font-size:1.15rem;letter-spacing:.02em;
-    line-height:1.1}
-  .brand span{display:block;font-variant:small-caps;font-size:.9rem;color:var(--sotto);}
-  nav ul{list-style:none;margin:0;padding:0;display:flex;gap:1.4rem}
-  nav a{text-decoration:none;font-weight:500;font-size:.95rem}
-  nav a:hover{text-decoration:underline;text-underline-offset:4px}
-  .tel-top{font-weight:700;text-decoration:none;white-space:nowrap}
-  @media (max-width:860px){nav{display:none}}
-  @media (max-width:520px){.brand span{display:none}.brand b{font-size:1rem}}
-
-  /* Apertura */
-  .hero .wrap{display:grid;grid-template-columns:1.05fr .95fr;gap:3rem;align-items:center;padding-top:4rem;padding-bottom:4rem}
-  h1,h2,h3{font-family:"Fraunces",Georgia,serif;font-variation-settings:"SOFT" 100,"WONK" 0;line-height:1.12;margin:0;color:var(--nero);font-weight:600}
-  h1{font-size:clamp(2.1rem,4.6vw,3.6rem);font-weight:600;letter-spacing:-.01em}
-  .lead{font-size:1.15rem;max-width:34em;margin:1.4rem 0 2rem;color:var(--sotto)}
-  .azioni{display:flex;flex-wrap:wrap;gap:.8rem}
-  .btn{display:inline-block;padding:.85rem 1.4rem;font-weight:700;text-decoration:none;border:2px solid var(--nero);border-radius:999px}
-  .btn-pieno{border-color:var(--pino)!important}
-  .btn-pieno{background:var(--pino);color:var(--bianco)}
-  .btn-pieno:hover{background:#0A5E30;border-color:#0A5E30}
-  .tel-top{color:var(--nero)}
-  .btn:not(.btn-pieno){color:var(--nero)}
-  .btn:not(.btn-pieno):hover{background:var(--bianco)}
-
-  /* Disegno: sezione del muro */
-  .sezione{margin:0}
-  .sezione svg{width:100%;height:auto;display:block}
-  .sezione figcaption{font-size:.9rem;color:var(--sotto);margin-top:.6rem}
-  .campioni{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.9rem;align-items:center}
-  .campioni p{margin:0 .4rem 0 0;font-size:.9rem;font-weight:600}
-  .campioni button{width:2.1rem;height:2.1rem;border-radius:50%;border:2px solid var(--bianco);
-    box-shadow:0 0 0 1px var(--malta);cursor:pointer;padding:0}
-  .campioni button[aria-pressed="true"]{box-shadow:0 0 0 2px var(--nero)}
-  #finitura{transition:fill .35s ease}
-  .strato-lbl{font:600 13px "Nunito Sans",sans-serif}
-  .strato-num{font:800 12px "Nunito Sans",sans-serif;fill:var(--bianco)}
-
-  /* Sezioni */
-  section.blocco{padding:4.5rem 0;border-top:1px solid var(--malta)}
-  #tinteggiature,#chi-siamo{background:var(--salvia);border-top-color:transparent}
-  h2{font-size:clamp(1.8rem,3.4vw,2.6rem);font-weight:600;max-width:22em}
-  .intro{max-width:38em;color:var(--sotto);font-size:1.05rem;margin:1rem 0 2.4rem}
-
-  /* Tabella lavori */
-  .tabella{width:100%;border-collapse:collapse;background:var(--bianco)}
-  .contatti{border-top:0!important}
-  .contatti::before{content:"";display:block;height:5px;background:var(--scala);margin-top:-4.5rem;margin-bottom:4.5rem}
-  .tabella th,.tabella td{text-align:left;vertical-align:top;padding:1.2rem 1.3rem;border:1px solid var(--malta)}
-  .tabella thead th{font-family:"Fraunces",Georgia,serif;font-variation-settings:"SOFT" 100;font-weight:600;font-size:1.1rem;background:var(--nero);color:var(--bianco);border-color:var(--nero);border-bottom:4px solid var(--foglia)}
-  .tabella tbody th{font-family:"Fraunces",Georgia,serif;font-variation-settings:"SOFT" 100;font-weight:600;font-size:1.15rem;width:20%;color:var(--pino)}
-  .tabella td{width:40%;font-size:.98rem}
-  @media (max-width:720px){
-    .tabella thead{display:none}
-    .tabella,.tabella tbody,.tabella tr,.tabella th,.tabella td,.tabella tbody th{display:block;width:100%}
-    .tabella tr{margin-bottom:1rem}
-    .tabella td::before{content:attr(data-col);display:block;font-weight:700;color:var(--nero);margin-bottom:.2rem}
-  }
-
-  /* Cappotto */
-  .cappotto{display:grid;grid-template-columns:1.2fr .8fr;gap:3rem;align-items:start}
-  .fasi{list-style:none;margin:0;padding:0;counter-reset:f}
-  .fasi li{counter-increment:f;display:grid;grid-template-columns:2.6rem 1fr;gap:.2rem 1rem;padding:1.1rem 0;border-top:1px solid var(--malta)}
-  .fasi li::before{content:counter(f);grid-row:span 2;width:2.1rem;height:2.1rem;border-radius:50%;background:var(--pino);color:var(--bianco);
-    display:grid;place-items:center;font-weight:750;font-size:.95rem}
-  .fasi h3{font-size:1.1rem;font-weight:700}
-  .fasi p{margin:0;color:var(--sotto);max-width:36em}
-  .fasi li:nth-child(1)::before{background:#E0202B}
-  .fasi li:nth-child(2)::before{background:#E8692A}
-  .fasi li:nth-child(3)::before{background:#F5AE24;color:#111}
-  .fasi li:nth-child(4)::before{background:#9BBF2E;color:#111}
-  .fasi li:nth-child(5)::before{background:#0E7B3F}
-  .cert{background:var(--nero);color:var(--bianco);padding:2rem;border-radius:14px;position:sticky;top:1.5rem}
-  .cert h3{color:var(--bianco);font-size:1.4rem;margin-bottom:1rem}
-  .cert p{margin:0 0 1rem;color:#D6D6D6}
-  .cert dl{margin:1.4rem 0 0;display:grid;gap:.9rem}
-  .cert dt{font-size:.85rem;color:var(--foglia);font-weight:600}
-  .cert dd{margin:0;font-weight:600}
-  .da-compilare{background:rgba(255,255,255,.14);padding:0 .35rem;border-radius:2px;font-weight:500}
-
-  /* Chi siamo */
-  .chi{display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr);gap:4rem;align-items:center}
-  .logo-chi{width:min(360px,100%);height:auto}
-  .chi p{max-width:38em;margin:0 0 1rem}
-  .zone{color:var(--sotto)}
-
-  /* Contatti */
-  .contatti{background:var(--bianco)}
-  .mappa{margin-top:2.5rem;border:1px solid var(--malta);border-radius:14px;overflow:hidden;background:var(--salvia);height:clamp(300px,42vw,480px);display:grid;place-items:center;text-align:center}
-  .mappa iframe{width:100%;height:100%;border:0;display:block}
-  .mappa .avviso{padding:1.5rem;max-width:34rem}
-  .mappa .avviso p{margin:0 0 1rem;color:var(--sotto);font-size:.95rem}
-  .mappa .azioni{justify-content:center}
-  .mappa button.btn{cursor:pointer;font:inherit;font-weight:700;background:var(--pino);color:var(--bianco)}
-  .contatti .griglia{display:grid;grid-template-columns:repeat(3,1fr);gap:2rem;margin-top:2rem}
-  .contatti h3{font-size:1rem;color:var(--sotto);font-weight:600;margin-bottom:.4rem}
-  .contatti .val{font-size:1.3rem;font-weight:700;text-decoration:none;word-break:break-word}
-  .contatti a.val:hover{text-decoration:underline;text-underline-offset:4px}
-  footer{background:var(--notte);color:#BDBDBD;font-size:.88rem}
-  footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:1rem;padding-top:1.6rem;padding-bottom:1.6rem}
-  footer p{margin:0}
-
-  @media (max-width:900px){
-    .hero .wrap,.cappotto,.chi{grid-template-columns:1fr}
-    .hero .wrap{padding-top:2.5rem;gap:2.5rem}
-    .cert{position:static}
-    .contatti .griglia{grid-template-columns:1fr}
-  }
-
-  /* Logo che si compone all'apertura della home */
-  .logo-animato{position:relative;width:min(380px,100%);aspect-ratio:900/554;margin:0 0 2rem}
-  .logo-animato img{position:absolute;inset:0;width:100%;height:100%}
-  .logo-animato .casa{clip-path:inset(0 100% 0 0);animation:disegna .7s cubic-bezier(.6,0,.3,1) .15s forwards}
-  /* il pennello parte in alto e scende: la vernice che lascia sono le barre */
-  /* il pennello esce da sotto il tetto: tutto quello che sta sopra la linea del tetto resta nascosto */
-  .logo-animato .sotto-tetto{position:absolute;inset:0;clip-path:polygon(0 48%,32.2% 7.5%,100% 7.5%,100% 100%,0 100%)}
-  .logo-animato .pennello{opacity:0;transform:translateY(-29%);transform-origin:50% 75%;
-    animation:appare .3s ease .75s forwards, pennellata 1.05s cubic-bezier(.45,.05,.35,1) 1.05s forwards}
-  .logo-animato .barra{clip-path:inset(0 0 85% 0);animation:vernice 1.05s cubic-bezier(.45,.05,.35,1) 1.05s forwards}
-  .logo-animato .foglia{transform:scale(0) rotate(-25deg);transform-origin:12.5% 32%;animation:germoglia .6s cubic-bezier(.3,1.5,.5,1) 2.15s forwards}
-  /* seconda pennellata: il nome si scopre da sinistra con bordo sfumato */
-  .logo-animato .testo{-webkit-mask-image:linear-gradient(90deg,#000 45%,transparent 55%);mask-image:linear-gradient(90deg,#000 45%,transparent 55%);
-    -webkit-mask-size:220% 100%;mask-size:220% 100%;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;
-    -webkit-mask-position:100% 0;mask-position:100% 0;animation:scrive .9s cubic-bezier(.5,0,.3,1) 2.45s forwards}
-  @keyframes appare{to{opacity:1}}
-  @keyframes pennellata{
-    0%{transform:translateY(-29%) rotate(0)}
-    30%{transform:translateY(-20%) rotate(-3deg)}
-    60%{transform:translateY(-9%) rotate(2.5deg)}
-    100%{transform:translateY(0) rotate(0)}}
-  @keyframes vernice{0%{clip-path:inset(0 0 85% 0)}30%{clip-path:inset(0 0 75.3% 0)}60%{clip-path:inset(0 0 64.3% 0)}100%{clip-path:inset(0 0 55% 0)}}
-  @keyframes disegna{to{clip-path:inset(0 0 0 0)}}
-  @keyframes germoglia{to{transform:none}}
-  @keyframes scrive{to{-webkit-mask-position:0 0;mask-position:0 0}}
-  @media (prefers-reduced-motion:reduce){.logo-animato *{animation:none!important;opacity:1!important;transform:none!important;clip-path:none!important;-webkit-mask-image:none!important;mask-image:none!important}}
-</style>
 </head>
 <body>
 
 <header class="top">
   <div class="wrap">
-    <a class="brand" href="#">
-      <img src="marchio.png" alt="" width="28" height="52">
+    <a class="brand" href="index.html">
+      <img src="marchio-piccolo.png" alt="" width="28" height="52">
       <div><b>Impresa Lorenzo Innocenti</b><span>Colore e isolamento in edilizia</span></div>
     </a>
-    <nav aria-label="Sezioni">
+    <button type="button" class="menu-btn" aria-expanded="false" aria-controls="menu">Menu</button>
+    <nav id="menu" aria-label="Pagine del sito">
       <ul>
-        <li><a href="#tinteggiature">Tinteggiature</a></li>
-        <li><a href="#cappotto">Cappotto termico</a></li>
-        <li><a href="#chi-siamo">Chi siamo</a></li>
-        <li><a href="#contatti">Contatti</a></li>
+        <li><a href="imbiancatura-interni.html">Interni</a></li>
+        <li><a href="tinteggiatura-facciate.html">Facciate</a></li>
+        <li><a href="tinteggiatura-condomini.html">Condomìni</a></li>
+        <li><a href="cappotto-termico.html">Cappotto termico</a></li>
+        <li><a href="index.html#foto">Foto</a></li>
+        <li><a href="index.html#contatti">Contatti</a></li>
       </ul>
     </nav>
     <a class="tel-top" href="tel:+393356305679">335 630 5679</a>
@@ -383,6 +214,12 @@
           </tr>
         </tbody>
       </table>
+      <ul class="servizi">
+        <li><a href="imbiancatura-interni.html"><strong>Imbiancatura interni</strong><span>Pareti, soffitti, muffa, smalti</span></a></li>
+        <li><a href="tinteggiatura-facciate.html"><strong>Tinteggiatura facciate</strong><span>Case, terratetti, negozi</span></a></li>
+        <li><a href="tinteggiatura-condomini.html"><strong>Lavori per condomìni</strong><span>Facciate, vani scala, frontalini</span></a></li>
+        <li><a href="cappotto-termico.html"><strong>Cappotto termico</strong><span>Posa certificata UNI 11716</span></a></li>
+      </ul>
     </div>
   </section>
 
@@ -410,12 +247,50 @@
           </dl>
         </aside>
       </div>
+      <a class="vai" href="cappotto-termico.html">Materiali, pratiche e domande sul cappotto termico</a>
+    </div>
+  </section>
+
+  <section class="blocco" id="foto">
+    <div class="wrap">
+      <h2>Alcuni nostri lavori</h2>
+      <p class="intro">Facciate, interni e cappotti termici fatti da noi nel Valdarno.</p>
+      <div class="galleria-box" data-segnaposto="6">
+        <div class="filtri" role="group" aria-label="Mostra le foto di">
+          <button type="button" data-filtro="" aria-pressed="true">Tutte</button>
+          <button type="button" data-filtro="interni" aria-pressed="false">Interni</button>
+          <button type="button" data-filtro="facciate" aria-pressed="false">Facciate</button>
+          <button type="button" data-filtro="condomini" aria-pressed="false">Condomìni</button>
+          <button type="button" data-filtro="cappotto" aria-pressed="false">Cappotto termico</button>
+        </div>
+        <ul class="galleria"></ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="blocco" id="domande">
+    <div class="wrap">
+      <h2>Domande frequenti</h2>
+      <p class="intro">Quello che ci chiedono più spesso prima di cominciare un lavoro.</p>
+      <div class="faq">
+        <details><summary>Venite a vedere prima di fare il preventivo?</summary>
+          <p>Sì. Guardiamo i muri, prendiamo le misure e capiamo cosa c'è da sistemare prima di dipingere. Poi ti mandiamo il preventivo.</p></details>
+        <details><summary>In quali zone lavorate?</summary>
+          <p>Soprattutto nel Valdarno aretino: Castelfranco Piandiscò, San Giovanni Valdarno, Montevarchi, Terranuova Bracciolini, Cavriglia, Loro Ciuffenna, Bucine, e verso Figline e Incisa Valdarno e Reggello. Per altri comuni chiedi pure.</p></details>
+        <details><summary>Per tinteggiare la facciata serve una pratica in Comune?</summary>
+          <p>Ridipingere una facciata è di solito manutenzione ordinaria, ma dipende dal Comune e dall'edificio. Se cambia il colore, se l'edificio è in centro storico o in una zona vincolata, o se il ponteggio occupa la strada, possono servire una pratica o un permesso. Lo verifichiamo con il tuo tecnico prima di partire.</p></details>
+        <details><summary>E per il cappotto termico?</summary>
+          <p>Il cappotto cambia la facciata, quindi in genere serve una pratica edilizia presentata da un tecnico abilitato. Il tecnico calcola anche lo spessore dell'isolante. Ti spieghiamo tutto nella <a href="cappotto-termico.html">pagina sul cappotto termico</a>.</p></details>
+        <details><summary>In che stagione si possono fare i lavori esterni?</summary>
+          <p>Pitture e collanti per esterni si danno con tempo asciutto e temperature moderate, di solito fra 5 e 30 gradi, come indicano le schede dei prodotti. In Valdarno vanno bene la primavera e l'autunno; d'estate si lavora evitando le ore più calde e il sole diretto sul muro.</p></details>
+        <details><summary>Posso mandarvi le foto su WhatsApp?</summary>
+          <p>Sì, al <a href="https://wa.me/393356305679">335 630 5679</a>. Con qualche foto dei muri e le misure approssimative possiamo già darti un'idea del lavoro.</p></details>
+      </div>
     </div>
   </section>
 
   <section class="blocco" id="chi-siamo">
     <div class="wrap chi">
-      <img class="logo-chi" loading="lazy" src="logo.png" alt="Logo Impresa Lorenzo Innocenti, colore e isolamento in edilizia" width="360" height="221">
       <div>
         <h2>Chi siamo</h2>
         <p class="intro">Lorenzo Innocenti ha aperto l'impresa a Castelfranco Piandiscò nel 1987, e da allora lavoriamo in tutto il Valdarno aretino.</p>
@@ -439,7 +314,7 @@
           <p>La mappa è di Google: se la apri qui, Google può salvare dei cookie sul tuo dispositivo.</p>
           <div class="azioni">
             <button type="button" class="btn btn-pieno" id="carica-mappa">Mostra la mappa</button>
-            <a class="btn" href="https://www.google.com/maps/search/?api=1&query=Imbiancature+Innocenti+Lorenzo,+Via+delle+Case+Nuove+20,+52026+Castelfranco+Piandisc%C3%B2+AR" target="_blank" rel="noopener">Apri in Google Maps</a>
+            <a class="btn" href="https://maps.app.goo.gl/6QGHj2XqttyinbXr7" target="_blank" rel="noopener">Apri in Google Maps</a>
           </div>
         </div>
       </div>
@@ -449,20 +324,48 @@
 
 <footer>
   <div class="wrap">
-    <p>Impresa Lorenzo Innocenti, colore e isolamento in edilizia</p>
-    <p>P.IVA 04082430481</p>
+    <div>
+      <h2>Impresa Lorenzo Innocenti</h2>
+      <p>Colore e isolamento in edilizia, dal 1987</p>
+      <p>Via delle Case Nuove 20<br>52026 Castelfranco Piandiscò (AR)</p>
+      <p><a href="https://maps.app.goo.gl/6QGHj2XqttyinbXr7" target="_blank" rel="noopener">Come arrivare (Google Maps)</a></p>
+    </div>
+    <div>
+      <h2>Lavori</h2>
+      <ul>
+        <li><a href="imbiancatura-interni.html">Imbiancatura interni</a></li>
+        <li><a href="tinteggiatura-facciate.html">Tinteggiatura facciate</a></li>
+        <li><a href="tinteggiatura-condomini.html">Lavori per condomìni</a></li>
+        <li><a href="cappotto-termico.html">Cappotto termico</a></li>
+      </ul>
+    </div>
+    <div>
+      <h2>Contatti</h2>
+      <ul>
+        <li><a href="tel:+393356305679">335 630 5679</a></li>
+        <li><a href="https://wa.me/393356305679">WhatsApp</a></li>
+        <li><a href="mailto:lorenzo-innocenti@hotmail.it">lorenzo-innocenti@hotmail.it</a></li>
+      </ul>
+    </div>
+    <div class="legale">
+      <p>Lorenzo Innocenti, P.IVA 04082430481</p>
+      <p><a href="privacy.html">Privacy e cookie</a></p>
+    </div>
   </div>
 </footer>
 
-<script>
-  document.getElementById('carica-mappa').addEventListener('click', () => {
-    const box = document.getElementById('mappa');
-    box.innerHTML = '<iframe title="Impresa Lorenzo Innocenti su Google Maps" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="https://www.google.com/maps?q=Imbiancature+Innocenti+Lorenzo,+Via+delle+Case+Nuove+20,+52026+Castelfranco+Piandisc%C3%B2+AR&output=embed"></iframe>';
-  });
-  document.querySelectorAll('.campioni button').forEach(b => b.addEventListener('click', () => {
-    document.documentElement.style.setProperty('--fin', b.dataset.c);
-    document.querySelectorAll('.campioni button').forEach(x => x.setAttribute('aria-pressed', x === b));
-  }));
-</script>
+<a class="whatsapp" href="https://wa.me/393356305679?text=Buongiorno%2C%20vorrei%20un%20preventivo%20per%20" aria-label="Scrivi su WhatsApp al 335 630 5679"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12.04 2a9.9 9.9 0 0 0-8.5 15.02L2 22l5.12-1.5A9.93 9.93 0 1 0 12.04 2Zm0 18.13a8.2 8.2 0 0 1-4.19-1.15l-.3-.18-3.04.89.9-2.96-.2-.31a8.2 8.2 0 1 1 6.83 3.71Zm4.5-6.14c-.25-.12-1.46-.72-1.69-.8-.23-.08-.39-.12-.56.12-.16.25-.64.8-.78.97-.14.16-.29.18-.53.06a6.7 6.7 0 0 1-3.32-2.9c-.25-.43.25-.4.71-1.33.08-.16.04-.3-.02-.43-.06-.12-.56-1.34-.76-1.84-.2-.48-.4-.41-.56-.42h-.47a.9.9 0 0 0-.66.31 2.77 2.77 0 0 0-.86 2.06 4.8 4.8 0 0 0 1.01 2.56 11 11 0 0 0 4.21 3.72c1.57.68 2.19.74 2.97.62.48-.07 1.46-.6 1.67-1.18.2-.58.2-1.07.14-1.18-.06-.1-.22-.16-.47-.28Z"/></svg><span>WhatsApp</span></a>
+
+<dialog class="lightbox" id="lightbox" aria-label="Foto ingrandita">
+  <figure><img src="" alt=""><figcaption></figcaption></figure>
+  <div class="comandi">
+    <button type="button" class="prec">Precedente</button>
+    <button type="button" class="chiudi">Chiudi</button>
+    <button type="button" class="succ">Successiva</button>
+  </div>
+</dialog>
+
+<script src="foto/foto.js"></script>
+<script src="script.js"></script>
 </body>
 </html>

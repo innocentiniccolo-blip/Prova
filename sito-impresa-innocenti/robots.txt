@@ -1,5 +1,6 @@
 User-agent: *
 Allow: /
+Disallow: /_strumenti/
 
-# Quando il sito ha un dominio, togliere il # e inserirlo:
+# Quando il sito ha un dominio, scriverlo in _strumenti/genera.py e rigenerare.
 # Sitemap: https://www.DOMINIO.it/sitemap.xml

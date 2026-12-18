@@ -1,0 +1,27 @@
+{
+  "name": "gestionale-commesse",
+  "version": "1.0.0",
+  "description": "Gestione commesse, costi e utili per ditta di imbiancatura e muratura",
+  "main": "src/server.js",
+  "private": true,
+  "scripts": {
+    "start": "node --disable-warning=ExperimentalWarning src/server.js",
+    "test": "node --disable-warning=ExperimentalWarning --test test/*.test.js"
+  },
+  "engines": {
+    "node": ">=22.13"
+  },
+  "license": "UNLICENSED",
+  "dependencies": {
+    "@fontsource/barlow": "^5.3.1",
+    "@fontsource/barlow-semi-condensed": "^5.3.1",
+    "adm-zip": "^0.6.1",
+    "bcryptjs": "^3.0.3",
+    "chart.js": "^4.6.3",
+    "ejs": "^7.0.2",
+    "express": "^5.3.0",
+    "express-session": "^1.19.0",
+    "fast-xml-parser": "^5.12.1",
+    "multer": "^2.5.0"
+  }
+}

@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title><%= typeof titolo !== 'undefined' ? titolo + ' · ' : '' %>Gestionale commesse</title>
+<link rel="stylesheet" href="/static/css/app.css">
+</head>
+<body>
+<% const voci = [
+  ['/', 'Cruscotto'],
+  ['/commesse', 'Commesse'],
+  ['/fatture', 'Fatture e bolle'],
+  ['/ore', 'Ore e dipendenti'],
+  ['/costi-generali', 'Costi generali'],
+  ['/subappaltatori', 'Subappaltatori'],
+  ['/crediti', 'Crediti edilizi'],
+  ['/impostazioni', 'Impostazioni'],
+  ['/guida', 'Guida'],
+];
+const attiva = (h) => h === '/' ? percorso === '/' : percorso.startsWith(h); %>
+<div class="guscio">
+  <nav class="menu" aria-label="Menu principale">
+    <a class="marchio" href="/"><span class="marchio-segno" aria-hidden="true"></span><span>Commesse<br><small>gestione cantieri</small></span></a>
+    <ul>
+      <% for (const [h, t] of voci) { %>
+      <li><a href="<%= h %>" <%- attiva(h) ? 'aria-current="page"' : '' %>><%= t %><% if (h === '/fatture' && locals.inCoda) { %> <span class="pillola"><%= inCoda %></span><% } %></a></li>
+      <% } %>
+    </ul>
+    <form method="post" action="/esci" class="esci"><span><%= utente && utente.nome %></span><button type="submit" class="link">Esci</button></form>
+  </nav>
+  <main class="contenuto">
+  <% if (messaggio) { %><div class="avviso avviso-ok" role="status"><%= messaggio %></div><% } %>

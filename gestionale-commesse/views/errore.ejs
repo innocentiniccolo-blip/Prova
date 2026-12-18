@@ -1,0 +1,5 @@
+<% if (locals.utente) { %><%- include('partials/testa') %><% } else { %><%- include('partials/semplice', { titolo }) %><main class="accesso"><% } %>
+<h1><%= titolo %></h1>
+<p><%= testo %></p>
+<p><a href="/">Torna al cruscotto</a></p>
+<% if (locals.utente) { %><%- include('partials/piede') %><% } else { %></main></body></html><% } %>

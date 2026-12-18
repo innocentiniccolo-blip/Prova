@@ -9,7 +9,7 @@
   <label style="flex:0 0 auto;display:flex;gap:6px;align-items:center"><input type="checkbox" name="attivo" value="1" <%= d.attivo ? 'checked' : '' %>> In forza</label>
   <span class="muto piccolo"><%= f.num(d.ore_anno || 0) %> ore nel <%= anno %></span>
   <button class="bottone secondario">Salva</button>
-  <button class="link pericolo" formaction="/ore/dipendenti/<%= d.id %>/elimina" onclick="return confirm('Eliminare <%= d.nome %> e TUTTE le sue ore? Se non lavora più, togli la spunta In forza.')">Elimina</button>
+  <button class="link pericolo" formaction="/ore/dipendenti/<%= d.id %>/elimina" onclick="return confirm(<%= JSON.stringify(`Eliminare ${d.nome} e TUTTE le sue ore? Se non lavora più, togli la spunta In forza.`) %>)">Elimina</button>
 </form>
 <% } %>
 <section class="riquadro sezione">

@@ -17,7 +17,7 @@
   <h2>Utenti</h2>
   <table><tbody><% for (const u of utenti) { %>
     <tr><td><%= u.nome %></td><td><code><%= u.username %></code></td>
-      <td class="azioni-riga"><% if (u.id !== utente.id) { %><form method="post" action="/impostazioni/utenti/<%= u.id %>/elimina"><button class="link pericolo" onclick="return confirm('Eliminare l\'utente <%= u.username %>?')">Elimina</button></form><% } else { %><span class="muto">sei tu</span><% } %></td></tr>
+      <td class="azioni-riga"><% if (u.id !== utente.id) { %><form method="post" action="/impostazioni/utenti/<%= u.id %>/elimina"><button class="link pericolo" onclick="return confirm(<%= JSON.stringify(`Eliminare l'utente ${u.username}?`) %>)">Elimina</button></form><% } else { %><span class="muto">sei tu</span><% } %></td></tr>
   <% } %></tbody></table>
   <div class="griglia griglia-2 sezione">
     <form method="post" action="/impostazioni/utenti" class="modulo"><h3>Nuovo utente</h3>

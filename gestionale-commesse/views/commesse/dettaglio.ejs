@@ -117,7 +117,7 @@
   <h2>Riconoscimento automatico</h2>
   <p>Parole chiave: <% for (const p of (c.parole_chiave || '').split('\n').filter(Boolean)) { %><code><%= p %></code> <% } %><% if (!c.parole_chiave) { %><span class="muto">nessuna, le bolle non verranno riconosciute.</span><% } %></p>
   <% if (c.note) { %><p><strong>Note:</strong> <%= c.note %></p><% } %>
-  <form method="post" action="/commesse/<%= c.id %>/elimina" onsubmit="return confirm('Eliminare la commessa <%= c.codice %>? Ore, spese e varianti vengono cancellate, le righe di fattura tornano da assegnare.')">
+  <form method="post" action="/commesse/<%= c.id %>/elimina" onsubmit="return confirm(<%= JSON.stringify(`Eliminare la commessa ${c.codice}? Ore, spese e varianti vengono cancellate, le righe di fattura tornano da assegnare.`) %>)">
     <button class="link pericolo">Elimina commessa</button>
   </form>
 </section>

@@ -12,6 +12,10 @@ function ultimoGiorno(mese) {
  * Passare a "generale" crea un costo generale sul mese della fattura; uscirne lo elimina.
  */
 function assegnaRiga(db, rigaId, { stato, quote = [], metodo }) {
+  const dir = db.prepare('SELECT f.direzione FROM righe r JOIN fatture f ON f.id = r.fattura_id WHERE r.id = ?').get(rigaId)?.direzione;
+  if (stato === 'generale' && dir === 'emessa') {
+    throw Object.assign(new Error('Le righe delle fatture emesse sono ricavi: non possono andare nei costi generali.'), { utente: true });
+  }
   transazione(db, () => {
     db.prepare('DELETE FROM assegnazioni WHERE riga_id = ?').run(rigaId);
     db.prepare('DELETE FROM costi_generali WHERE riga_id = ?').run(rigaId);

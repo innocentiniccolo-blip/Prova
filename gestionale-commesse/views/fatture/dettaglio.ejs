@@ -21,7 +21,7 @@
       <div><strong><%= r.numero_linea %>. <%= r.descrizione || '(senza descrizione)' %></strong>
         <div class="muto piccolo"><%= r.quantita != null ? `${f.num(r.quantita)} × ${f.euro(r.prezzo)}` : '' %><%= r.ddt ? ` · DDT ${r.ddt}` : '' %> · IVA <%= f.num(r.aliquota) %>%</div></div>
       <div class="num"><strong><%= f.euro(r.importo) %></strong><div class="piccolo">
-        <% if (r.stato === 'assegnata') { %><%- r.assegnazioni.map((a) => `<a href="/commesse/${a.commessa_id}">${a.codice} ${a.nome.replace(/</g, '&lt;')}</a>${a.quota < 1 ? ` ${f.perc(a.quota * 100)}` : ''}`).join(', ') %>
+        <% if (r.stato === 'assegnata') { %><% r.assegnazioni.forEach((a, i) => { %><%= i ? ', ' : '' %><a href="/commesse/<%= a.commessa_id %>"><%= a.codice %> <%= a.nome %></a><%= a.quota < 1 ? ` ${f.perc(a.quota * 100)}` : '' %><% }) %>
         <% } else if (r.stato === 'generale') { %>Costi generali<% } else if (r.stato === 'ignorata') { %><span class="muto">Ignorata</span><% } else { %><span class="pillola">Da assegnare</span><% } %>
       </div></div>
     </div>

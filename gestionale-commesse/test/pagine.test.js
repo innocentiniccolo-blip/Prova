@@ -122,3 +122,15 @@ test('conguaglio cedolino salvato sul dipendente giusto', async () => {
   assert.deepEqual({ ...t.db.prepare('SELECT dipendente_id, mese, costo_reale FROM conguagli').get() }, { dipendente_id: 3, mese: '2026-03', costo_reale: 2150.5 });
   await t.chiudi();
 });
+
+test('una riga di fattura emessa non può finire nei costi generali', async () => {
+  const t = await avvia();
+  await t.accedi();
+  t.db.prepare("INSERT INTO fatture (id, direzione, piva_controparte, denominazione, numero, data) VALUES (1, 'emessa', '9', 'Cliente', '1', '2026-05-20')").run();
+  t.db.prepare("INSERT INTO righe (id, fattura_id, descrizione, importo) VALUES (1, 1, 'SAL 1', 5000)").run();
+  await t.req('POST', '/fatture/coda', { righe: '1', azione: 'generale' });
+  assert.equal(t.db.prepare('SELECT COUNT(*) n FROM costi_generali').get().n, 0);
+  assert.equal(t.db.prepare('SELECT stato FROM righe').get().stato, 'da_assegnare');
+  assert.match((await t.req('GET', '/fatture/coda')).testo, /ricav/);
+  await t.chiudi();
+});

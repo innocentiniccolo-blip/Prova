@@ -49,12 +49,17 @@ module.exports = function rotte(db) {
     const commessa = id(req.body.commessa_id);
     if (!ids.length) { avvisa(req, 'Seleziona almeno una riga.'); return res.redirect('/fatture/coda'); }
     if (azione === 'assegna' && !commessa) { avvisa(req, 'Scegli la commessa a cui assegnare le righe.'); return res.redirect('/fatture/coda'); }
+    let fatte = 0;
+    const saltate = new Set();
     for (const rid of ids) {
-      if (azione === 'assegna') assegnaRiga(db, rid, { stato: 'assegnata', quote: [{ commessa_id: commessa, quota: 1 }] });
-      else if (azione === 'generale') assegnaRiga(db, rid, { stato: 'generale' });
-      else if (azione === 'ignora') assegnaRiga(db, rid, { stato: 'ignorata' });
+      try {
+        if (azione === 'assegna') assegnaRiga(db, rid, { stato: 'assegnata', quote: [{ commessa_id: commessa, quota: 1 }] });
+        else if (azione === 'generale') assegnaRiga(db, rid, { stato: 'generale' });
+        else if (azione === 'ignora') assegnaRiga(db, rid, { stato: 'ignorata' });
+        fatte++;
+      } catch (e) { if (!e.utente) throw e; saltate.add(e.message); }
     }
-    avvisa(req, `${ids.length} righe aggiornate.`);
+    avvisa(req, `${fatte} righe aggiornate.${saltate.size ? ` ${[...saltate].join(' ')}` : ''}`);
     res.redirect('/fatture/coda');
   });
 
@@ -89,8 +94,10 @@ module.exports = function rotte(db) {
     // Una sola commessa senza percentuale = 100%; più commesse senza percentuali = parti uguali
     const senzaPerc = scelte.every((q) => !q.p);
     const quote = scelte.map((q) => ({ commessa_id: q.commessa_id, quota: senzaPerc ? 1 : numero(q.p) })).filter((q) => q.quota > 0);
-    assegnaRiga(db, riga.id, { stato, quote, metodo: METODI[req.body.metodo] ? req.body.metodo : undefined });
-    avvisa(req, 'Riga aggiornata.');
+    try {
+      assegnaRiga(db, riga.id, { stato, quote, metodo: METODI[req.body.metodo] ? req.body.metodo : undefined });
+      avvisa(req, 'Riga aggiornata.');
+    } catch (e) { if (!e.utente) throw e; avvisa(req, e.message); }
     res.redirect(`/fatture/${riga.fattura_id}#riga-${riga.id}`);
   });
 

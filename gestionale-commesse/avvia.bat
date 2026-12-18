@@ -14,8 +14,8 @@ if errorlevel 1 (
 if not exist node_modules (
   echo  Primo avvio: installo i componenti, serve internet per qualche minuto...
   call npm install --omit=dev
-  if errorlevel 1 ( echo Installazione non riuscita. & pause & exit /b 1 )
+  if errorlevel 1 ( echo  Installazione non riuscita. & pause & exit /b 1 )
 )
-start "" http://localhost:3100
+set APRI_BROWSER=1
 node --disable-warning=ExperimentalWarning src\server.js
 pause

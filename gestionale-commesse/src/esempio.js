@@ -56,19 +56,19 @@ function caricaEsempio(db, anno = new Date().getFullYear()) {
       .map((d) => Number(dip.run(...d).lastInsertRowid));
     const ore = db.prepare('INSERT OR IGNORE INTO ore (dipendente_id, commessa_id, data, ore) VALUES (?, ?, ?, ?)');
     const periodi = [
-      [`${P}-014`, `${P}-10-01`, `${A}-02-27`, [0, 1, 3]], [`${A}-001`, `${A}-02-02`, `${A}-11-27`, [1, 3]], [`${A}-002`, `${A}-03-10`, `${A}-12-12`, [2, 0]],
-      [`${A}-003`, `${A}-06-03`, `${A}-10-31`, [0, 3]], [`${A}-004`, `${A}-09-01`, `${A}-12-12`, [2, 1, 3]], [`${A}-005`, `${A}-04-01`, `${A}-05-15`, [2]],
+      [`${P}-014`, `${P}-10-01`, `${A}-02-27`, [0, 1, 3], 0.17], [`${A}-001`, `${A}-02-02`, `${A}-11-27`, [1, 3], 0.07], [`${A}-002`, `${A}-03-10`, `${A}-12-12`, [2, 0], 0.13],
+      [`${A}-003`, `${A}-06-03`, `${A}-10-31`, [0, 3], 0.15], [`${A}-004`, `${A}-09-01`, `${A}-12-12`, [2, 1, 3], 0.33], [`${A}-005`, `${A}-04-01`, `${A}-05-15`, [2], 0.35],
     ];
     const oggi = new Date().toISOString().slice(0, 10);
-    for (const [cod, da, a, squadra] of periodi) {
+    for (const [cod, da, a, squadra, prob] of periodi) {
       for (let d = new Date(`${da}T00:00:00Z`); d <= new Date(`${a}T00:00:00Z`); d.setUTCDate(d.getUTCDate() + 1)) {
         const g = d.getUTCDay();
         const iso = d.toISOString().slice(0, 10);
         if (g === 0 || g === 6 || iso > oggi) continue;
-        for (const i of squadra) if (rnd() < 0.55) ore.run(D[i], K[cod], iso, rnd() < 0.8 ? 8 : 4);
+        for (const i of squadra) if (rnd() < prob) ore.run(D[i], K[cod], iso, rnd() < 0.8 ? 8 : 4);
       }
     }
-    db.prepare("INSERT INTO conguagli (dipendente_id, mese, costo_reale) VALUES (?, ?, 4630), (?, ?, 4410)").run(D[0], `${A}-07`, D[0], `${A}-08`);
+    db.prepare("INSERT INTO conguagli (dipendente_id, mese, costo_reale) VALUES (?, ?, 1890), (?, ?, 1640)").run(D[0], `${A}-07`, D[0], `${A}-08`);
 
     // Fornitori segnati come subappaltatori prima dell'import
     db.prepare("INSERT INTO fornitori (piva, denominazione, tipo, durc_scadenza, telefono) VALUES ('03322110987', 'Cartongessi Toscana Srl', 'subappaltatore', ?, '055 1234567'), ('04455667788', 'Elettrica Sereni & C. snc', 'subappaltatore', ?, '055 7654321')")
@@ -142,6 +142,7 @@ function caricaEsempio(db, anno = new Date().getFullYear()) {
   em(cliente('Valdarno Tech Srl', '06677889900'), `${A}-10-31`, [{ descrizione: 'Rasatura e tinteggiatura uffici viale Diaz', importo: 18900, aliquota: 22 }], '');
   em(cliente('Giulia Neri', 'NREGLI80D44A390W'), `${A}-11-15`, [{ descrizione: 'SAL 1 cappotto termico via dei Mille', importo: 22000, aliquota: 10 }], '');
   em(cliente('Mario Rossi', 'RSSMRA60C03L123Z'), `${A}-11-30`, [{ descrizione: 'SAL 2 ristrutturazione', importo: 9000, aliquota: 10 }], '');
+  em(cliente('Luca Bianchi', 'BNCLCU70A01D612X'), `${A}-12-05`, [{ descrizione: 'SAL 2 tinteggiatura villa via Dante', importo: 6500, aliquota: 10 }], '');
 
   importaFile(db, file);
 

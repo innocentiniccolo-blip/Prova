@@ -7,8 +7,9 @@
   const colore = (k) => css.getPropertyValue(`--c-${k}`).trim();
   // Ordine fisso dei colori per le commesse: il colore segue la posizione nella legenda della torta
   const PALETTE = ['#257de0', '#f47230', '#00b894', '#f2a600', '#ee7fac', '#008a17', '#6a4ce2', '#ec4647'];
-  const euro = new Intl.NumberFormat('it-IT', { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 });
-  const euro2 = new Intl.NumberFormat('it-IT', { style: 'currency', currency: 'EUR' });
+  const euro = new Intl.NumberFormat('it-IT', { style: 'currency', currency: 'EUR', maximumFractionDigits: 0, useGrouping: 'always' });
+  const euro2 = new Intl.NumberFormat('it-IT', { style: 'currency', currency: 'EUR', useGrouping: 'always' });
+  const corto = (t) => (t.length > 26 ? `${t.slice(0, 25)}…` : t);
   Chart.defaults.font.family = "'Barlow', system-ui, sans-serif";
   Chart.defaults.font.size = 13;
   Chart.defaults.color = '#4A5866';
@@ -48,8 +49,8 @@
         maintainAspectRatio: false, cutout: '55%',
         plugins: {
           legend: { position: 'right', labels: { usePointStyle: true, boxWidth: 10,
-            generateLabels: (ch) => Chart.overrides.doughnut.plugins.legend.labels.generateLabels(ch).map((l, i) => ({ ...l, text: `${l.text}  ${euro.format(voci[i].valore)}` })) } },
-          tooltip: { callbacks: { label: (c) => ` ${euro2.format(c.parsed)} (${(c.parsed / tot * 100).toFixed(1).replace('.', ',')}%)` } },
+            generateLabels: (ch) => Chart.overrides.doughnut.plugins.legend.labels.generateLabels(ch).map((l, i) => ({ ...l, text: `${corto(l.text)}  ${euro.format(voci[i].valore)}` })) } },
+          tooltip: { callbacks: { title: (it) => voci[it[0].dataIndex].etichetta, label: (c) => ` ${euro2.format(c.parsed)} (${(c.parsed / tot * 100).toFixed(1).replace('.', ',')}%)` } },
         },
       },
     });

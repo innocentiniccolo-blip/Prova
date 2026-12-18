@@ -1,6 +1,6 @@
 'use strict';
-const fmtEuro = new Intl.NumberFormat('it-IT', { style: 'currency', currency: 'EUR', minimumFractionDigits: 2, maximumFractionDigits: 2 });
-const fmtNum = new Intl.NumberFormat('it-IT', { maximumFractionDigits: 2 });
+const fmtEuro = new Intl.NumberFormat('it-IT', { style: 'currency', currency: 'EUR', minimumFractionDigits: 2, maximumFractionDigits: 2, useGrouping: 'always' });
+const fmtNum = new Intl.NumberFormat('it-IT', { maximumFractionDigits: 2, useGrouping: 'always' });
 
 /** € 1.234,56 (anche per numeri piccoli usa il separatore delle migliaia) */
 function euro(n) {

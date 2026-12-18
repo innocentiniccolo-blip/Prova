@@ -49,8 +49,8 @@
 
 <div class="cifre">
   <% if (d.vista === 'anno') { %>
-  <div class="riquadro"><div class="etichetta">Fatturato <%= finoA %> <%= d.anno %></div><div class="valore"><%= f.euro(k.fatturato) %></div></div>
-  <div class="riquadro"><div class="etichetta">Costi <%= finoA %> <%= d.anno %></div><div class="valore"><%= f.euro(k.costi) %></div></div>
+  <div class="riquadro"><div class="etichetta">Fatturato gen–<%= finoA %> <%= d.anno %></div><div class="valore"><%= f.euro(k.fatturato) %></div></div>
+  <div class="riquadro"><div class="etichetta">Costi gen–<%= finoA %> <%= d.anno %></div><div class="valore"><%= f.euro(k.costi) %></div></div>
   <div class="riquadro"><div class="etichetta">Preventivi approvati nel <%= d.anno %></div><div class="valore"><%= f.euro(k.preventivi_approvati) %></div></div>
   <% } else { %>
   <div class="riquadro"><div class="etichetta">Valore commesse in corso</div><div class="valore"><%= f.euro(k.preventivi_approvati) %></div></div>

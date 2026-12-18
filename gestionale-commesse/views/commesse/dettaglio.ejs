@@ -1,0 +1,124 @@
+<%- include('../partials/testa') %>
+<% const base = Math.max(c.ricavo_previsto, c.costi_totali);
+   const w = (v) => base > 0 ? (Math.max(0, v) / base * 100).toFixed(2) : 0;
+   const margine = c.ricavo_previsto - c.costi_totali; %>
+<div class="testata">
+  <div>
+    <h1><%= c.codice %> <%= c.nome %></h1>
+    <p><span class="stato stato-<%= c.stato %>"><%= c.stato %></span> <%= [c.cliente, c.indirizzo].filter(Boolean).join(' · ') %>
+      <% if (c.data_inizio) { %> · lavori dal <%= f.data(c.data_inizio) %><%= c.data_fine ? ` al ${f.data(c.data_fine)}` : '' %><% } %></p>
+  </div>
+  <div class="azioni"><a class="bottone secondario" href="/commesse/<%= c.id %>/modifica">Modifica</a></div>
+</div>
+
+<section class="livella" aria-label="Utile della commessa">
+  <div>
+    <div class="cifra <%= c.utile_previsto < 0 ? 'neg' : '' %>"><%= f.euro(c.utile_previsto) %></div>
+    <div class="didascalia">Utile previsto (<%= f.perc(c.margine_previsto * 100) %> del valore)<br><%= c.costi_previsti != null ? `su costi previsti di ${f.euro(c.costi_previsti)}` : 'calcolato sui costi sostenuti finora: inserisci i costi previsti per una stima migliore' %></div>
+  </div>
+  <div>
+    <div class="barra-soldi" role="img" aria-label="Valore della commessa diviso tra costi sostenuti e margine rimasto">
+      <% for (const k of CATEGORIE_COSTO) { if (c.costi[k]) { %><span class="c-<%= k %>" style="width:<%= w(c.costi[k]) %>%" title="<%= ETICHETTE[k] %>: <%= f.euro(c.costi[k]) %>"></span><% } } %>
+      <% if (margine > 0) { %><span class="c-utile" style="width:<%= w(margine) %>%" title="Margine rimasto: <%= f.euro(margine) %>"></span><% } %>
+    </div>
+    <div class="legenda">
+      <% for (const k of CATEGORIE_COSTO) { if (c.costi[k]) { %><span><i class="c-<%= k %>"></i><%= ETICHETTE[k] %> <strong class="num"><%= f.euro(c.costi[k]) %></strong></span><% } } %>
+      <span><i class="c-utile"></i>Margine rimasto <strong class="num"><%= f.euro(margine) %></strong></span>
+    </div>
+  </div>
+</section>
+
+<div class="cifre">
+  <div class="riquadro"><div class="etichetta">Valore (preventivo + varianti)</div><div class="valore"><%= f.euro(c.ricavo_previsto) %></div></div>
+  <div class="riquadro"><div class="etichetta">Costi sostenuti</div><div class="valore"><%= f.euro(c.costi_totali) %></div><% if (c.avanzamento != null) { %><div class="muto piccolo"><%= f.perc(c.avanzamento * 100) %> dei costi previsti</div><% } %></div>
+  <div class="riquadro"><div class="etichetta">Fatturato</div><div class="valore"><%= f.euro(c.fatturato) %></div><div class="muto piccolo">da fatturare <%= f.euro(c.da_fatturare) %></div></div>
+  <div class="riquadro"><div class="etichetta">Utile reale (fatturato − costi)</div><div class="valore <%= c.utile_reale < 0 ? 'neg' : 'pos' %>"><%= f.euro(c.utile_reale) %></div></div>
+</div>
+
+<div class="griglia griglia-2 sezione">
+  <section class="riquadro" id="varianti">
+    <h2>Preventivo e varianti</h2>
+    <table><tbody>
+      <tr><td>Preventivo approvato<%= c.data_approvazione ? ` il ${f.data(c.data_approvazione)}` : '' %></td><td class="num"><%= f.euro(c.preventivo) %></td><td></td></tr>
+      <% for (const v of varianti) { %>
+      <tr><td><%= f.data(v.data) %> <%= v.descrizione %></td><td class="num"><%= f.euro(v.importo) %></td>
+        <td class="azioni-riga"><form method="post" action="/commesse/<%= c.id %>/varianti/<%= v.id %>/elimina"><button class="link pericolo" onclick="return confirm('Eliminare la variante?')">Elimina</button></form></td></tr>
+      <% } %>
+    </tbody><tfoot><tr><td>Totale</td><td class="num"><%= f.euro(c.ricavo_previsto) %></td><td></td></tr></tfoot></table>
+    <details class="apri"><summary>Aggiungi variante o extra</summary>
+      <form method="post" action="/commesse/<%= c.id %>/varianti" class="in-linea">
+        <label>Data <input type="date" name="data" value="<%= f.oggi() %>"></label>
+        <label>Descrizione <input name="descrizione" required></label>
+        <label>Importo € <input name="importo" class="num" inputmode="decimal" required><span class="aiuto">Negativo per una riduzione</span></label>
+        <button class="bottone">Aggiungi</button>
+      </form></details>
+  </section>
+
+  <section class="riquadro" id="spese">
+    <h2>Spese varie</h2>
+    <p class="muto piccolo">Costi senza fattura elettronica: scontrini, noleggi pagati con carta, smaltimenti…</p>
+    <% if (spese.length) { %><table><tbody>
+      <% for (const s of spese) { %>
+      <tr><td><%= f.data(s.data) %> <%= s.descrizione %></td><td class="num"><%= f.euro(s.importo) %></td>
+        <td class="azioni-riga"><form method="post" action="/commesse/<%= c.id %>/spese/<%= s.id %>/elimina"><button class="link pericolo" onclick="return confirm('Eliminare la spesa?')">Elimina</button></form></td></tr>
+      <% } %></tbody></table><% } %>
+    <details class="apri"><summary>Aggiungi spesa</summary>
+      <form method="post" action="/commesse/<%= c.id %>/spese" class="in-linea">
+        <label>Data <input type="date" name="data" value="<%= f.oggi() %>"></label>
+        <label>Descrizione <input name="descrizione" required></label>
+        <label>Importo € (senza IVA) <input name="importo" class="num" inputmode="decimal" required></label>
+        <button class="bottone">Aggiungi</button>
+      </form></details>
+  </section>
+</div>
+
+<section class="sezione">
+  <h2>Fatture e bolle assegnate</h2>
+  <% if (!righe.length) { %><p class="riquadro muto">Nessuna riga di fattura assegnata. Importa le fatture da <a href="/fatture">Fatture e bolle</a>.</p><% } else { %>
+  <div class="tabella-guscio"><table>
+    <thead><tr><th>Data</th><th>Da / a</th><th>Descrizione</th><th>Tipo</th><th>Come</th><th class="num">Importo</th></tr></thead>
+    <tbody><% for (const x of righe) { %>
+      <tr><td><%= f.data(x.data) %></td><td><a href="/fatture/<%= x.fattura_id %>"><%= x.denominazione %> n. <%= x.numero %></a></td><td><%= x.descrizione %><%= x.quota < 1 ? ` (quota ${f.perc(x.quota * 100)})` : '' %></td>
+        <td><%= x.direzione === 'emessa' ? 'Fattura emessa' : x.tipo_fornitore === 'subappaltatore' ? 'Subappalto' : 'Materiali' %></td>
+        <td class="muto piccolo"><%= { parola: 'parola chiave', ddt: 'bolla', causale: 'causale', manuale: 'a mano' }[x.origine] || x.origine %></td>
+        <td class="num"><%= f.euro(x.importo) %></td></tr>
+    <% } %></tbody>
+  </table></div><% } %>
+</section>
+
+<div class="griglia griglia-2 sezione">
+  <section class="riquadro">
+    <h2>Manodopera</h2>
+    <% if (!ore.length) { %><p class="muto">Nessuna ora segnata. <a href="/ore">Segna le ore</a>.</p><% } else { %>
+    <table><thead><tr><th>Dipendente</th><th>Periodo</th><th class="num">Ore</th></tr></thead><tbody>
+      <% for (const o of ore) { %><tr><td><%= o.nome %></td><td class="muto piccolo"><%= f.data(o.dal) %> – <%= f.data(o.al) %></td><td class="num"><%= f.num(o.ore) %></td></tr><% } %>
+    </tbody><tfoot><tr><td colspan="2">Totale: <%= f.num(totOre) %> ore</td><td class="num"><%= f.euro(costoManodopera) %></td></tr></tfoot></table><% } %>
+  </section>
+  <section class="riquadro">
+    <h2>Quota di costi generali</h2>
+    <% if (!quoteGenerali.length) { %><p class="muto">Nessun costo generale ripartito su questa commessa.</p><% } else { %>
+    <table><tbody><% for (const g of quoteGenerali) { %><tr><td><a href="/costi-generali/<%= g.id %>"><%= g.descrizione %></a></td><td class="num"><%= f.euro(g.importo) %></td></tr><% } %></tbody>
+    <tfoot><tr><td>Totale</td><td class="num"><%= f.euro(c.costi.generali) %></td></tr></tfoot></table><% } %>
+  </section>
+</div>
+
+<% if (contratti.length || crediti.length) { %>
+<div class="griglia griglia-2 sezione">
+  <% if (contratti.length) { %><section class="riquadro"><h2>Subappalti</h2><table><tbody>
+    <% for (const s of contratti) { %><tr><td><a href="/subappaltatori/<%= s.fornitore_id %>"><%= s.denominazione %></a> <span class="muto"><%= s.descrizione %></span></td><td class="num"><%= f.euro(s.importo) %></td></tr><% } %>
+  </tbody></table></section><% } %>
+  <% if (crediti.length) { %><section class="riquadro"><h2>Crediti edilizi collegati</h2><table><tbody>
+    <% for (const x of crediti) { %><tr><td><a href="/crediti/<%= x.id %>"><%= x.tipo %></a> <span class="muto"><%= x.descrizione %></span></td><td class="num"><%= f.euro(x.importo) %></td></tr><% } %>
+  </tbody></table></section><% } %>
+</div>
+<% } %>
+
+<section class="riquadro sezione">
+  <h2>Riconoscimento automatico</h2>
+  <p>Parole chiave: <% for (const p of (c.parole_chiave || '').split('\n').filter(Boolean)) { %><code><%= p %></code> <% } %><% if (!c.parole_chiave) { %><span class="muto">nessuna, le bolle non verranno riconosciute.</span><% } %></p>
+  <% if (c.note) { %><p><strong>Note:</strong> <%= c.note %></p><% } %>
+  <form method="post" action="/commesse/<%= c.id %>/elimina" onsubmit="return confirm('Eliminare la commessa <%= c.codice %>? Ore, spese e varianti vengono cancellate, le righe di fattura tornano da assegnare.')">
+    <button class="link pericolo">Elimina commessa</button>
+  </form>
+</section>
+<%- include('../partials/piede') %>

@@ -1,0 +1,38 @@
+<%- include('../partials/testa') %>
+<div class="testata">
+  <div><h1>Commesse</h1><p>Ogni cantiere con valore, costi e utile. Clicca su una commessa per il dettaglio.</p></div>
+  <div class="azioni"><a class="bottone" href="/commesse/nuova">Nuova commessa</a></div>
+</div>
+<nav class="selettore" aria-label="Filtra per stato">
+  <a href="/commesse" aria-current="<%= !filtro %>">Tutte</a>
+  <% for (const s of ['attiva', 'preventivo', 'chiusa', 'persa']) { %><a href="/commesse?stato=<%= s %>" aria-current="<%= filtro === s %>"><%= s[0].toUpperCase() + s.slice(1) %></a><% } %>
+</nav>
+<% if (!elenco.length) { %>
+  <p class="riquadro sezione">Nessuna commessa qui. <a href="/commesse/nuova">Crea una commessa</a>.</p>
+<% } else { %>
+<div class="tabella-guscio sezione"><table>
+  <thead><tr><th>Codice</th><th>Commessa</th><th>Stato</th><th class="num">Valore</th><th class="num">Costi</th><th class="num">Fatturato</th><th class="num">Utile previsto</th><th class="num">Margine</th><th class="num">Utile reale</th></tr></thead>
+  <tbody>
+  <% for (const c of elenco) { %>
+    <tr>
+      <td><a href="/commesse/<%= c.id %>"><%= c.codice %></a></td>
+      <td><strong><%= c.nome %></strong><div class="muto piccolo"><%= [c.cliente, c.indirizzo].filter(Boolean).join(', ') %></div></td>
+      <td><span class="stato stato-<%= c.stato %>"><%= c.stato %></span></td>
+      <td class="num"><%= f.euro(c.ricavo_previsto) %></td>
+      <td class="num"><%= f.euro(c.costi_totali) %></td>
+      <td class="num"><%= f.euro(c.fatturato) %></td>
+      <td class="num <%= c.utile_previsto < 0 ? 'neg' : '' %>"><%= f.euro(c.utile_previsto) %></td>
+      <td class="num"><%= f.perc(c.margine_previsto * 100) %></td>
+      <td class="num <%= c.utile_reale < 0 ? 'neg' : 'pos' %>"><%= f.euro(c.utile_reale) %></td>
+    </tr>
+  <% } %>
+  </tbody>
+  <tfoot><tr><td colspan="3">Totale</td>
+    <td class="num"><%= f.euro(elenco.reduce((s, c) => s + c.ricavo_previsto, 0)) %></td>
+    <td class="num"><%= f.euro(elenco.reduce((s, c) => s + c.costi_totali, 0)) %></td>
+    <td class="num"><%= f.euro(elenco.reduce((s, c) => s + c.fatturato, 0)) %></td>
+    <td class="num"><%= f.euro(elenco.reduce((s, c) => s + c.utile_previsto, 0)) %></td><td></td>
+    <td class="num"><%= f.euro(elenco.reduce((s, c) => s + c.utile_reale, 0)) %></td></tr></tfoot>
+</table></div>
+<% } %>
+<%- include('../partials/piede') %>

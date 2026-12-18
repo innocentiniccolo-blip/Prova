@@ -7,6 +7,7 @@ async function avvia() {
   const db = apriDb(':memory:');
   const app = creaApp({ db, segreto: 'test' });
   const server = await new Promise((r) => { const s = app.listen(0, '127.0.0.1', () => r(s)); });
+  server.unref(); // se un test fallisce il processo termina comunque
   const base = `http://127.0.0.1:${server.address().port}`;
   let cookie = '';
   async function req(metodo, path, corpo) {

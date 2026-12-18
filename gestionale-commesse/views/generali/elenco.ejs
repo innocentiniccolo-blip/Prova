@@ -1,0 +1,24 @@
+<%- include('../partials/testa') %>
+<div class="testata"><div><h1>Costi generali</h1><p>Costi della ditta che non appartengono a un solo cantiere (commercialista, assicurazioni, furgoni…). Ognuno viene diviso sulle commesse col metodo che scegli, e puoi cambiarlo quando vuoi.</p></div>
+  <div class="azioni"><form method="get" class="in-linea"><label>Anno <input type="number" name="anno" value="<%= anno %>" style="width:100px" onchange="this.form.submit()"></label></form>
+  <a class="bottone" href="/costi-generali/nuovo">Nuovo costo generale</a></div></div>
+<% if (!costi.length) { %><p class="riquadro">Nessun costo generale nel <%= anno %>. <a href="/costi-generali/nuovo">Aggiungi il primo</a>, ad esempio la parcella annuale del commercialista.</p><% } else { %>
+<div class="tabella-guscio"><table>
+  <thead><tr><th>Costo</th><th>Periodo</th><th>Metodo di ripartizione</th><th>Come è stato diviso</th><th class="num">Importo</th></tr></thead>
+  <tbody><% for (const g of costi) { %>
+    <tr><td><a href="/costi-generali/<%= g.id %>"><%= g.descrizione %></a><div class="muto piccolo"><%= g.categoria %></div></td>
+      <td class="piccolo"><%= f.data(g.data_da) %> – <%= f.data(g.data_a) %></td>
+      <td class="piccolo"><%= METODI[g.metodo] %></td>
+      <td class="piccolo"><% for (const q of g.quote.slice(0, 4)) { %><div class="<%= q.nonRipartito ? 'neg' : '' %>"><%= q.nome %>: <%= f.euro(q.importo) %></div><% } %><%= g.quote.length > 4 ? `e altre ${g.quote.length - 4}` : '' %></td>
+      <td class="num"><%= f.euro(g.importo) %></td></tr>
+  <% } %></tbody>
+  <tfoot><tr><td colspan="4">Totale</td><td class="num"><%= f.euro(costi.reduce((s, g) => s + g.importo, 0)) %></td></tr></tfoot>
+</table></div>
+<details class="apri"><summary>Cambia il metodo a tutti i costi del <%= anno %></summary>
+  <form method="post" action="/costi-generali/metodo-anno" class="in-linea"><input type="hidden" name="anno" value="<%= anno %>">
+    <label>Nuovo metodo <select name="metodo"><% for (const [k, v] of Object.entries(METODI)) { if (k !== 'manuale') { %><option value="<%= k %>"><%= v %></option><% } } %></select></label>
+    <button class="bottone secondario">Applica</button></form>
+  <p class="muto piccolo">I costi con percentuali manuali non vengono toccati.</p>
+</details>
+<% } %>
+<%- include('../partials/piede') %>

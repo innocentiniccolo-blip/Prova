@@ -1,0 +1,39 @@
+<%- include('../partials/testa') %>
+<div class="testata"><div><h1>Ore di lavoro</h1><p>Segna le ore di ogni dipendente sui cantieri: il costo finisce da solo sulle commesse.</p></div></div>
+<%- include('_schede') %>
+<% if (!dipendenti.length) { %>
+  <p class="riquadro sezione">Non ci sono dipendenti. <a href="/ore/dipendenti">Aggiungi i dipendenti con il loro costo orario</a>.</p>
+<% } else { %>
+<div class="testata sezione">
+  <div class="azioni">
+    <a class="bottone secondario piccolo" href="/ore?settimana=<%= prec %>&dipendente=<%= dip.id %>">Settimana prima</a>
+    <strong>Settimana dal <%= f.data(giorni[0]) %> al <%= f.data(giorni[6]) %></strong>
+    <a class="bottone secondario piccolo" href="/ore?settimana=<%= succ %>&dipendente=<%= dip.id %>">Settimana dopo</a>
+  </div>
+  <form method="get" class="in-linea"><input type="hidden" name="dipendente" value="<%= dip.id %>"><label>Vai alla settimana del <input type="date" name="settimana" value="<%= settimana %>" onchange="this.form.submit()"></label></form>
+</div>
+<nav class="selettore" aria-label="Dipendente">
+  <% for (const d of dipendenti) { %><a href="/ore?settimana=<%= settimana %>&dipendente=<%= d.id %>" aria-current="<%= d.id === dip.id %>"><%= d.nome %><%= totali.get(d.id) ? ` · ${f.num(totali.get(d.id))} h` : '' %></a><% } %>
+</nav>
+<% if (!righe.length) { %>
+  <p class="riquadro sezione">Nessuna commessa attiva su cui segnare le ore. <a href="/commesse/nuova">Crea una commessa</a>.</p>
+<% } else { %>
+<form method="post" action="/ore?settimana=<%= settimana %>&dipendente=<%= dip.id %>" class="sezione">
+  <div class="tabella-guscio"><table class="griglia-ore">
+    <thead><tr><th>Commessa</th><% giorni.forEach((g, i) => { %><th class="num <%= i > 4 ? 'weekend' : '' %>"><%= GIORNI[i] %> <%= g.slice(8) %></th><% }) %><th class="num">Totale</th></tr></thead>
+    <tbody>
+    <% for (const c of righe) { let tot = 0; %>
+      <tr><td><%= c.codice %> <%= c.nome %><%= c.stato !== 'attiva' ? ` (${c.stato})` : '' %></td>
+      <% giorni.forEach((g, i) => { const v = valori[`${c.id}|${g}`]; tot += v || 0; %>
+        <td class="<%= i > 4 ? 'weekend' : '' %>"><input name="ore[c<%= c.id %>][<%= g %>]" value="<%= v ? f.num(v) : '' %>" inputmode="decimal" aria-label="Ore <%= c.nome %> <%= GIORNI[i] %> <%= f.data(g) %>"></td>
+      <% }) %>
+        <td class="num"><strong><%= tot ? f.num(tot) : '' %></strong></td></tr>
+    <% } %>
+    </tbody>
+    <tfoot><tr><td>Totale giorno</td><% giorni.forEach((g) => { const t = righe.reduce((s, c) => s + (valori[`${c.id}|${g}`] || 0), 0); %><td class="num"><%= t ? f.num(t) : '' %></td><% }) %>
+      <td class="num"><%= f.num(Object.values(valori).reduce((s, v) => s + v, 0)) %></td></tr></tfoot>
+  </table></div>
+  <p class="azioni"><button class="bottone">Salva ore di <%= dip.nome %></button> <span class="muto piccolo">Costo orario <%= f.euro(dip.costo_orario) %>. Lascia vuoto o metti 0 per cancellare.</span></p>
+</form>
+<% } } %>
+<%- include('../partials/piede') %>

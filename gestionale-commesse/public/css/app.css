@@ -175,3 +175,12 @@ code { background: #E4E9EC; padding: 1px 5px; border-radius: 3px; font-size: .9e
   .guscio { display: block; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+
+/* Colori delle categorie di costo (palette validata per daltonismo, ordine fisso) */
+:root { --c-materiali: #257de0; --c-subappalti: #f47230; --c-manodopera: #00b894; --c-spese: #f2a600; --c-generali: #ee7fac; --c-utile: #2E7D4F; }
+.c-materiali { background: var(--c-materiali); } .c-subappalti { background: var(--c-subappalti); } .c-manodopera { background: var(--c-manodopera); }
+.c-spese { background: var(--c-spese); } .c-generali { background: var(--c-generali); } .c-utile { background: var(--c-utile); }
+.barra-soldi { gap: 2px; background: #fff; }
+.barra-soldi span:last-child { border-radius: 0 4px 4px 0; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+.selettore + form select, .testata select { padding: 7px 10px; }

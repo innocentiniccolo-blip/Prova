@@ -1,0 +1,15 @@
+<%- include('../partials/testa') %>
+<div class="testata"><div><h1>Fornitori</h1><p>Creati in automatico dalle fatture ricevute. Segna come <strong>subappaltatore</strong> chi esegue lavorazioni: i suoi costi andranno nella voce Subappalti invece che Materiali.</p></div>
+  <div class="azioni"><a href="/subappaltatori">Torna ai subappaltatori</a></div></div>
+<% if (!fornitori.length) { %><p class="riquadro">Nessun fornitore. Compaiono qui dopo il primo <a href="/fatture">import delle fatture</a>.</p><% } else { %>
+<div class="tabella-guscio"><table>
+  <thead><tr><th>Fornitore</th><th>P.IVA</th><th class="num">Fatture</th><th class="num">Imponibile</th><th>Tipo</th></tr></thead>
+  <tbody><% for (const x of fornitori) { %>
+    <tr id="f<%= x.id %>"><td><% if (x.tipo === 'subappaltatore') { %><a href="/subappaltatori/<%= x.id %>"><%= x.denominazione %></a><% } else { %><%= x.denominazione %><% } %></td><td><%= x.piva %></td>
+      <td class="num"><%= x.n_fatture %></td><td class="num"><%= f.euro(x.imponibile) %></td>
+      <td><form method="post" action="/subappaltatori/fornitori/<%= x.id %>/tipo" class="in-linea">
+        <select name="tipo" onchange="this.form.submit()" aria-label="Tipo di <%= x.denominazione %>"><option value="fornitore" <%= x.tipo === 'fornitore' ? 'selected' : '' %>>Materiali</option><option value="subappaltatore" <%= x.tipo === 'subappaltatore' ? 'selected' : '' %>>Subappaltatore</option></select>
+        <noscript><button class="bottone piccolo">Salva</button></noscript></form></td></tr>
+  <% } %></tbody>
+</table></div><% } %>
+<%- include('../partials/piede') %>

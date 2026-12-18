@@ -32,14 +32,19 @@ function creaApp({ db, segreto }) {
   });
 
   app.use(require('./routes/auth')(db));
+  app.use((req, res, next) => {
+    res.locals.inCoda = db.prepare("SELECT COUNT(*) n FROM righe WHERE stato = 'da_assegnare'").get().n;
+    next();
+  });
   for (const nome of ROTTE) app.use(require(`./routes/${nome}`)(db));
 
   app.use((req, res) => res.status(404).render('errore', { titolo: 'Pagina non trovata', testo: 'L\'indirizzo che hai aperto non esiste.' }));
   app.use((err, req, res, _next) => {
+    if (err.status === 404) return res.status(404).render('errore', { titolo: 'Non trovato', testo: 'L\'elemento che cerchi non esiste o è stato eliminato.' });
     console.error(err);
     res.status(500).render('errore', { titolo: 'Qualcosa non ha funzionato', testo: err.message });
   });
   return app;
 }
-const ROTTE = ['dashboard'];
+const ROTTE = ['dashboard', 'commesse', 'fatture', 'ore', 'generali', 'subappaltatori', 'crediti', 'impostazioni', 'guida'];
 module.exports = { creaApp };

@@ -1,0 +1,26 @@
+<%- include('../partials/testa') %>
+<div class="testata"><div><h1><%= titolo %></h1></div></div>
+<% if (locals.errore) { %><div class="avviso avviso-errore" role="alert"><%= errore %></div><% } %>
+<form method="post" action="<%= c.id ? `/commesse/${c.id}` : '/commesse' %>" class="riquadro modulo">
+  <div class="modulo-griglia">
+    <label>Codice <input name="codice" value="<%= c.codice || '' %>" <%= c.id ? 'readonly' : '' %>><span class="aiuto">Proposto in automatico (anno-numero)</span></label>
+    <label>Nome della commessa <input name="nome" value="<%= c.nome || '' %>" required placeholder="Es. Tinteggiatura condominio Le Querce"></label>
+    <label>Cliente <input name="cliente" value="<%= c.cliente || '' %>"></label>
+    <label>Indirizzo del cantiere <input name="indirizzo" value="<%= c.indirizzo || '' %>" placeholder="Via Roma 12, Montevarchi"></label>
+    <label>Stato <select name="stato"><% for (const [k, v] of Object.entries(STATI)) { %><option value="<%= k %>" <%= c.stato === k ? 'selected' : '' %>><%= v %></option><% } %></select></label>
+  </div>
+  <label>Parole chiave per riconoscere le bolle (una per riga)
+    <textarea name="parole_chiave" rows="3" placeholder="via roma&#10;rossi mario"><%= c.parole_chiave || '' %></textarea>
+    <span class="aiuto">Se una riga di fattura contiene una di queste parole viene assegnata a questa commessa. Se lasci vuoto uso la via dell'indirizzo (es. "via roma"). Evita parole troppo generiche come "roma" da sola.</span>
+  </label>
+  <div class="modulo-griglia">
+    <label>Preventivo approvato (€, senza IVA) <input name="preventivo" class="num" inputmode="decimal" value="<%= c.preventivo != null ? f.num(c.preventivo) : '' %>"></label>
+    <label>Costi previsti (€) <input name="costi_previsti" class="num" inputmode="decimal" value="<%= c.costi_previsti != null ? f.num(c.costi_previsti) : '' %>"><span class="aiuto">Facoltativo: la tua stima dei costi totali. Serve per l'utile previsto e l'avanzamento.</span></label>
+    <label>Data approvazione <input type="date" name="data_approvazione" value="<%= c.data_approvazione || '' %>"></label>
+    <label>Inizio lavori <input type="date" name="data_inizio" value="<%= c.data_inizio || '' %>"></label>
+    <label>Fine lavori <input type="date" name="data_fine" value="<%= c.data_fine || '' %>"></label>
+  </div>
+  <label>Note <textarea name="note"><%= c.note || '' %></textarea></label>
+  <div class="azioni"><button class="bottone" type="submit">Salva commessa</button><a href="<%= c.id ? `/commesse/${c.id}` : '/commesse' %>">Annulla</a></div>
+</form>
+<%- include('../partials/piede') %>

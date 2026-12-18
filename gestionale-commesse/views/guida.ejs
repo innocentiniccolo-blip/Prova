@@ -1,1 +1,120 @@
-<%- include("partials/testa") %><h1>Guida</h1><%- include("partials/piede") %>
+<%- include('partials/testa') %>
+<article class="guida">
+<h1>Guida</h1>
+<p>Il programma risponde a due domande: <strong>quanto sto guadagnando su ogni cantiere</strong> e <strong>quanto ho guadagnato quest'anno</strong>. Per farlo raccoglie i costi da quattro fonti (fatture dei fornitori, ore dei dipendenti, subappalti, costi generali) e li attribuisce alle commesse. Tutti gli importi sono <strong>senza IVA</strong>.</p>
+
+<ol class="indice">
+  <li><a href="#primi-passi">Primi passi</a></li>
+  <li><a href="#commesse">Commesse</a></li>
+  <li><a href="#aruba">Importare le fatture da Aruba</a></li>
+  <li><a href="#abbinamento">Come vengono riconosciuti i cantieri</a></li>
+  <li><a href="#coda">Righe da assegnare</a></li>
+  <li><a href="#ore">Ore e costo dei dipendenti</a></li>
+  <li><a href="#generali">Costi generali</a></li>
+  <li><a href="#sub">Subappaltatori</a></li>
+  <li><a href="#crediti">Crediti edilizi</a></li>
+  <li><a href="#cruscotto">Leggere il cruscotto</a></li>
+  <li><a href="#backup">Backup e altri PC</a></li>
+</ol>
+
+<h2 id="primi-passi">1. Primi passi</h2>
+<ol>
+  <li>In <a href="/impostazioni">Impostazioni</a> inserisci <strong>ragione sociale e partita IVA</strong> della ditta. La P.IVA serve per capire se una fattura è ricevuta (costo) o emessa (ricavo).</li>
+  <li>Se vuoi prima prendere confidenza, premi <em>Carica dati di esempio</em>: trovi una ditta immaginaria con sei cantieri. Quando hai finito, cancellali dalla stessa pagina.</li>
+  <li>Crea le <a href="/commesse">commesse</a> aperte, con preventivo e parole chiave.</li>
+  <li>Inserisci i <a href="/ore/dipendenti">dipendenti</a> con il loro costo orario.</li>
+  <li>Importa lo zip delle fatture da Aruba e sistema le righe che restano da assegnare.</li>
+  <li>Inserisci i costi generali dell'anno (commercialista, assicurazione, furgone…).</li>
+</ol>
+
+<h2 id="commesse">2. Commesse</h2>
+<p>Una commessa è un lavoro per un cliente. Gli stati:</p>
+<ul>
+  <li><strong>Preventivo</strong>: offerta fatta, non ancora accettata. Non riceve costi generali.</li>
+  <li><strong>Attiva</strong>: cantiere in corso. Compare nel cruscotto "Commesse in corso".</li>
+  <li><strong>Chiusa</strong>: lavori finiti. Riceve ancora costi generali per il periodo in cui era aperta.</li>
+  <li><strong>Persa</strong>: preventivo non accettato. Esce dagli elenchi e dal riconoscimento delle bolle.</li>
+</ul>
+<p>Il <strong>valore</strong> della commessa è il preventivo approvato più le varianti (anche negative). Le <strong>spese varie</strong> servono per i costi senza fattura elettronica: scontrini, noleggi pagati con carta, discarica.</p>
+<p>I <strong>costi previsti</strong> sono facoltativi ma consigliati: sono la tua stima di quanto costerà in tutto il cantiere. Con questo dato l'utile previsto è <em>valore − costi previsti</em> (o i costi reali, se li hanno già superati) e vedi la percentuale di avanzamento. Senza, l'utile previsto è <em>valore − costi sostenuti finora</em>, che all'inizio di un cantiere è troppo ottimistico.</p>
+
+<h2 id="aruba">3. Importare le fatture da Aruba</h2>
+<ol>
+  <li>Entra in Aruba Fatturazione Elettronica.</li>
+  <li>Vai su <em>Fatture ricevute</em>, filtra il periodo (per esempio il mese appena finito), seleziona tutto e scegli <em>Scarica</em> nel formato originale (XML / P7M). Aruba prepara un file ZIP.</li>
+  <li>Fai lo stesso da <em>Fatture inviate</em> per le fatture emesse ai clienti.</li>
+  <li>Qui nel programma apri <a href="/fatture">Fatture e bolle</a>, scegli uno o più file ZIP e premi <em>Importa fatture</em>.</li>
+</ol>
+<p>Puoi caricare lo stesso periodo più volte senza problemi: le fatture già presenti (stesso fornitore, numero e data) vengono saltate. Il programma legge anche i file firmati <code>.p7m</code>, gli zip dentro altri zip, e ignora le ricevute SdI e i PDF.</p>
+<p>Le note di credito (TD04) vengono sottratte: un reso di materiale riduce il costo del cantiere.</p>
+
+<h2 id="abbinamento">4. Come vengono riconosciuti i cantieri</h2>
+<p>Ogni commessa ha delle <strong>parole chiave</strong>, per esempio <code>via roma</code> e <code>rossi mario</code>. Il programma legge ogni riga di fattura e:</p>
+<ol>
+  <li>se la riga contiene una parola chiave, la assegna a quella commessa;</li>
+  <li>se la riga è l'intestazione di una bolla (<em>"DDT 45 del 02/03 cantiere via Roma"</em>), tutte le righe che seguono vanno allo stesso cantiere, fino alla bolla successiva;</li>
+  <li>se la fattura collega le righe a un numero di DDT, le righe dello stesso DDT vanno insieme;</li>
+  <li>se nessuna riga è riconosciuta, prova con la causale della fattura;</li>
+  <li>altrimenti la riga finisce tra quelle <a href="/fatture/coda">da assegnare</a>.</li>
+</ol>
+<p>Maiuscole, accenti e punteggiatura non contano (<em>"VIA ROMA, 12"</em> riconosce <code>via roma</code>), ma la parola deve essere intera: <code>roma</code> non riconosce "Romano". Se due commesse hanno la stessa parola chiave vince quella attiva; se sono entrambe attive la riga va in coda. Meglio in coda che sul cantiere sbagliato.</p>
+<p><strong>Consiglio:</strong> chiedi ai fornitori di scrivere sempre via o nome del cliente nella bolla. Più è costante, più il programma lavora da solo.</p>
+
+<h2 id="coda">5. Righe da assegnare</h2>
+<p>In <a href="/fatture/coda">Da assegnare</a> selezioni una o più righe e scegli:</p>
+<ul>
+  <li><strong>Assegna alla commessa</strong>: tutta la riga va a quel cantiere.</li>
+  <li><strong>Sposta nei costi generali</strong>: per gasolio, attrezzatura, cancelleria. Diventa un costo generale del mese della fattura, diviso sulle commesse.</li>
+  <li><strong>Ignora</strong>: per righe che non sono costi di cantiere.</li>
+</ul>
+<p>Per dividere una riga su più cantieri (per esempio un bancale di pittura per due lavori) usa <em>Dividi…</em> e indica le percentuali. Se aggiungi parole chiave a una commessa, premi <em>Riprova il riconoscimento automatico</em>.</p>
+
+<h2 id="ore">6. Ore e costo dei dipendenti</h2>
+<p>In <a href="/ore/dipendenti">Dipendenti</a> imposta per ognuno il <strong>costo orario pieno</strong> per la ditta: paga lorda + contributi INPS/INAIL + TFR + ratei di tredicesima e ferie, diviso le ore lavorabili. Il consulente del lavoro te lo sa dire; come ordine di grandezza per un operaio edile sono 25-32 €/ora.</p>
+<p>In <a href="/ore">Ore settimanali</a> scegli il dipendente e scrivi le ore giorno per giorno su ogni cantiere. Il costo di quel cantiere è <em>ore × costo orario</em>.</p>
+<p><strong>Conguaglio:</strong> a fine mese, se vuoi la precisione massima, scrivi in <a href="/ore/conguagli">Conguaglio cedolini</a> il costo reale del dipendente per quel mese. Il programma lo divide sui cantieri in proporzione alle ore segnate e lo usa al posto del costo orario. Così ferie, malattia e straordinari finiscono comunque sui cantieri.</p>
+
+<h2 id="generali">7. Costi generali</h2>
+<p>Sono i costi della ditta che non appartengono a un solo cantiere: commercialista, consulente del lavoro, assicurazione, leasing del furgone, telefono. Per ognuno indichi importo, <strong>periodo</strong> (per esempio tutto l'anno) e <strong>metodo di ripartizione</strong>:</p>
+<ul>
+  <li><strong>Ore lavorate</strong>: chi ha impegnato più ore nel periodo prende più costo. Adatto a furgone, attrezzatura, consulente del lavoro.</li>
+  <li><strong>Valore delle commesse</strong>: in proporzione a preventivo + varianti. Adatto al commercialista e all'assicurazione.</li>
+  <li><strong>Costi diretti</strong>: in proporzione a materiali, manodopera, subappalti e spese del periodo.</li>
+  <li><strong>Parti uguali</strong>: diviso in parti uguali tra le commesse aperte nel periodo.</li>
+  <li><strong>Percentuali manuali</strong>: decidi tu. Se il totale è sotto il 100% la parte mancante resta "non ripartita".</li>
+</ul>
+<p>Partecipano solo le commesse <em>attive o chiuse</em> con date di lavoro che toccano il periodo. Se il metodo non trova dati (per esempio nessuna ora segnata) il costo viene diviso in parti uguali; se nel periodo non c'è nessuna commessa resta "non ripartito" e il cruscotto te lo segnala. Il costo viene anche spalmato sui mesi: 1.200 € per tutto l'anno pesano 100 € al mese sul grafico.</p>
+<p>Il metodo si può <strong>cambiare in qualsiasi momento</strong>, anche per tutti i costi dell'anno insieme: i conti si ricalcolano subito.</p>
+
+<h2 id="sub">8. Subappaltatori</h2>
+<p>Dopo il primo import trovi tutti i fornitori in <a href="/subappaltatori/fornitori">Tutti i fornitori</a>. Segna come <strong>subappaltatore</strong> chi esegue lavorazioni (cartongessista, elettricista, idraulico): i suoi costi passano dalla voce Materiali alla voce Subappalti.</p>
+<p>Nella scheda di ogni subappaltatore:</p>
+<ul>
+  <li><strong>Contratti</strong>: per ogni commessa l'importo pattuito; il programma mostra quanto ha già fatturato su quella commessa e il residuo.</li>
+  <li><strong>Pagamenti</strong>: registra bonifici e acconti; "da pagare" è il totale delle sue fatture (IVA compresa) meno i pagamenti.</li>
+  <li><strong>DURC</strong>: inserisci la scadenza; 30 giorni prima compare un avviso sul cruscotto.</li>
+</ul>
+
+<h2 id="crediti">9. Crediti edilizi</h2>
+<p>Riporta qui i crediti che vedi nel <strong>cassetto fiscale</strong> (Piattaforma cessione crediti dell'Agenzia delle Entrate), per esempio quelli ricevuti con lo sconto in fattura. Per ognuno: tipo, importo, numero di rate e anno della prima rata. Il programma calcola la rata annua.</p>
+<p>Ogni volta che usi il credito in compensazione registra l'<strong>utilizzo F24</strong> (data, importo, codice tributo). Il programma ti dice quanto resta da usare nell'anno: <strong>la rata non usata entro il 31 dicembre si perde</strong> e non si può recuperare negli anni dopo. La trovi nella colonna "perso" e come avviso sul cruscotto.</p>
+<p class="muto">I tipi e il numero di rate proposti sono indicativi: controlla sempre con il commercialista la normativa valida per ogni credito.</p>
+
+<h2 id="cruscotto">10. Leggere il cruscotto</h2>
+<p>In alto scegli come ragionare:</p>
+<ul>
+  <li><strong>Anno in corso</strong>: tutto ciò che è successo nell'anno, su tutte le commesse. Il numero grande è l'<strong>utile da gennaio a oggi</strong> = fatturato − tutti i costi, fino al mese corrente. Puoi rivedere gli anni passati.</li>
+  <li><strong>Commesse in corso</strong>: solo i cantieri attivi, dall'inizio di ciascuno (anche se è partito l'anno prima). Il numero grande è l'<strong>utile previsto</strong> di quei cantieri.</li>
+</ul>
+<p>La barra colorata accanto al numero mostra come si divide il fatturato (o il valore delle commesse) tra materiali, subappalti, manodopera, spese, costi generali e utile. Il grafico mese per mese mostra le barre dei costi e la linea tratteggiata del fatturato; le due torte mostrano dove vanno i costi e quali commesse pesano di più.</p>
+<p>Differenza tra le due cifre di utile in ogni commessa:</p>
+<ul>
+  <li><strong>Utile previsto</strong> = valore della commessa − costi previsti (o sostenuti, se maggiori). È "come finirà".</li>
+  <li><strong>Utile reale</strong> = fatturato − costi sostenuti. È "come sono messo oggi coi soldi": è negativo finché non hai fatturato i SAL.</li>
+</ul>
+
+<h2 id="backup">11. Backup e altri PC</h2>
+<p>Tutti i dati stanno nel file <code>dati\gestionale.sqlite</code> dentro la cartella del programma. Da <a href="/impostazioni">Impostazioni</a> premi <em>Scarica backup</em> almeno una volta a settimana e salva la copia su una chiavetta o sul NAS. Per ripristinare: chiudi il programma, metti il file di backup al posto di <code>dati\gestionale.sqlite</code> (rinominandolo così) e riavvia.</p>
+<p>Il programma gira sul PC dove fai doppio clic su <code>avvia.bat</code>: quella finestra nera deve restare aperta. Dagli altri PC dell'ufficio apri il browser all'indirizzo che compare nella finestra (per esempio <code>http://192.168.1.20:3100</code>). Ogni persona accede con il suo utente, che crei in Impostazioni.</p>
+</article>
+<%- include('partials/piede') %>

@@ -1,0 +1,34 @@
+<%- include('../partials/testa') %>
+<div class="testata"><div><h1>Da assegnare</h1><p>Righe di fattura che il programma non ha saputo attribuire a un cantiere.</p></div>
+  <div class="azioni"><form method="post" action="/fatture/riabbina"><button class="bottone secondario">Riprova il riconoscimento automatico</button></form></div></div>
+<%- include('_schede') %>
+<% if (!righe.length) { %>
+  <p class="riquadro sezione">Tutto assegnato. Quando importi nuove fatture, le righe senza cantiere compaiono qui.</p>
+<% } else { %>
+<form method="post" action="/fatture/coda" class="sezione">
+  <div class="riquadro in-linea" style="position:sticky;top:0;z-index:2">
+    <label>Con le righe selezionate
+      <select name="azione"><option value="assegna">Assegna alla commessa…</option><option value="generale">Sposta nei costi generali</option><option value="ignora">Ignora (non è un costo di cantiere)</option></select></label>
+    <label>Commessa
+      <select name="commessa_id"><option value="">— scegli —</option><% for (const c of commesse) { %><option value="<%= c.id %>"><%= c.codice %> <%= c.nome %><%= c.stato !== 'attiva' ? ` (${c.stato})` : '' %></option><% } %></select></label>
+    <button class="bottone">Applica</button>
+  </div>
+  <div class="tabella-guscio sezione"><table>
+    <thead><tr><th><input type="checkbox" aria-label="Seleziona tutte" onclick="document.querySelectorAll('input[name=righe]').forEach((c) => c.checked = this.checked)"></th>
+      <th>Data</th><th>Fattura</th><th>Descrizione riga</th><th>DDT</th><th class="num">Importo</th><th></th></tr></thead>
+    <tbody><% for (const r of righe) { %>
+      <tr>
+        <td><input type="checkbox" name="righe" value="<%= r.id %>" aria-label="Seleziona riga"></td>
+        <td><%= f.data(r.data) %></td>
+        <td><%= r.denominazione %><div class="muto piccolo"><%= r.direzione === 'emessa' ? 'emessa' : 'ricevuta' %> n. <%= r.numero %></div></td>
+        <td><%= r.descrizione %><% if (r.causale) { %><div class="muto piccolo">Causale: <%= r.causale %></div><% } %></td>
+        <td><%= r.ddt || '' %></td>
+        <td class="num"><%= f.euro(r.importo) %></td>
+        <td><a href="/fatture/<%= r.fattura_id %>#riga-<%= r.id %>">Dividi…</a></td>
+      </tr>
+    <% } %></tbody>
+  </table></div>
+</form>
+<p class="muto piccolo">Suggerimento: se molte righe citano un cantiere con un nome che il programma non conosce, aggiungi quella parola chiave alla commessa e premi "Riprova il riconoscimento automatico".</p>
+<% } %>
+<%- include('../partials/piede') %>

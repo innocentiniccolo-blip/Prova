@@ -1,0 +1,43 @@
+<%- include('../partials/testa') %>
+<div class="testata"><div><h1><%= c.tipo %></h1><p><%= c.descrizione %><%= c.commessa_codice ? ` · commessa ${c.commessa_codice} ${c.commessa_nome}` : '' %><%= c.cliente ? ` · ${c.cliente}` : '' %></p></div>
+  <div class="azioni"><a href="/crediti">Torna ai crediti</a></div></div>
+<div class="cifre">
+  <div class="riquadro"><div class="etichetta">Importo</div><div class="valore"><%= f.euro(c.importo) %></div><div class="muto piccolo"><%= c.num_rate %> rate da <%= f.euro(c.rata) %></div></div>
+  <div class="riquadro"><div class="etichetta">Da usare nel <%= anno %></div><div class="valore <%= c.da_usare_anno > 0.005 ? 'neg' : '' %>"><%= f.euro(c.da_usare_anno) %></div></div>
+  <div class="riquadro"><div class="etichetta">Residuo</div><div class="valore"><%= f.euro(c.residuo) %></div></div>
+  <div class="riquadro"><div class="etichetta">Perso</div><div class="valore"><%= f.euro(c.perso) %></div></div>
+</div>
+<div class="griglia griglia-2 sezione">
+  <section class="riquadro"><h2>Piano delle rate</h2>
+    <table><thead><tr><th>Anno</th><th class="num">Rata</th><th class="num">Usato</th><th class="num">Da usare</th><th class="num">Perso</th></tr></thead>
+      <tbody><% for (const p of piano) { %><tr <%- p.anno === anno ? 'style="font-weight:600"' : '' %>><td><%= p.anno %></td><td class="num"><%= f.euro(p.rata) %></td><td class="num"><%= f.euro(p.usato) %></td><td class="num"><%= p.daUsare ? f.euro(p.daUsare) : '' %></td><td class="num <%= p.perso ? 'neg' : '' %>"><%= p.perso ? f.euro(p.perso) : '' %></td></tr><% } %></tbody></table>
+  </section>
+  <section class="riquadro"><h2>Utilizzi in F24</h2>
+    <% if (utilizzi.length) { %><table><tbody><% for (const u of utilizzi) { %><tr><td><%= f.data(u.data) %></td><td><%= u.codice_tributo ? `cod. ${u.codice_tributo}` : '' %> <span class="muto"><%= u.note %></span></td><td class="num"><%= f.euro(u.importo) %></td>
+      <td class="azioni-riga"><form method="post" action="/crediti/<%= c.id %>/utilizzi/<%= u.id %>/elimina"><button class="link pericolo" onclick="return confirm('Eliminare questo utilizzo?')">Elimina</button></form></td></tr><% } %></tbody></table>
+    <% } else { %><p class="muto">Nessun utilizzo registrato.</p><% } %>
+    <form method="post" action="/crediti/<%= c.id %>/utilizzi" class="in-linea sezione">
+      <label>Data F24 <input type="date" name="data" value="<%= f.oggi() %>"></label>
+      <label>Importo € <input name="importo" class="num" inputmode="decimal" required></label>
+      <label>Codice tributo <input name="codice_tributo" placeholder="es. 7701"></label>
+      <button class="bottone">Registra</button>
+    </form>
+  </section>
+</div>
+<details class="apri"><summary>Modifica credito</summary>
+  <form method="post" action="/crediti/<%= c.id %>" class="modulo">
+    <div class="modulo-griglia">
+      <label>Tipo <input name="tipo" value="<%= c.tipo %>" list="tipi"><datalist id="tipi"><% for (const [t] of TIPI) { %><option value="<%= t %>"><% } %></datalist></label>
+      <label>Descrizione <input name="descrizione" value="<%= c.descrizione || '' %>"></label>
+      <label>Importo € <input name="importo" class="num" value="<%= f.num(c.importo) %>"></label>
+      <label>Numero di rate <input name="num_rate" type="number" min="1" value="<%= c.num_rate %>"></label>
+      <label>Anno prima rata <input name="anno_prima_rata" type="number" value="<%= c.anno_prima_rata %>"></label>
+      <label>Commessa <select name="commessa_id"><option value="">—</option><% for (const x of commesse) { %><option value="<%= x.id %>" <%= x.id === c.commessa_id ? 'selected' : '' %>><%= x.codice %> <%= x.nome %></option><% } %></select></label>
+      <label>Cliente <input name="cliente" value="<%= c.cliente || '' %>"></label>
+    </div>
+    <label>Note <textarea name="note"><%= c.note || '' %></textarea></label>
+    <div class="azioni"><button class="bottone">Salva</button>
+      <button class="link pericolo" formaction="/crediti/<%= c.id %>/elimina" onclick="return confirm('Eliminare il credito e i suoi utilizzi?')">Elimina credito</button></div>
+  </form>
+</details>
+<%- include('../partials/piede') %>

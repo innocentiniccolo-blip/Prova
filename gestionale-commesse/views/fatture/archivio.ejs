@@ -1,0 +1,19 @@
+<%- include('../partials/testa') %>
+<div class="testata"><div><h1>Archivio fatture</h1></div></div>
+<%- include('_schede') %>
+<form method="get" class="in-linea sezione">
+  <label>Tipo <select name="direzione"><option value="">Tutte</option><option value="ricevuta" <%= direzione === 'ricevuta' ? 'selected' : '' %>>Ricevute</option><option value="emessa" <%= direzione === 'emessa' ? 'selected' : '' %>>Emesse</option></select></label>
+  <label>Cerca <input name="cerca" value="<%= cerca %>" placeholder="Fornitore, numero o testo della riga"></label>
+  <button class="bottone secondario">Filtra</button>
+</form>
+<% if (!fatture.length) { %><p class="riquadro sezione">Nessuna fattura. <a href="/fatture">Importa l'export di Aruba</a>.</p><% } else { %>
+<div class="tabella-guscio sezione"><table>
+  <thead><tr><th>Data</th><th>Tipo</th><th>Controparte</th><th>Numero</th><th class="num">Imponibile</th><th class="num">Totale</th><th></th></tr></thead>
+  <tbody><% for (const x of fatture) { %>
+    <tr><td><%= f.data(x.data) %></td><td><%= x.direzione === 'emessa' ? 'Emessa' : 'Ricevuta' %><%= ['TD04', 'TD08'].includes(x.tipo_documento) ? ' (nota di credito)' : '' %></td>
+      <td><%= x.denominazione %></td><td><a href="/fatture/<%= x.id %>"><%= x.numero %></a></td>
+      <td class="num"><%= f.euro(x.imponibile) %></td><td class="num"><%= f.euro(x.totale) %></td>
+      <td><% if (x.in_coda) { %><span class="pillola"><%= x.in_coda %> da assegnare</span><% } %></td></tr>
+  <% } %></tbody>
+</table></div><% } %>
+<%- include('../partials/piede') %>

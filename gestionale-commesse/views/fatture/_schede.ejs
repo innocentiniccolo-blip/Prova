@@ -1,0 +1,5 @@
+<nav class="selettore" aria-label="Sezioni fatture">
+  <a href="/fatture" aria-current="<%= percorso === '/fatture' %>">Importa da Aruba</a>
+  <a href="/fatture/coda" aria-current="<%= percorso === '/fatture/coda' %>">Da assegnare<%= inCoda ? ` (${inCoda})` : '' %></a>
+  <a href="/fatture/archivio" aria-current="<%= percorso === '/fatture/archivio' %>">Archivio</a>
+</nav>

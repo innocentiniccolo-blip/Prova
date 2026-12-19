@@ -1,0 +1,52 @@
+<%- include('partials/testa') %>
+<div class="testata"><div><h1>Impostazioni</h1></div></div>
+<section class="riquadro">
+  <h2>Dati della ditta</h2>
+  <form method="post" action="/impostazioni" class="modulo">
+    <div class="modulo-griglia">
+      <label>Ragione sociale <input name="ragione_sociale" value="<%= ditta.ragione_sociale %>"></label>
+      <label>Partita IVA <input name="piva_ditta" value="<%= ditta.piva_ditta %>" required><span class="aiuto">Serve all'import Aruba per distinguere fatture ricevute ed emesse</span></label>
+      <label>Codice fiscale (se diverso) <input name="cf_ditta" value="<%= ditta.cf_ditta %>"></label>
+      <label>Metodo predefinito per i costi generali <select name="metodo_generali"><% for (const [k, v] of Object.entries(METODI)) { if (k !== 'manuale') { %><option value="<%= k %>" <%= ditta.metodo_generali === k ? 'selected' : '' %>><%= v %></option><% } } %></select><span class="aiuto">Usato per le righe di fattura spostate nei costi generali</span></label>
+    </div>
+    <div><button class="bottone">Salva</button></div>
+  </form>
+</section>
+
+<section class="riquadro sezione" id="utenti">
+  <h2>Utenti</h2>
+  <table><tbody><% for (const u of utenti) { %>
+    <tr><td><%= u.nome %></td><td><code><%= u.username %></code></td>
+      <td class="azioni-riga"><% if (u.id !== utente.id) { %><form method="post" action="/impostazioni/utenti/<%= u.id %>/elimina"><button class="link pericolo" onclick="return confirm(<%= JSON.stringify(`Eliminare l'utente ${u.username}?`) %>)">Elimina</button></form><% } else { %><span class="muto">sei tu</span><% } %></td></tr>
+  <% } %></tbody></table>
+  <div class="griglia griglia-2 sezione">
+    <form method="post" action="/impostazioni/utenti" class="modulo"><h3>Nuovo utente</h3>
+      <label>Nome e cognome <input name="nome" required></label><label>Nome utente <input name="username" required></label>
+      <label>Password (almeno 8 caratteri) <input name="password" type="password" minlength="8" required autocomplete="new-password"></label>
+      <div><button class="bottone secondario">Crea utente</button></div></form>
+    <form method="post" action="/impostazioni/password" class="modulo"><h3>Cambia la tua password</h3>
+      <label>Password attuale <input name="attuale" type="password" required autocomplete="current-password"></label>
+      <label>Nuova password <input name="nuova" type="password" minlength="8" required autocomplete="new-password"></label>
+      <div><button class="bottone secondario">Cambia password</button></div></form>
+  </div>
+</section>
+
+<section class="riquadro sezione">
+  <h2>Backup</h2>
+  <p>Tutti i dati stanno in un solo file, <code>dati\gestionale.sqlite</code> nella cartella del programma. Scarica una copia almeno una volta a settimana e tienila su una chiavetta o sul NAS.</p>
+  <p><a class="bottone" href="/impostazioni/backup">Scarica backup</a></p>
+</section>
+
+<section class="riquadro sezione">
+  <h2>Dati di esempio</h2>
+  <% if (vuoto) { %>
+    <p>Per provare il programma prima di inserire i dati veri: carica commesse, ore, fatture e crediti di una ditta immaginaria.</p>
+    <form method="post" action="/impostazioni/esempio"><button class="bottone secondario">Carica dati di esempio</button></form>
+  <% } else { %>
+    <p>Per ricominciare da zero (per esempio dopo aver provato i dati di esempio) cancella commesse, fatture, ore, costi e crediti. Utenti e impostazioni restano. <strong>Fai prima un backup.</strong></p>
+    <form method="post" action="/impostazioni/cancella" class="in-linea" onsubmit="return confirm('Cancellare davvero TUTTI i dati?')">
+      <label>Scrivi CANCELLA per confermare <input name="conferma" autocomplete="off"></label>
+      <button class="bottone pericolo">Cancella tutti i dati</button></form>
+  <% } %>
+</section>
+<%- include('partials/piede') %>

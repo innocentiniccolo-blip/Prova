@@ -1,0 +1,67 @@
+<%- include('../partials/testa') %>
+<div class="testata"><div><h1><%= s.denominazione %></h1><p><span class="stato <%= durc.classe %>"><%= durc.testo %></span> <%= s.tipo === 'subappaltatore' ? '' : '· attualmente segnato come fornitore di materiali' %></p></div>
+  <div class="azioni"><a href="/subappaltatori">Torna ai subappaltatori</a></div></div>
+<div class="cifre">
+  <div class="riquadro"><div class="etichetta">Pattuito nei contratti</div><div class="valore"><%= f.euro(x.pattuito) %></div></div>
+  <div class="riquadro"><div class="etichetta">Fatture ricevute (IVA inclusa)</div><div class="valore"><%= f.euro(x.fatturato_totale) %></div></div>
+  <div class="riquadro"><div class="etichetta">Pagato</div><div class="valore"><%= f.euro(x.pagato) %></div></div>
+  <div class="riquadro"><div class="etichetta">Da pagare</div><div class="valore <%= x.da_pagare > 0.005 ? 'neg' : '' %>"><%= f.euro(x.da_pagare) %></div></div>
+</div>
+
+<section class="sezione" id="contratti">
+  <h2>Contratti di subappalto</h2>
+  <% if (x.contratti.length) { %><div class="tabella-guscio"><table>
+    <thead><tr><th>Commessa</th><th>Lavorazione</th><th class="num">Pattuito</th><th class="num">Fatturato sulla commessa</th><th class="num">Residuo</th><th></th></tr></thead>
+    <tbody><% for (const c of x.contratti) { %><tr><td><a href="/commesse/<%= c.commessa_id %>"><%= c.codice %> <%= c.nome %></a></td><td><%= c.descrizione %><%= c.data ? ` (${f.data(c.data)})` : '' %></td>
+      <td class="num"><%= f.euro(c.importo) %></td><td class="num"><%= f.euro(c.fatturato) %></td><td class="num <%= c.residuo < 0 ? 'neg' : '' %>"><%= f.euro(c.residuo) %></td>
+      <td class="azioni-riga"><form method="post" action="/subappaltatori/<%= s.id %>/contratti/<%= c.id %>/elimina"><button class="link pericolo" onclick="return confirm('Eliminare il contratto?')">Elimina</button></form></td></tr><% } %></tbody>
+  </table></div><% } else { %><p class="muto">Nessun contratto inserito.</p><% } %>
+  <details class="apri"><summary>Aggiungi contratto</summary>
+    <form method="post" action="/subappaltatori/<%= s.id %>/contratti" class="in-linea">
+      <label>Commessa <select name="commessa_id" required><option value="">—</option><% for (const c of commesse) { %><option value="<%= c.id %>"><%= c.codice %> <%= c.nome %></option><% } %></select></label>
+      <label>Lavorazione <input name="descrizione" placeholder="Cartongesso, impianto elettrico…"></label>
+      <label>Importo pattuito € <input name="importo" class="num" inputmode="decimal" required></label>
+      <label>Data <input type="date" name="data"></label>
+      <button class="bottone">Aggiungi</button>
+    </form></details>
+</section>
+
+<section class="sezione" id="pagamenti">
+  <h2>Pagamenti</h2>
+  <% if (x.pagamenti.length) { %><div class="tabella-guscio"><table>
+    <thead><tr><th>Data</th><th>Commessa</th><th>Note</th><th class="num">Importo</th><th></th></tr></thead>
+    <tbody><% for (const p of x.pagamenti) { %><tr><td><%= f.data(p.data) %></td><td><%= p.codice ? `${p.codice} ${p.nome}` : '' %></td><td><%= p.note %></td><td class="num"><%= f.euro(p.importo) %></td>
+      <td class="azioni-riga"><form method="post" action="/subappaltatori/<%= s.id %>/pagamenti/<%= p.id %>/elimina"><button class="link pericolo" onclick="return confirm('Eliminare il pagamento?')">Elimina</button></form></td></tr><% } %></tbody>
+  </table></div><% } else { %><p class="muto">Nessun pagamento registrato.</p><% } %>
+  <details class="apri"><summary>Registra pagamento</summary>
+    <form method="post" action="/subappaltatori/<%= s.id %>/pagamenti" class="in-linea">
+      <label>Data <input type="date" name="data" value="<%= f.oggi() %>"></label>
+      <label>Importo € <input name="importo" class="num" inputmode="decimal" required></label>
+      <label>Commessa (facoltativa) <select name="commessa_id"><option value="">—</option><% for (const c of commesse) { %><option value="<%= c.id %>"><%= c.codice %> <%= c.nome %></option><% } %></select></label>
+      <label>Note <input name="note" placeholder="Bonifico, SAL n…"></label>
+      <button class="bottone">Registra</button>
+    </form></details>
+</section>
+
+<section class="sezione">
+  <h2>Fatture ricevute</h2>
+  <% if (x.fatture.length) { %><div class="tabella-guscio"><table><thead><tr><th>Data</th><th>Numero</th><th class="num">Imponibile</th><th class="num">Totale</th></tr></thead>
+    <tbody><% for (const fa of x.fatture) { %><tr><td><%= f.data(fa.data) %></td><td><a href="/fatture/<%= fa.id %>"><%= fa.numero %></a></td><td class="num"><%= f.euro(fa.imponibile) %></td><td class="num"><%= f.euro(fa.totale) %></td></tr><% } %></tbody></table></div>
+  <% } else { %><p class="muto">Nessuna fattura importata<%= s.piva ? '' : ': inserisci la P.IVA per collegarle' %>.</p><% } %>
+</section>
+
+<section class="riquadro sezione">
+  <h2>Anagrafica e DURC</h2>
+  <form method="post" action="/subappaltatori/<%= s.id %>" class="modulo">
+    <div class="modulo-griglia">
+      <label>Ragione sociale <input name="denominazione" value="<%= s.denominazione %>" required></label>
+      <label>P.IVA <input name="piva" value="<%= s.piva || '' %>"></label>
+      <label>Scadenza DURC <input type="date" name="durc_scadenza" value="<%= s.durc_scadenza || '' %>"><span class="aiuto">Avviso sul cruscotto 30 giorni prima</span></label>
+      <label>Telefono <input name="telefono" value="<%= s.telefono || '' %>"></label>
+      <label>Email <input name="email" type="email" value="<%= s.email || '' %>"></label>
+    </div>
+    <label>Note <textarea name="note"><%= s.note || '' %></textarea></label>
+    <div><button class="bottone">Salva</button></div>
+  </form>
+</section>
+<%- include('../partials/piede') %>

@@ -1,0 +1,37 @@
+<%- include('../partials/testa') %>
+<div class="testata"><div><h1>Crediti edilizi</h1><p>I crediti nel cassetto fiscale e il loro utilizzo in compensazione con F24. La rata di un anno non usata entro il 31 dicembre si perde: non si riporta agli anni dopo.</p></div>
+  <form method="get" class="in-linea"><label>Situazione all'anno <input type="number" name="anno" value="<%= anno %>" style="width:100px" onchange="this.form.submit()"></label></form></div>
+<div class="cifre">
+  <div class="riquadro"><div class="etichetta">Rate <%= anno %> ancora da usare</div><div class="valore <%= totali.da_usare_anno > 0.005 ? 'neg' : '' %>"><%= f.euro(totali.da_usare_anno) %></div></div>
+  <div class="riquadro"><div class="etichetta">Residuo nel cassetto</div><div class="valore"><%= f.euro(totali.residuo) %></div></div>
+  <div class="riquadro"><div class="etichetta">Già compensato in F24</div><div class="valore"><%= f.euro(totali.usato) %></div></div>
+  <div class="riquadro"><div class="etichetta">Perso (rate non usate)</div><div class="valore"><%= f.euro(totali.perso) %></div></div>
+</div>
+<% if (!crediti.length) { %><p class="riquadro sezione">Nessun credito inserito. Aggiungi qui sotto i crediti che vedi nel cassetto fiscale (piattaforma cessione crediti dell'Agenzia delle Entrate).</p><% } else { %>
+<div class="tabella-guscio sezione"><table>
+  <thead><tr><th>Credito</th><th>Commessa / cliente</th><th>Rate</th><th class="num">Importo</th><th class="num">Rata annua</th><th class="num">Usato nel <%= anno %></th><th class="num">Da usare nel <%= anno %></th><th class="num">Residuo</th><th>Stato</th></tr></thead>
+  <tbody><% for (const c of crediti) { %>
+    <tr><td><a href="/crediti/<%= c.id %>"><%= c.tipo %></a><div class="muto piccolo"><%= c.descrizione %></div></td>
+      <td><%= c.commessa_codice ? `${c.commessa_codice} ${c.commessa_nome}` : '' %><div class="muto piccolo"><%= c.cliente %></div></td>
+      <td class="piccolo"><%= c.num_rate %> (<%= c.anno_prima_rata %>–<%= c.ultimo_anno %>)</td>
+      <td class="num"><%= f.euro(c.importo) %></td><td class="num"><%= f.euro(c.rata) %></td><td class="num"><%= f.euro(c.usato_anno) %></td>
+      <td class="num <%= c.da_usare_anno > 0.005 ? 'neg' : '' %>"><strong><%= f.euro(c.da_usare_anno) %></strong></td><td class="num"><%= f.euro(c.residuo) %></td>
+      <td><span class="stato <%= { 'in corso': 'stato-attiva', esaurito: 'stato-chiusa', scaduto: 'stato-persa', futuro: 'stato-preventivo' }[c.stato] %>"><%= c.stato %></span></td></tr>
+  <% } %></tbody>
+</table></div><% } %>
+<section class="riquadro sezione">
+  <h2>Aggiungi credito</h2>
+  <form method="post" action="/crediti" class="modulo">
+    <div class="modulo-griglia">
+      <label>Tipo <input name="tipo" list="tipi" required oninput="const t = [...document.querySelectorAll('#tipi option')].find((o) => o.value === this.value); if (t) this.form.num_rate.value = t.dataset.rate"><datalist id="tipi"><% for (const [t, n] of TIPI) { %><option value="<%= t %>" data-rate="<%= n %>"><% } %></datalist></label>
+      <label>Descrizione <input name="descrizione" placeholder="Es. sconto in fattura cond. Le Querce"></label>
+      <label>Importo totale € <input name="importo" class="num" inputmode="decimal" required></label>
+      <label>Numero di rate annuali <input name="num_rate" type="number" min="1" max="20" value="4" required></label>
+      <label>Anno della prima rata <input name="anno_prima_rata" type="number" value="<%= anno %>" required></label>
+      <label>Commessa <select name="commessa_id"><option value="">—</option><% for (const c of commesse) { %><option value="<%= c.id %>"><%= c.codice %> <%= c.nome %></option><% } %></select></label>
+      <label>Cliente <input name="cliente"></label>
+    </div>
+    <div><button class="bottone">Aggiungi credito</button></div>
+  </form>
+</section>
+<%- include('../partials/piede') %>

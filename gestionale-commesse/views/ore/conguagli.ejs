@@ -1,0 +1,23 @@
+<%- include('../partials/testa') %>
+<div class="testata"><div><h1>Conguaglio cedolini</h1>
+  <p>Se inserisci il costo reale del mese (dal cedolino o dal prospetto del consulente del lavoro), il programma lo divide sui cantieri in proporzione alle ore e sostituisce il calcolo ore × costo orario. Lascia vuoto per usare il costo orario.</p></div>
+  <form method="get" class="in-linea"><label>Anno <input type="number" name="anno" value="<%= anno %>" style="width:100px" onchange="this.form.submit()"></label></form></div>
+<%- include('_schede') %>
+<% if (!dipendenti.length) { %><p class="riquadro sezione">Non ci sono dipendenti.</p><% } else { %>
+<form method="post" action="/ore/conguagli" class="sezione">
+  <input type="hidden" name="anno" value="<%= anno %>">
+  <div class="tabella-guscio"><table class="griglia-ore">
+    <thead><tr><th>Mese</th><% for (const d of dipendenti) { %><th><%= d.nome %><div class="muto piccolo"><%= f.euro(d.costo_orario) %>/h</div></th><% } %></tr></thead>
+    <tbody><% for (const m of mesi) { %>
+      <tr><td><%= f.mese(m) %></td>
+      <% for (const d of dipendenti) { const c = cella(d.id, m); %>
+        <td><div class="muto piccolo"><%= f.num(c.ore) %> h = <%= f.euro(c.ore * d.costo_orario) %></div>
+          <input name="costo[d<%= d.id %>][<%= m %>]" value="<%= c.reale != null ? f.num(c.reale) : '' %>" inputmode="decimal" style="width:110px" placeholder="costo reale" aria-label="Costo reale <%= d.nome %> <%= f.mese(m) %>"></td>
+      <% } %></tr>
+    <% } %></tbody>
+  </table></div>
+  <p><button class="bottone">Salva conguagli</button></p>
+</form>
+<p class="muto piccolo">Nota: se in un mese c'è il costo reale ma nessuna ora segnata, quel costo non finisce su nessuna commessa. Segna sempre le ore.</p>
+<% } %>
+<%- include('../partials/piede') %>

@@ -1,0 +1,12 @@
+<%- include('partials/semplice', { titolo: 'Accedi' }) %>
+<main class="accesso">
+  <h1>Gestionale commesse</h1>
+  <p>Accedi per vedere cantieri, costi e utili.</p>
+  <% if (errore) { %><div class="avviso avviso-errore" role="alert"><%= errore %></div><% } %>
+  <form method="post" action="/accedi" class="modulo">
+    <label>Nome utente <input name="username" autocomplete="username" required autofocus></label>
+    <label>Password <input name="password" type="password" autocomplete="current-password" required></label>
+    <button type="submit" class="bottone">Accedi</button>
+  </form>
+</main>
+</body></html>

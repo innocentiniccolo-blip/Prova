@@ -1,0 +1,24 @@
+<%- include('../partials/testa') %>
+<div class="testata"><div><h1>Dipendenti</h1><p>Il costo orario è il costo pieno per la ditta: paga lorda + contributi + TFR + ratei, diviso le ore lavorabili.</p></div></div>
+<%- include('_schede') %>
+<% for (const d of dipendenti) { %>
+<form method="post" action="/ore/dipendenti/<%= d.id %>" class="riquadro in-linea sezione">
+  <label>Nome <input name="nome" value="<%= d.nome %>" required></label>
+  <label>Mansione <input name="mansione" value="<%= d.mansione || '' %>"></label>
+  <label>Costo orario € <input name="costo_orario" class="num" inputmode="decimal" value="<%= f.num(d.costo_orario) %>"></label>
+  <label style="flex:0 0 auto;display:flex;gap:6px;align-items:center"><input type="checkbox" name="attivo" value="1" <%= d.attivo ? 'checked' : '' %>> In forza</label>
+  <span class="muto piccolo"><%= f.num(d.ore_anno || 0) %> ore nel <%= anno %></span>
+  <button class="bottone secondario">Salva</button>
+  <button class="link pericolo" formaction="/ore/dipendenti/<%= d.id %>/elimina" onclick="return confirm(<%= JSON.stringify(`Eliminare ${d.nome} e TUTTE le sue ore? Se non lavora più, togli la spunta In forza.`) %>)">Elimina</button>
+</form>
+<% } %>
+<section class="riquadro sezione">
+  <h2>Aggiungi dipendente</h2>
+  <form method="post" action="/ore/dipendenti" class="in-linea">
+    <label>Nome e cognome <input name="nome" required></label>
+    <label>Mansione <input name="mansione" placeholder="Imbianchino, muratore…"></label>
+    <label>Costo orario € <input name="costo_orario" class="num" inputmode="decimal" required placeholder="28,50"></label>
+    <button class="bottone">Aggiungi</button>
+  </form>
+</section>
+<%- include('../partials/piede') %>

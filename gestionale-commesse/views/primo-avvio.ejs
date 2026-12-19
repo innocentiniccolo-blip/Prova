@@ -1,0 +1,13 @@
+<%- include('partials/semplice', { titolo: 'Primo avvio' }) %>
+<main class="accesso">
+  <h1>Benvenuto</h1>
+  <p>È il primo avvio: crea l'utente con cui accederai. Gli altri utenti li aggiungi poi da Impostazioni.</p>
+  <% if (errore) { %><div class="avviso avviso-errore" role="alert"><%= errore %></div><% } %>
+  <form method="post" action="/primo-avvio" class="modulo">
+    <label>Nome e cognome <input name="nome" required autofocus></label>
+    <label>Nome utente <input name="username" autocomplete="username" required></label>
+    <label>Password (almeno 8 caratteri) <input name="password" type="password" minlength="8" autocomplete="new-password" required></label>
+    <button type="submit" class="bottone">Crea utente</button>
+  </form>
+</main>
+</body></html>

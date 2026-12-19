@@ -1,0 +1,26 @@
+<%- include('../partials/testa') %>
+<div class="testata"><div><h1><%= g.id ? 'Modifica costo generale' : 'Nuovo costo generale' %></h1></div></div>
+<form method="post" action="<%= g.id ? `/costi-generali/${g.id}` : '/costi-generali' %>" class="riquadro modulo">
+  <div class="modulo-griglia">
+    <label>Descrizione <input name="descrizione" value="<%= g.descrizione || '' %>" required placeholder="Parcella commercialista 2026"></label>
+    <label>Categoria <input name="categoria" list="categorie" value="<%= g.categoria || '' %>"><datalist id="categorie"><% for (const c of CATEGORIE) { %><option value="<%= c %>"><% } %></datalist></label>
+    <label>Importo € (senza IVA) <input name="importo" class="num" inputmode="decimal" value="<%= g.importo != null ? f.num(g.importo) : '' %>" required></label>
+    <label>Periodo dal <input type="date" name="data_da" value="<%= g.data_da %>" required></label>
+    <label>al <input type="date" name="data_a" value="<%= g.data_a %>" required><span class="aiuto">Il costo viene spalmato sui mesi del periodo</span></label>
+  </div>
+  <fieldset><legend>Come dividerlo sulle commesse</legend>
+    <% for (const [k, v] of Object.entries(METODI)) { %>
+      <label style="display:flex;gap:8px;align-items:center;font-weight:400"><input type="radio" name="metodo" value="<%= k %>" <%= g.metodo === k ? 'checked' : '' %> onchange="document.getElementById('manuali').hidden = this.value !== 'manuale'"> <%= v %></label>
+    <% } %>
+    <div id="manuali" <%= g.metodo === 'manuale' ? '' : 'hidden' %> class="sezione">
+      <p class="muto piccolo">Percentuale per commessa. Se il totale è sotto 100%, la parte mancante resta "non ripartita".</p>
+      <div class="modulo-griglia"><% for (const c of commesse) { %>
+        <label><%= c.codice %> <%= c.nome %> <input name="perc[c<%= c.id %>]" class="num" inputmode="decimal" value="<%= quote.get(c.id) != null ? f.num(quote.get(c.id)) : '' %>" placeholder="%"></label>
+      <% } %></div>
+    </div>
+  </fieldset>
+  <label>Note <textarea name="note"><%= g.note || '' %></textarea></label>
+  <div class="azioni"><button class="bottone">Salva</button><a href="/costi-generali">Annulla</a></div>
+</form>
+<% if (g.id) { %><form method="post" action="/costi-generali/<%= g.id %>/elimina" class="sezione" onsubmit="return confirm('Eliminare questo costo?')"><button class="link pericolo">Elimina costo</button></form><% } %>
+<%- include('../partials/piede') %>

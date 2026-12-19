@@ -1,0 +1,25 @@
+<%- include('../partials/testa') %>
+<div class="testata"><div><h1>Subappaltatori</h1><p>Contratti per commessa, DURC, quanto hanno fatturato e quanto resta da pagare. Le loro fatture arrivano dall'import Aruba.</p></div>
+  <div class="azioni"><a class="bottone secondario" href="/subappaltatori/fornitori">Tutti i fornitori</a></div></div>
+<% if (!subs.length) { %>
+  <p class="riquadro">Nessun subappaltatore. Dopo aver importato le fatture, vai su <a href="/subappaltatori/fornitori">Tutti i fornitori</a> e segna come subappaltatori le ditte giuste, oppure aggiungine uno qui sotto.</p>
+<% } else { %>
+<div class="tabella-guscio"><table>
+  <thead><tr><th>Subappaltatore</th><th>DURC</th><th class="num">Pattuito</th><th class="num">Fatturato (contratti)</th><th class="num">Residuo da fatturare</th><th class="num">Fatture totali</th><th class="num">Pagato</th><th class="num">Da pagare</th></tr></thead>
+  <tbody><% for (const s of subs) { %>
+    <tr><td><a href="/subappaltatori/<%= s.id %>"><%= s.denominazione %></a><div class="muto piccolo"><%= s.piva ? `P.IVA ${s.piva}` : '' %></div></td>
+      <td><span class="stato <%= s.durc.classe %>"><%= s.durc.testo %></span></td>
+      <td class="num"><%= f.euro(s.pattuito) %></td><td class="num"><%= f.euro(s.fatturato_contratti) %></td><td class="num"><%= f.euro(s.pattuito - s.fatturato_contratti) %></td>
+      <td class="num"><%= f.euro(s.fatturato_totale) %></td><td class="num"><%= f.euro(s.pagato) %></td>
+      <td class="num <%= s.da_pagare > 0.005 ? 'neg' : '' %>"><strong><%= f.euro(s.da_pagare) %></strong></td></tr>
+  <% } %></tbody>
+</table></div>
+<% } %>
+<details class="apri"><summary>Aggiungi subappaltatore</summary>
+  <form method="post" action="/subappaltatori" class="in-linea">
+    <label>Ragione sociale <input name="denominazione" required></label>
+    <label>P.IVA <input name="piva" placeholder="Serve per collegare le sue fatture"></label>
+    <button class="bottone">Aggiungi</button>
+  </form>
+</details>
+<%- include('../partials/piede') %>

@@ -1,0 +1,50 @@
+<%- include('../partials/testa') %>
+<div class="testata">
+  <div><h1><%= fattura.direzione === 'emessa' ? 'Fattura emessa' : 'Fattura ricevuta' %> n. <%= fattura.numero %></h1>
+    <p><%= fattura.denominazione %> (P.IVA <%= fattura.piva_controparte %>) · <%= f.data(fattura.data) %> · <%= fattura.tipo_documento %>
+      <% if (fornitore) { %> · <a href="/subappaltatori/fornitori#f<%= fornitore.id %>"><%= fornitore.tipo === 'subappaltatore' ? 'subappaltatore' : 'fornitore di materiali' %></a><% } %></p></div>
+  <div class="azioni"><a href="/fatture/archivio">Torna all'archivio</a></div>
+</div>
+<div class="cifre">
+  <div class="riquadro"><div class="etichetta">Imponibile</div><div class="valore"><%= f.euro(fattura.imponibile) %></div></div>
+  <div class="riquadro"><div class="etichetta">IVA</div><div class="valore"><%= f.euro(fattura.iva) %></div></div>
+  <div class="riquadro"><div class="etichetta">Totale documento</div><div class="valore"><%= f.euro(fattura.totale) %></div></div>
+</div>
+<% if (fattura.causale) { %><p class="sezione"><strong>Causale:</strong> <%= fattura.causale %></p><% } %>
+<p class="muto piccolo sezione">File: <%= fattura.file_nome %> · importata il <%= f.data(fattura.importata_il) %></p>
+
+<h2>Righe</h2>
+<div class="griglia">
+<% for (const r of righe) { %>
+  <section class="riquadro" id="riga-<%= r.id %>">
+    <div class="testata" style="margin:0">
+      <div><strong><%= r.numero_linea %>. <%= r.descrizione || '(senza descrizione)' %></strong>
+        <div class="muto piccolo"><%= r.quantita != null ? `${f.num(r.quantita)} × ${f.euro(r.prezzo)}` : '' %><%= r.ddt ? ` · DDT ${r.ddt}` : '' %> · IVA <%= f.num(r.aliquota) %>%</div></div>
+      <div class="num"><strong><%= f.euro(r.importo) %></strong><div class="piccolo">
+        <% if (r.stato === 'assegnata') { %><% r.assegnazioni.forEach((a, i) => { %><%= i ? ', ' : '' %><a href="/commesse/<%= a.commessa_id %>"><%= a.codice %> <%= a.nome %></a><%= a.quota < 1 ? ` ${f.perc(a.quota * 100)}` : '' %><% }) %>
+        <% } else if (r.stato === 'generale') { %>Costi generali<% } else if (r.stato === 'ignorata') { %><span class="muto">Ignorata</span><% } else { %><span class="pillola">Da assegnare</span><% } %>
+      </div></div>
+    </div>
+    <details class="apri"><summary>Cambia assegnazione</summary>
+      <form method="post" action="/righe/<%= r.id %>/assegna" class="modulo">
+        <fieldset><legend>Dove va questo costo?</legend>
+          <label style="display:flex;gap:8px;align-items:center"><input type="radio" name="stato" value="assegnata" <%= r.stato === 'assegnata' || r.stato === 'da_assegnare' ? 'checked' : '' %>> A una o più commesse</label>
+          <% for (let i = 0; i < 3; i++) { const a = r.assegnazioni[i]; %>
+          <div class="in-linea">
+            <label>Commessa <select name="commessa_id"><option value="">—</option><% for (const c of commesse) { %><option value="<%= c.id %>" <%= a && a.commessa_id === c.id ? 'selected' : '' %>><%= c.codice %> <%= c.nome %></option><% } %></select></label>
+            <label style="flex:0 0 120px">% <input name="percentuale" class="num" inputmode="decimal" value="<%= a ? f.num(a.quota * 100) : '' %>" placeholder="<%= i === 0 ? '100' : '' %>"></label>
+          </div>
+          <% } %>
+          <label style="display:flex;gap:8px;align-items:center"><input type="radio" name="stato" value="generale" <%= r.stato === 'generale' ? 'checked' : '' %>> Costi generali, ripartiti
+            <select name="metodo"><% for (const [k, v] of Object.entries(METODI)) { %><option value="<%= k %>"><%= v %></option><% } %></select></label>
+          <label style="display:flex;gap:8px;align-items:center"><input type="radio" name="stato" value="ignorata" <%= r.stato === 'ignorata' ? 'checked' : '' %>> Ignora</label>
+          <label style="display:flex;gap:8px;align-items:center"><input type="radio" name="stato" value="da_assegnare"> Rimetti tra le righe da assegnare</label>
+        </fieldset>
+        <div><button class="bottone">Salva</button></div>
+      </form>
+    </details>
+  </section>
+<% } %>
+</div>
+<form method="post" action="/fatture/<%= fattura.id %>/elimina" class="sezione" onsubmit="return confirm('Eliminare questa fattura e le sue assegnazioni?')"><button class="link pericolo">Elimina fattura</button></form>
+<%- include('../partials/piede') %>

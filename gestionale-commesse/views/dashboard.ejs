@@ -1,0 +1,119 @@
+<%- include('partials/testa') %>
+<% const k = d.kpi;
+   const mesiNomi = f.MESI;
+   const finoA = k.fino_a ? mesiNomi[Number(k.fino_a.slice(5)) - 1] : null;
+   const costiCat = d.torte.categorie;
+   const base = d.vista === 'anno' ? Math.max(k.fatturato, k.costi) : Math.max(k.preventivi_approvati, k.costi);
+   const resto = d.vista === 'anno' ? k.utile : k.preventivi_approvati - k.costi;
+   const w = (v) => base > 0 ? (Math.max(0, v) / base * 100).toFixed(2) : 0; %>
+<div class="testata">
+  <div>
+    <h1>Cruscotto</h1>
+    <p><%= d.vista === 'anno' ? `Anno ${d.anno}: tutto ciò che è successo nell'anno, su tutte le commesse.` : 'Commesse in corso: dall\'inizio di ogni cantiere attivo, a cavallo degli anni.' %></p>
+  </div>
+  <div class="azioni">
+    <nav class="selettore" aria-label="Vista">
+      <a href="/?vista=anno&anno=<%= d.anno %>" aria-current="<%= d.vista === 'anno' %>">Anno in corso</a>
+      <a href="/?vista=commesse" aria-current="<%= d.vista === 'commesse' %>">Commesse in corso</a>
+    </nav>
+    <% if (d.vista === 'anno') { %>
+    <form method="get" action="/" class="in-linea"><input type="hidden" name="vista" value="anno">
+      <label class="sr">Anno <select name="anno" onchange="this.form.submit()"><% for (const a of anni) { %><option <%= a === d.anno ? 'selected' : '' %>><%= a %></option><% } %></select></label>
+    </form>
+    <% } %>
+  </div>
+</div>
+
+<% if (avvisi.length) { %>
+<ul class="avvisi-lista sezione" aria-label="Da fare">
+  <% for (const a of avvisi) { %><li><%= a.testo %> <a href="<%= a.link %>"><%= a.azione %></a></li><% } %>
+</ul>
+<% } %>
+
+<section class="livella sezione" aria-label="Utile">
+  <div>
+    <div class="cifra <%= (d.vista === 'anno' ? k.utile : k.utile_previsto_attive) < 0 ? 'neg' : '' %>"><%= f.euro(d.vista === 'anno' ? k.utile : k.utile_previsto_attive) %></div>
+    <div class="didascalia"><%= d.vista === 'anno' ? `Utile da gennaio a ${finoA} ${d.anno}: fatturato meno tutti i costi` : `Utile previsto sulle ${k.commesse_attive} commesse in corso` %></div>
+  </div>
+  <div>
+    <div class="barra-soldi" role="img" aria-label="Come si divide <%= d.vista === 'anno' ? 'il fatturato' : 'il valore delle commesse' %> tra costi e utile">
+      <% for (const c of costiCat) { %><span class="c-<%= c.chiave %>" style="width:<%= w(c.valore) %>%" title="<%= c.etichetta %>: <%= f.euro(c.valore) %>"></span><% } %>
+      <% if (resto > 0) { %><span class="c-utile" style="width:<%= w(resto) %>%" title="<%= d.vista === 'anno' ? 'Utile' : 'Margine ancora disponibile' %>: <%= f.euro(resto) %>"></span><% } %>
+    </div>
+    <div class="legenda">
+      <% for (const c of costiCat) { %><span><i class="c-<%= c.chiave %>"></i><%= c.etichetta %> <strong class="num"><%= f.euro(c.valore) %></strong></span><% } %>
+      <% if (resto > 0) { %><span><i class="c-utile"></i><%= d.vista === 'anno' ? 'Utile' : 'Margine ancora disponibile' %> <strong class="num"><%= f.euro(resto) %></strong></span><% } %>
+    </div>
+  </div>
+</section>
+
+<div class="cifre">
+  <% if (d.vista === 'anno') { %>
+  <div class="riquadro"><div class="etichetta">Fatturato gen–<%= finoA %> <%= d.anno %></div><div class="valore"><%= f.euro(k.fatturato) %></div></div>
+  <div class="riquadro"><div class="etichetta">Costi gen–<%= finoA %> <%= d.anno %></div><div class="valore"><%= f.euro(k.costi) %></div></div>
+  <div class="riquadro"><div class="etichetta">Preventivi approvati nel <%= d.anno %></div><div class="valore"><%= f.euro(k.preventivi_approvati) %></div></div>
+  <% } else { %>
+  <div class="riquadro"><div class="etichetta">Valore commesse in corso</div><div class="valore"><%= f.euro(k.preventivi_approvati) %></div></div>
+  <div class="riquadro"><div class="etichetta">Costi sostenuti finora</div><div class="valore"><%= f.euro(k.costi) %></div></div>
+  <div class="riquadro"><div class="etichetta">Già fatturato</div><div class="valore"><%= f.euro(k.fatturato) %></div></div>
+  <% } %>
+  <div class="riquadro"><div class="etichetta">Commesse attive</div><div class="valore"><%= k.commesse_attive %></div></div>
+  <div class="riquadro"><div class="etichetta">Utile previsto commesse attive</div><div class="valore <%= k.utile_previsto_attive < 0 ? 'neg' : '' %>"><%= f.euro(k.utile_previsto_attive) %></div></div>
+  <div class="riquadro"><div class="etichetta">Ancora da fatturare</div><div class="valore"><%= f.euro(k.da_fatturare_attive) %></div></div>
+</div>
+
+<% if (nonRipartiti) { %>
+<div class="avviso avviso-attenzione sezione"><%= f.euro(nonRipartiti.valore) %> di costi generali non sono stati ripartiti su nessuna commessa (nessuna commessa attiva nel periodo o percentuali manuali sotto il 100%). <a href="/costi-generali">Controlla i costi generali</a></div>
+<% } %>
+
+<section class="riquadro sezione">
+  <h2>Costi e fatturato mese per mese</h2>
+  <div class="grafico"><canvas id="grafico-mensile" aria-label="Grafico a barre dei costi mensili per tipo, con la linea del fatturato"></canvas></div>
+</section>
+
+<div class="griglia griglia-2 sezione">
+  <section class="riquadro">
+    <h2>Dove vanno i costi</h2>
+    <div class="grafico torta"><canvas id="torta-categorie" aria-label="Torta dei costi per tipo"></canvas></div>
+  </section>
+  <section class="riquadro">
+    <h2>Costi per commessa</h2>
+    <div class="grafico torta"><canvas id="torta-commesse" aria-label="Torta dei costi per commessa"></canvas></div>
+  </section>
+</div>
+
+<section class="sezione">
+  <h2><%= d.vista === 'anno' ? `Commesse con movimenti nel ${d.anno}` : 'Commesse in corso' %></h2>
+  <% if (!d.commesse.length) { %>
+    <p class="riquadro">Nessuna commessa da mostrare. <a href="/commesse/nuova">Crea la prima commessa</a> oppure carica i dati di esempio da <a href="/impostazioni">Impostazioni</a>.</p>
+  <% } else { %>
+  <div class="tabella-guscio"><table>
+    <thead><tr><th>Commessa</th><th>Stato</th><th class="num">Valore</th><% if (d.vista === 'anno') { %><th class="num">Costi <%= d.anno %></th><th class="num">Fatturato <%= d.anno %></th><% } %><th class="num">Costi totali</th><th class="num">Fatturato totale</th><th class="num">Utile previsto</th><th class="num">Margine</th></tr></thead>
+    <tbody>
+    <% for (const c of d.commesse) { %>
+      <tr>
+        <td><a href="/commesse/<%= c.id %>"><%= c.codice %> <%= c.nome %></a><div class="muto piccolo"><%= c.cliente %></div></td>
+        <td><span class="stato stato-<%= c.stato %>"><%= c.stato %></span></td>
+        <td class="num"><%= f.euro(c.ricavo_previsto) %></td>
+        <% if (d.vista === 'anno') { %><td class="num"><%= f.euro(c.costi_anno) %></td><td class="num"><%= f.euro(c.fatturato_anno) %></td><% } %>
+        <td class="num"><%= f.euro(c.costi_totali) %></td>
+        <td class="num"><%= f.euro(c.fatturato) %></td>
+        <td class="num <%= c.utile_previsto < 0 ? 'neg' : '' %>"><%= f.euro(c.utile_previsto) %></td>
+        <td class="num"><%= f.perc(c.margine_previsto * 100) %></td>
+      </tr>
+    <% } %>
+    </tbody>
+  </table></div>
+  <% } %>
+</section>
+
+<script type="application/json" id="dati-grafici"><%- JSON.stringify({
+  mesi: d.mensile.mesi.map((m) => f.mese(m)),
+  serie: CATEGORIE_COSTO.map((c) => ({ chiave: c, etichetta: ETICHETTE[c], dati: d.mensile.serie[c] })),
+  ricavi: d.mensile.serie.ricavi,
+  categorie: d.torte.categorie,
+  commesse: d.torte.commesse,
+}).replace(/</g, '\\u003c') %></script>
+<script src="/static/chart.js"></script>
+<script src="/static/js/grafici.js"></script>
+<%- include('partials/piede') %>

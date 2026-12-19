@@ -1,0 +1,47 @@
+<%- include('../partials/testa') %>
+<div class="testata"><div><h1>Fatture e bolle</h1><p>Carica l'export di Aruba: le righe vengono assegnate da sole ai cantieri.</p></div></div>
+<%- include('_schede') %>
+
+<% if (esito && esito.errore) { %>
+  <div class="avviso avviso-errore sezione" role="alert"><%= esito.errore %> <a href="/impostazioni">Vai a Impostazioni</a></div>
+<% } else if (esito) { %>
+  <section class="riquadro sezione" aria-live="polite">
+    <h2>Import completato</h2>
+    <p><strong><%= esito.importate %> <%= esito.importate === 1 ? 'fattura importata' : 'fatture importate' %></strong>
+      <% if (esito.duplicate) { %>, <%= esito.duplicate %> già presenti (saltate)<% } %>.
+      Righe assegnate ai cantieri: <strong><%= esito.righe_assegnate %></strong>. Righe da assegnare a mano: <strong><%= esito.righe_in_coda %></strong>.</p>
+    <% if (esito.righe_in_coda) { %><p><a class="bottone" href="/fatture/coda">Assegna le <%= esito.righe_in_coda %> righe rimaste</a></p><% } %>
+    <% if (esito.scartate.length) { %>
+      <details class="apri" open><summary><%= esito.scartate.length %> file non importati</summary>
+      <ul><% for (const s of esito.scartate) { %><li><code><%= s.nome %></code>: <%= s.motivo %></li><% } %></ul></details>
+    <% } %>
+    <% if (!esito.trovati) { %><p class="avviso avviso-attenzione">Nel file caricato non ho trovato fatture elettroniche (XML o P7M).</p><% } %>
+  </section>
+<% } %>
+
+<% if (!haPiva) { %>
+  <div class="avviso avviso-attenzione sezione">Prima del primo import inserisci la <strong>P.IVA della ditta</strong> in <a href="/impostazioni">Impostazioni</a>: serve per capire quali fatture sono ricevute e quali emesse.</div>
+<% } %>
+
+<section class="riquadro sezione">
+  <h2>Carica i file</h2>
+  <form method="post" action="/fatture/importa" enctype="multipart/form-data" class="modulo">
+    <label>File ZIP, XML o P7M (puoi selezionarne più di uno)
+      <input type="file" name="file" accept=".zip,.xml,.p7m" multiple required>
+    </label>
+    <div><button class="bottone" type="submit">Importa fatture</button></div>
+  </form>
+  <p class="muto piccolo">Da Aruba Fatturazione Elettronica: <em>Fatture ricevute</em> (e poi <em>Fatture inviate</em>) → seleziona il periodo → <em>Scarica</em> → formato originale (XML/P7M) in un unico ZIP. Puoi caricare anche lo stesso periodo più volte: le fatture già presenti vengono saltate.</p>
+</section>
+
+<% if (conteggi.length) { %>
+<section class="sezione">
+  <h2>Nell'archivio</h2>
+  <div class="cifre">
+    <% for (const c of conteggi) { %>
+      <div class="riquadro"><div class="etichetta">Fatture <%= c.direzione === 'ricevuta' ? 'ricevute' : 'emesse' %></div><div class="valore"><%= c.n %></div><div class="muto piccolo">la più recente del <%= f.data(c.ultima) %></div></div>
+    <% } %>
+  </div>
+</section>
+<% } %>
+<%- include('../partials/piede') %>
